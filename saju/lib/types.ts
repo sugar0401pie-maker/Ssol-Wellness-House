@@ -33,6 +33,8 @@ export type StoredResult = {
   challenge: import("./challenge").HandoffChallenge | null;
   // 진행 중인 카카오페이 결제(준비 → 승인 사이). 로컬 파일 저장소에서만 여기 들어가고, Supabase에서는 칸으로 둔다.
   pending?: PendingPayment | null;
+  // 로그인한 계정(쏘웰라·타로와 같은 Supabase 계정). 테스트는 로그인해야 시작하므로 새 결과에는 늘 들어간다(owner 2026-11-28).
+  userId?: string | null;
 };
 
 export type PendingPayment = { orderId: string; tid: string; amount: number };

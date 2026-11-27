@@ -1,0 +1,40 @@
+/* 로그인·회원가입 화면(.auth) — 타로 AuthStep을 그대로 옮기면서 쓰는 클래스 이름만 사주 한지 바탕 색으로 그린다.
+   타로는 밤하늘(크림 글자)이라 'cream'이 밝은 글자였는데, 사주는 한지 바탕이라 같은 이름을 진한 글자로 바꿔 읽는다. */
+.auth{padding:18px 22px 28px}
+.auth .flex{display:flex}.auth .flex-col{flex-direction:column}.auth .flex-1{flex:1 1 0%}.auth .shrink-0{flex-shrink:0}.auth .min-w-0{min-width:0}
+.auth .items-start{align-items:flex-start}.auth .self-center{align-self:center}.auth .self-start{align-self:flex-start}
+.auth .gap-0\.5{gap:2px}.auth .gap-1{gap:4px}.auth .gap-1\.5{gap:6px}.auth .gap-2{gap:8px}.auth .gap-3{gap:12px}.auth .gap-5{gap:20px}
+.auth .w-full{width:100%}.auth .h-4{height:16px}.auth .w-4{width:16px}.auth .mt-1{margin-top:4px}.auth .mt-0\.5{margin-top:2px}
+.auth .p-3{padding:12px}.auth .px-3{padding-left:12px;padding-right:12px}.auth .px-4{padding-left:16px;padding-right:16px}.auth .px-6{padding-left:24px;padding-right:24px}.auth .py-3{padding-top:12px;padding-bottom:12px}
+.auth .rounded-xl{border-radius:12px}.auth .rounded-2xl{border-radius:16px}.auth .rounded-full{border-radius:999px}
+.auth .border{border-width:1px;border-style:solid}.auth .border-gold{border-color:var(--gold)}.auth .border-cream\/30,.auth .border-cream\/40{border-color:var(--line)}
+.auth .text-xs{font-size:12px}.auth .text-sm{font-size:13.5px}.auth .text-center{text-align:center}.auth .leading-5{line-height:1.6}.auth .leading-relaxed{line-height:1.7}
+.auth .tracking-widest{letter-spacing:.2em}.auth .underline{text-decoration:underline}.auth .whitespace-pre-line{white-space:pre-line}.auth .break-keep{word-break:keep-all}
+.auth .text-cream,.auth .text-cream\/90{color:var(--ink)}.auth .text-cream\/80{color:var(--sub)}.auth .text-cream\/50{color:#B5AA9A}.auth .text-gold{color:var(--navy)}
+.auth .disabled\:opacity-40:disabled{opacity:.4}
+.auth button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
+.auth .big{font-family:var(--font-gowun),"Gowun Batang",serif;font-size:22px;line-height:1.45;color:var(--navy);margin:0}
+.auth .small{font-size:13.5px;line-height:1.7;color:var(--sub);margin:0}
+.auth .err{font-size:13px;color:var(--bad);margin:0}
+.auth .stack{display:flex;flex-direction:column;gap:8px}
+.auth .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:700;background:var(--navy);color:#FCEFD4;margin:0}
+.auth .btn:disabled{opacity:.45}
+.auth .btn.kakao{background:#FEE500;color:#191919}
+.auth .btn.naver{background:#03C75A;color:#fff}
+.auth .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.auth .linkish{font-size:13px;color:var(--sub);text-decoration:underline}
+.auth .auth-input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.auth .auth-input:focus{outline:2px solid var(--gold);outline-offset:0}
+.auth .footer-ctrl{display:flex}
+.auth a{color:inherit}
+.auth .back{font-size:13px;color:var(--sub);text-decoration:none;display:inline-block;margin-bottom:14px}
+.auth .guide-art{display:block;width:auto;max-width:100%;height:34vh;max-height:300px;aspect-ratio:9/16;object-fit:cover;margin:0 auto;border-radius:16px}
+
+/* 화면 맨 아래: 로그인/로그아웃 + 사업자 정보(타로 PageFoot · SiteFooter와 같은 배치, 사주 한지 색) */
+.page-foot{padding:8px 22px 32px;text-align:center}
+.authfoot{font-size:13px;color:var(--sub);margin:6px 0 10px}
+.authfoot a,.authfoot button{color:var(--navy);text-decoration:underline;font:inherit;background:none;border:0;cursor:pointer;padding:0}
+.authfoot .toast{display:block;font-size:12px;margin-top:4px}
+.site-foot{border-top:1px solid var(--line);padding-top:14px;font-size:11.5px;line-height:1.7;color:var(--sub)}
+.site-foot p{margin:0}.site-foot .ln{margin-bottom:6px}
+.site-foot a{color:var(--sub);text-decoration:underline}

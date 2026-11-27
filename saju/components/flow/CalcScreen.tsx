@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { readDraft, addHistory } from "./draft";
+import { readDraft } from "./draft";
 import { fill } from "@/lib/text";
-import type { TestSlug } from "@/lib/tests";
+import { flowPath, type TestSlug } from "@/lib/tests";
+import { authFetch } from "@/components/auth/authFetch";
 
 type Copy = { guide: string; messages: string[]; minSeconds: number };
 
@@ -21,13 +22,13 @@ export default function CalcScreen({ slug, copy }: { slug: TestSlug; copy: Copy 
     started.current = true;
     const d = readDraft();
     if (!d.nickname || !d.birth) {
-      router.replace(`/${slug}/birth`);
+      router.replace(flowPath(slug, "birth"));
       return;
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setNick(d.nickname);
     const minWait = new Promise((r) => setTimeout(r, copy.minSeconds * 1000));
-    const call = fetch("/api/results", {
+    const call = authFetch("/api/results", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ slug, nickname: d.nickname, birth: d.birth, ageOk: d.ageOk, worry: d.worry ?? "", answers: d.answers ?? [] }),
@@ -35,9 +36,9 @@ export default function CalcScreen({ slug, copy }: { slug: TestSlug; copy: Copy 
     Promise.all([call, minWait])
       .then(([j]) => {
         if (j.next === "safety") return router.replace("/safety");
+        if (j.next === "login") return router.replace(`/login?next=${encodeURIComponent(flowPath(slug, "calc"))}`);
         if (j.next === "result" && j.id) {
-          addHistory({ id: j.id, slug, at: new Date().toISOString() });
-          return router.replace(`/${slug}/calc/done?result=${j.id}`);
+          return router.replace(`${flowPath(slug, "calc/done")}?result=${j.id}`);
         }
         setErr(j.error || "사주를 계산하지 못했어요.");
       })
@@ -67,7 +68,7 @@ export default function CalcScreen({ slug, copy }: { slug: TestSlug; copy: Copy 
       {err && (
         <>
           <p className="err">{err}</p>
-          <a className="btn ghost" href={`/${slug}/birth`} style={{ textAlign: "center", textDecoration: "none" }}>
+          <a className="btn ghost" href={flowPath(slug, "birth")} style={{ textAlign: "center", textDecoration: "none" }}>
             ←
           </a>
         </>

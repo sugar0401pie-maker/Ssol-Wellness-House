@@ -10,6 +10,25 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/*": ["./engine/02_데이터/**/*", "./engine/03_코드/*.mjs", "./engine/package.json"],
   },
+  // 주소(owner 2026-11-28): saju.ssolwellnesshouse.com/ = 종합사주. 종합사주 화면은 /welcome·/birth…처럼 / 바로 아래에 두고
+  // 안에서는 app/[type]/…(type=total)로 그린다. 예전 주소 /total/…는 새 주소로 보낸다.
+  async redirects() {
+    return [
+      { source: "/total", destination: "/", permanent: false },
+      { source: "/total/:path*", destination: "/:path*", permanent: false },
+      { source: "/history", destination: "/results", permanent: false },
+    ];
+  },
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: "/", destination: "/total" }],
+      afterFiles: [
+        { source: "/:step(welcome|experience|birth|worry|calc|loading)", destination: "/total/:step" },
+        { source: "/:step(welcome|experience|birth|worry|calc|loading)/:rest*", destination: "/total/:step/:rest*" },
+      ],
+      fallback: [],
+    };
+  },
   outputFileTracingExcludes: {
     "/*": ["./engine/03_코드/test_*.mjs", "./engine/03_코드/*_fixture.json"],
   },

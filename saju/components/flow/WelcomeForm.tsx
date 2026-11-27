@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { readDraft, saveDraft } from "./draft";
+import { flowPath, type TestSlug } from "@/lib/tests";
 
 type Copy = {
   title: string;
@@ -10,14 +11,12 @@ type Copy = {
   button: string;
   empty_error: string;
   max_len: number;
-  ask: { question: string; options: string[] };
 };
 
-// /{type}/welcome — 닉네임 + '사주를 본 적이 있나요?'(고르지 않아도 됨, ui_copy.sal_intro.ask)
-export default function WelcomeForm({ slug, copy }: { slug: string; copy: Copy }) {
+// /{type}/welcome — 닉네임. '사주를 본 적이 있나요?'는 다음 화면(/experience)에서 따로 묻는다(owner 2026-11-28, 타로와 같음).
+export default function WelcomeForm({ slug, copy }: { slug: TestSlug; copy: Copy }) {
   const router = useRouter();
   const [nick, setNick] = useState("");
-  const [first, setFirst] = useState<string | null>(null);
   const [err, setErr] = useState("");
 
   useEffect(() => {
@@ -25,14 +24,13 @@ export default function WelcomeForm({ slug, copy }: { slug: string; copy: Copy }
     // 브라우저 저장값을 처음 한 번 화면에 채운다(서버 렌더에는 없는 값이라 effect에서)
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (d.nickname) setNick(d.nickname);
-    if (d.firstTimer) setFirst(d.firstTimer);
   }, []);
 
   function next() {
     const n = nick.replace(/\s+/g, " ").trim();
     if (!n) return setErr(copy.empty_error);
-    saveDraft({ nickname: [...n].slice(0, copy.max_len).join(""), firstTimer: first });
-    router.push(`/${slug}/birth`);
+    saveDraft({ nickname: [...n].slice(0, copy.max_len).join("") });
+    router.push(flowPath(slug, "experience"));
   }
 
   return (
@@ -54,16 +52,6 @@ export default function WelcomeForm({ slug, copy }: { slug: string; copy: Copy }
           }}
         />
         {err && <p className="err">{err}</p>}
-      </div>
-      <div className="field">
-        <span className="lb">{copy.ask.question}</span>
-        <div className="chips">
-          {copy.ask.options.map((o) => (
-            <button key={o} type="button" className="chip" aria-pressed={first === o} onClick={() => setFirst(first === o ? null : o)}>
-              {o}
-            </button>
-          ))}
-        </div>
       </div>
       <button className="btn mt" onClick={next}>
         {copy.button}

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { readDraft, saveDraft } from "./draft";
 import { fill } from "@/lib/text";
+import { flowPath, type TestSlug } from "@/lib/tests";
 
 type Copy = {
   title: string;
@@ -21,7 +22,7 @@ type Copy = {
 
 // /{type}/worry — 예시 3초 순환, 10자 미만 보충 안내, 건너뛰기 가능.
 // 제출하면 서버가 안전 확인을 먼저 하고(위기 → /safety), 짧은 고민이면 다시 묻기(/{type}/worry/followup)로 보낸다.
-export default function WorryForm({ slug, copy }: { slug: string; copy: Copy }) {
+export default function WorryForm({ slug, copy }: { slug: TestSlug; copy: Copy }) {
   const router = useRouter();
   const [nick, setNick] = useState("");
   const [text, setText] = useState("");
@@ -33,7 +34,7 @@ export default function WorryForm({ slug, copy }: { slug: string; copy: Copy }) 
   useEffect(() => {
     const d = readDraft();
     if (!d.nickname || !d.birth) {
-      router.replace(`/${slug}/birth`);
+      router.replace(flowPath(slug, "birth"));
       return;
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -61,9 +62,9 @@ export default function WorryForm({ slug, copy }: { slug: string; copy: Copy }) 
       if (j.next === "safety") return router.push("/safety");
       if (j.next === "followup") {
         saveDraft({ followup: { intro: j.intro, question: j.question } });
-        return router.push(`/${slug}/worry/followup`);
+        return router.push(flowPath(slug, "worry/followup"));
       }
-      router.push(`/${slug}/calc`);
+      router.push(flowPath(slug, "calc"));
     } catch {
       setErr("잠시 연결이 끊겼어요. 다시 눌러 주세요.");
       setBusy(false);

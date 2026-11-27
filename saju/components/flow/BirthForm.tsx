@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { readDraft, saveDraft } from "./draft";
 import { fill } from "@/lib/text";
 import type { BirthInput } from "@/lib/types";
+import { flowPath, type TestSlug } from "@/lib/tests";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Copy = Record<string, any>;
@@ -13,7 +14,7 @@ const YEARS = Array.from({ length: thisYear - 14 - 1900 + 1 }, (_, i) => thisYea
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
 // /{type}/birth — 만 14세 체크 한 줄(팝업 없음) · 양력/음력/윤달 · 시간(모르면 시간대) · 시·도 · 성별
-export default function BirthForm({ slug, copy, regions }: { slug: string; copy: Copy; regions: string[] }) {
+export default function BirthForm({ slug, copy, regions }: { slug: TestSlug; copy: Copy; regions: string[] }) {
   const router = useRouter();
   const [nick, setNick] = useState("");
   const [b, setB] = useState<BirthInput>({
@@ -33,7 +34,7 @@ export default function BirthForm({ slug, copy, regions }: { slug: string; copy:
   useEffect(() => {
     const d = readDraft();
     if (!d.nickname) {
-      router.replace(`/${slug}/welcome`);
+      router.replace(flowPath(slug, "welcome"));
       return;
     }
     // 브라우저 저장값을 처음 한 번 화면에 채운다
@@ -50,7 +51,7 @@ export default function BirthForm({ slug, copy, regions }: { slug: string; copy:
   function next() {
     if (!ready) return;
     saveDraft({ birth: b, ageOk });
-    router.push(`/${slug}/birth/confirm`);
+    router.push(flowPath(slug, "birth/confirm"));
   }
 
   return (

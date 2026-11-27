@@ -3,54 +3,50 @@ import type { Metadata } from "next";
 import { uiCopy, fill } from "@/lib/engine";
 import { countResults } from "@/lib/store";
 import { slugFrom } from "@/lib/route";
-import { TEST_SLUGS, BANNER_FILE, testName } from "@/lib/tests";
+import { flowPath } from "@/lib/tests";
+import { STORY_ART } from "@/lib/story";
+import StoryHero from "@/components/flow/StoryHero";
+import PageFoot from "@/components/common/PageFoot";
 
 type P = { params: Promise<{ type: string }> };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
-  const { name } = await slugFrom(params);
+  const { slug, name } = await slugFrom(params);
   const t = uiCopy().tests[name];
-  return { title: `${t.title} | 쏠 웰니스 하우스`, description: t.sub };
+  return { title: `${t.title} | 쏠 웰니스 하우스`, description: t.sub, alternates: { canonical: flowPath(slug) } };
 }
 
-// /{type} — 테스트 첫 화면: 제목 + 오행 다섯 색 + 참여자 수(300명 미만이면 숨김) + [사주 보기][이전 결과 보기]
+// 테스트 첫 화면(owner 2026-11-28): / = 종합사주, /love · /career · /money = 각 테스트. 네 곳 모두 같은 모양.
+// 타로 첫 화면과 같은 구성(ui_copy.intro.rule — 그림 + 참여자 수 + 두 버튼) + 맨 아래 로그인/로그아웃 · 약관 · 사업자 정보.
+// 그림은 그 테스트의 스토리형 그림(제목 글자가 그림 안에 있어 제목은 화면 읽기용으로만 둔다).
+// [사주 보기]는 로그인 화면을 거쳐 닉네임으로(로그인해야 테스트를 시작 — 타로와 같음).
 export default async function IntroPage({ params }: P) {
   const { slug, name } = await slugFrom(params);
   const c = uiCopy();
   const t = c.tests[name];
   const count = await countResults();
+  const start = `/login?next=${encodeURIComponent(flowPath(slug, "welcome"))}`;
   return (
-    <div className="pg center" style={{ paddingTop: 36 }}>
-      <p className="sub">{c.intro.brand}</p>
-      <h2 style={{ fontSize: 24 }}>{t.title}</h2>
-      <p className="sub">{t.sub}</p>
-      <div className="dots" aria-hidden>
-        <i className="bg-목" />
-        <i className="bg-화" />
-        <i className="bg-토" />
-        <i className="bg-금" />
-        <i className="bg-수" />
+    <>
+      <h1 className="sr-only">{t.title}</h1>
+      <div className="story-wrap">
+        <StoryHero images={STORY_ART[slug]} alt={t.title} />
+        {/* 두 버튼은 그림 아래쪽에 얹어 첫 화면에서 바로 보이게(타로 첫 화면처럼) */}
+        <div className="story-cta">
+          <Link className="btn" href={start} style={{ textDecoration: "none", textAlign: "center" }}>
+            {c.intro.button}
+          </Link>
+          <Link className="btn ghost" href="/results" style={{ textDecoration: "none", textAlign: "center", background: "#fff" }}>
+            {c.intro.button_results}
+          </Link>
+        </div>
       </div>
-      <p>{t.hero_line}</p>
-      {count >= 300 && <p className="sub">{fill(c.intro.participants, { count: count.toLocaleString("ko-KR") })}</p>}
-      <Link className="btn" href={`/${slug}/welcome`} style={{ textDecoration: "none" }}>
-        {c.intro.button}
-      </Link>
-      <Link className="btn ghost" href="/history" style={{ textDecoration: "none" }}>
-        {c.intro.button_results}
-      </Link>
-      <h3 className="mt" style={{ textAlign: "left" }}>
-        {c.intro.other_tests_title}
-      </h3>
-      <p className="hint" style={{ textAlign: "left" }}>
-        {c.intro.other_tests_note}
-      </p>
-      {TEST_SLUGS.filter((s) => s !== slug).map((s) => (
-        <Link key={s} className="testcard" href={`/${s}`} aria-label={c.tests[testName(s)].title}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={BANNER_FILE[s]} alt={c.tests[testName(s)].title} />
-        </Link>
-      ))}
-    </div>
+      <div className="pg center intro-actions">
+        <p className="sub">{t.sub}</p>
+        <p>{t.hero_line}</p>
+        {count >= 300 && <p className="sub">{fill(c.intro.participants, { count: count.toLocaleString("ko-KR") })}</p>}
+      </div>
+      <PageFoot />
+    </>
   );
 }

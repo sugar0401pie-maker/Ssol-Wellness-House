@@ -1,0 +1,29 @@
+/* 약관 및 정책(/legal) — 타로 /legal 본문을 사주 한지 바탕으로 그리는 모양 */
+.legal{padding:18px 22px 10px}
+.lg-back{font-size:13px;color:var(--sub);text-decoration:none}
+.lg-h1{font-family:var(--font-gowun),"Gowun Batang",serif;font-size:21px;color:var(--navy);margin:12px 0 2px}
+.lg-lead{font-size:13px;color:var(--sub);margin:0}
+.lg-card{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 16px}
+.lg-p{font-size:14px;line-height:1.75;color:var(--ink);margin:10px 0 0}
+.lg-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:13px;font-weight:500}
+.lg-pill{border-radius:999px;background:var(--paper-2);padding:6px 12px;color:var(--navy);text-decoration:none}
+.lg-sec{margin-top:36px;border-top:1px solid var(--line);padding-top:26px}
+.lg-h2{font-family:var(--font-gowun),"Gowun Batang",serif;font-size:18px;color:var(--navy);margin:0}
+.lg-h3{font-size:15px;font-weight:700;color:var(--navy);margin:20px 0 4px}
+.lg-h4{font-size:14px;font-weight:500;color:var(--navy);margin:14px 0 0}
+.lg-date{font-size:13px;color:var(--sub);margin:4px 0 0}
+.lg-ol,.lg-ul{font-size:14px;line-height:1.75;color:var(--ink);padding-left:20px;margin:8px 0 0}
+.lg-ol li+li,.lg-ul li+li{margin-top:6px}
+/* 글머리: 사주 화면 공통(◦)을 그대로 쓰고, 번호 목록만 숫자로 */
+.lg-ul{list-style:none;padding-left:0}
+.lg-ol{list-style:decimal}.lg-ol li{padding-left:2px}.lg-ol li:before{content:none}
+.lg-ol li,.lg-ul li{font-size:14px;line-height:1.75}
+.lg-tablewrap{margin-top:12px;overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.lg-table{width:100%;font-size:13px;border-collapse:collapse;margin:0}
+.lg-thead{background:var(--paper-2);text-align:left}
+.lg-th{padding:8px 12px;font-weight:500;color:var(--navy)}
+.lg-td{padding:8px 12px;border-top:1px solid var(--line)}
+.lg-anchor{scroll-margin-top:24px}
+.lg-notice{margin-top:14px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 16px;font-size:13px;line-height:1.7}
+.lg-strong{font-weight:700;color:var(--navy)}
+.lg-mt1{margin-top:4px}

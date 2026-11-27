@@ -1,5 +1,7 @@
 // 사주 4종 — 주소에 쓰는 영어 이름(slug)과 엔진이 쓰는 한국어 이름(test_type)을 한곳에서 잇는다.
-// 주소: saju.ssolwellnesshouse.com/{slug}/... (모든 화면에 개별 링크 — 2026-11-27 hard rule)
+// 주소(owner 2026-11-28): 종합사주는 saju.ssolwellnesshouse.com/ 바로 아래(/welcome, /birth …),
+// 나머지는 /love · /career · /money 아래(/love/welcome …). 모든 화면에 개별 링크(2026-11-27 hard rule).
+// 안에서는 여전히 app/[type]/… 하나로 그리고, /welcome 같은 종합사주 주소는 next.config.ts가 /total/…로 이어 준다.
 
 export const TEST_SLUGS = ["love", "career", "money", "total"] as const;
 export type TestSlug = (typeof TEST_SLUGS)[number];
@@ -39,4 +41,17 @@ export function testName(slug: TestSlug): TestName {
 export function slugOf(name: string): TestSlug | null {
   const hit = (Object.entries(NAME_OF) as [TestSlug, TestName][]).find(([, n]) => n === name);
   return hit ? hit[0] : null;
+}
+
+/** 화면 주소. step 없이 부르면 그 테스트의 첫 화면. 종합사주(total)는 / 바로 아래. */
+export function flowPath(slug: TestSlug, step = ""): string {
+  const tail = step.replace(/^\/+/, "");
+  if (slug === "total") return tail ? `/${tail}` : "/";
+  return tail ? `/${slug}/${tail}` : `/${slug}`;
+}
+
+/** 화면 주소 → 어느 테스트인지(/love/… → love, 그 밖은 종합사주). 로그인 화면 그림 고르기용. */
+export function slugFromPath(path: string): TestSlug {
+  const first = path.split(/[/?#]/)[1] ?? "";
+  return first === "love" || first === "career" || first === "money" ? first : "total";
 }

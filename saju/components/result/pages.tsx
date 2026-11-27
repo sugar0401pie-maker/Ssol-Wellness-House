@@ -5,7 +5,7 @@ import { Weave, Pillars, ElementBars, Calendar, SalCard, type Card } from "./par
 import { MOCK, frontText, challengeCopy, type UiCopy } from "./copy";
 import { fill } from "@/lib/text";
 import { sowellaChallengeUrl } from "@/lib/challenge";
-import { BANNER_FILE, TEST_SLUGS, testName, type TestName } from "@/lib/tests";
+import { BANNER_FILE, TEST_SLUGS, testName, type TestName, flowPath } from "@/lib/tests";
 import type { SajuPage, StoredResult } from "@/lib/types";
 import { boldFirstSentence, boldSentenceAt, dots, endDot, fillJosa, monthsText, pickBySeed, salKo } from "@/lib/resultView";
 
@@ -841,7 +841,7 @@ export function P10({ c }: { c: Ctx }) {
       </a>
       {xs.title && <h3>{xs.title}</h3>}
       {others.map((s) => (
-        <Link key={s} href={`/${s}`}>
+        <Link key={s} href={flowPath(s)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="banimg" src={BANNER_FILE[s]} alt={str(xs.lines?.[testName(s)])} />
         </Link>

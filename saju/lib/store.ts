@@ -87,6 +87,7 @@ export async function saveResult(r: StoredResult): Promise<void> {
       report: { page: r.page, challenge: r.challenge, timeNote: r.timeNote },
       safety_level: r.safetyLevel,
       paid_at: r.paidAt,
+      user_id: r.userId ?? null,
     });
     if (error) throw new Error(`saju_results 저장 실패: ${error.message}`);
     return;
@@ -178,4 +179,45 @@ export async function countResults(): Promise<number> {
   }
   if (process.env.VERCEL || !existsSync(DIR)) return 0;
   return readdirSync(DIR).filter((f) => f.endsWith(".json")).length;
+}
+
+/** 내 결과 목록(/results) — 로그인한 계정의 결과만, 최근 것부터. 고민 글·결과 내용은 싣지 않는다. */
+export type MyResult = { id: string; slug: StoredResult["slug"]; createdAt: string; nickname: string; paid: boolean };
+
+export async function listMyResults(userId: string): Promise<MyResult[]> {
+  const db = supabase();
+  if (db) {
+    const { data, error } = await db
+      .from("saju_results")
+      .select("id,test_type,nickname,paid_at,created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (error) throw new Error(`saju_results 목록 읽기 실패: ${error.message}`);
+    return (data ?? []).flatMap((r: { id: string; test_type: string; nickname: string; paid_at: string | null; created_at: string }) => {
+      const slug = slugOf(r.test_type);
+      return slug ? [{ id: r.id, slug, createdAt: r.created_at, nickname: r.nickname, paid: r.paid_at !== null }] : [];
+    });
+  }
+  if (process.env.VERCEL || !existsSync(DIR)) return [];
+  return readdirSync(DIR)
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => JSON.parse(readFileSync(path.join(DIR, f), "utf8")) as StoredResult)
+    .filter((r) => r.userId === userId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, 50)
+    .map((r) => ({ id: r.id, slug: r.slug, createdAt: r.createdAt, nickname: r.nickname, paid: r.paid }));
+}
+
+/** 로그인 사용자 확인(서버 키로 토큰을 검사). 익명 세션은 로그인으로 치지 않는다. 확인 실패 = 로그인 안 됨. */
+export async function userIdFromToken(token: string): Promise<string | null> {
+  const db = supabase();
+  if (!db || !token) return null;
+  try {
+    const { data, error } = await db.auth.getUser(token);
+    if (error || !data.user || data.user.is_anonymous) return null;
+    return data.user.id;
+  } catch {
+    return null;
+  }
 }

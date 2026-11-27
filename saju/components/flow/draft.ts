@@ -2,9 +2,8 @@
 // 입력 화면 사이에서 값을 들고 다니는 임시 저장(브라우저 탭이 닫히면 사라지는 sessionStorage).
 // 화면마다 주소가 따로 있어서(/welcome → /birth → /worry …) 값을 서버에 바로 보내지 않고 여기 모았다가
 // 계산 화면에서 한 번에 보낸다. 생년월일은 4가지 테스트가 같이 쓴다(ui_copy.intro.other_tests_note).
-// 결과 번호 목록(이전 결과 보기)만 localStorage에 남긴다 — 번호만 있고 생년월일·고민은 없다.
+// 이전 결과는 로그인한 계정에 저장된다(/results) — 이 기기에는 남기지 않는다(owner 2026-11-28 로그인 연결).
 import type { BirthInput } from "@/lib/types";
-import type { TestSlug } from "@/lib/tests";
 
 export type FollowupView = {
   intro: string | null;
@@ -22,7 +21,6 @@ export type Draft = {
 };
 
 const KEY = "saju.draft";
-const HISTORY = "saju.results";
 
 export function readDraft(): Draft {
   try {
@@ -42,22 +40,3 @@ export function saveDraft(patch: Partial<Draft>): Draft {
   return next;
 }
 
-export type HistoryItem = { id: string; slug: TestSlug; at: string };
-
-export function readHistory(): HistoryItem[] {
-  try {
-    const v = JSON.parse(window.localStorage.getItem(HISTORY) || "[]");
-    return Array.isArray(v) ? v.filter((x) => typeof x?.id === "string" && typeof x?.slug === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
-export function addHistory(item: HistoryItem) {
-  try {
-    const list = [item, ...readHistory().filter((x) => x.id !== item.id)].slice(0, 20);
-    window.localStorage.setItem(HISTORY, JSON.stringify(list));
-  } catch {
-    /* 없어도 결과 주소로는 다시 열 수 있다 */
-  }
-}

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { uiCopy, fill } from "@/lib/engine";
 import { getResult, isResultId } from "@/lib/store";
-import { testName, BANNER_FILE } from "@/lib/tests";
+import { testName, BANNER_FILE, flowPath } from "@/lib/tests";
 import type { StoredResult } from "@/lib/types";
 import ShareActions from "@/components/common/ShareActions";
 
@@ -43,7 +43,7 @@ export default async function SharePage({ params }: P) {
         </div>
       )}
       <p className="pre">{c.share.kakao_desc}</p>
-      <Link className="btn" href={`/${r.slug}`} style={{ textDecoration: "none" }}>
+      <Link className="btn" href={flowPath(r.slug)} style={{ textDecoration: "none" }}>
         {c.share.kakao_button}
       </Link>
       <div className="mt">

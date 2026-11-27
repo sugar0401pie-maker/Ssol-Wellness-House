@@ -3,11 +3,15 @@ import { buildResult, composeFollowup, screenWorry, timeNote } from "@/lib/engin
 import { handoffChallenge } from "@/lib/challenge";
 import { newResultId, saveResult } from "@/lib/store";
 import { isTestSlug, testName } from "@/lib/tests";
+import { requestUserId } from "@/lib/authServer";
 import { cleanAnswers, cleanBirth, cleanNickname, cleanWorry } from "@/lib/validate";
 
 // 계산 화면(/{type}/calc)이 부른다: 입력을 다시 검사 → 안전 확인 → 엔진으로 결과 조립 → 저장 → 결과 번호.
 // 위기면 결과를 만들지도 저장하지도 않는다. 생년월일·고민 글은 로그에 남기지 않는다.
+// 로그인해야 테스트를 할 수 있다(owner 2026-11-28, 타로와 같음) — 결과는 그 계정에 저장한다(내 결과 · 쏘웰라 챌린지 넘김).
 export async function POST(req: Request) {
+  const userId = await requestUserId(req);
+  if (!userId) return NextResponse.json({ error: "로그인이 필요해요.", next: "login" }, { status: 401 });
   let body: Record<string, unknown>;
   try {
     body = await req.json();
@@ -47,6 +51,7 @@ export async function POST(req: Request) {
     safetyLevel: s.level,
     timeNote: await timeNote(birth),
     challenge: handoffChallenge(page.challenge),
+    userId: userId === "dev-local" ? null : userId,
   });
   return NextResponse.json({ next: "result", id });
 }

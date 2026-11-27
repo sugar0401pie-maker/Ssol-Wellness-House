@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { uiCopy, fill } from "@/lib/engine";
 import { slugFrom } from "@/lib/route";
 import { getResult, isResultId } from "@/lib/store";
+import { flowPath } from "@/lib/tests";
 
 // .pillars는 시안 CSS에서 direction:rtl — 연주가 오른쪽 끝, 시주가 왼쪽 끝으로 놓인다(전통 표기)
 const POS = [
@@ -34,7 +35,7 @@ export default async function CalcDonePage({ params, searchParams }: { params: P
         ))}
       </div>
       {r.timeNote && <p className="hint">{r.timeNote}</p>}
-      <Link className="btn" href={`/${slug}/loading?result=${r.id}`} style={{ textDecoration: "none" }}>
+      <Link className="btn" href={`${flowPath(slug, "loading")}?result=${r.id}`} style={{ textDecoration: "none" }}>
         {c.button}
       </Link>
     </div>

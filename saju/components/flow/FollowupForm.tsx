@@ -2,10 +2,11 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { readDraft, saveDraft, type Draft } from "./draft";
+import { flowPath, type TestSlug } from "@/lib/tests";
 
 // /{type}/worry/followup — 짧은 고민(20자 이하)일 때 한두 개 더 묻는다(다시 묻기, 설계 문서 7-10).
 // 고른 답은 인용에 쓰지 않고 고민 틀에만 쓴다(엔진 composeWorry).
-export default function FollowupForm({ slug }: { slug: string }) {
+export default function FollowupForm({ slug }: { slug: TestSlug }) {
   const router = useRouter();
   const [d, setD] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
@@ -13,7 +14,7 @@ export default function FollowupForm({ slug }: { slug: string }) {
   useEffect(() => {
     const x = readDraft();
     if (!x.followup?.question) {
-      router.replace(`/${slug}/worry`);
+      router.replace(flowPath(slug, "worry"));
       return;
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -44,7 +45,7 @@ export default function FollowupForm({ slug }: { slug: string }) {
     } catch {
       /* 다시 묻기는 보조 단계 — 실패하면 계산으로 넘어간다 */
     }
-    router.push(`/${slug}/calc`);
+    router.push(flowPath(slug, "calc"));
   }
 
   return (

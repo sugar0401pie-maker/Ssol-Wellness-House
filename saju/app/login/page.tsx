@@ -1,23 +1,23 @@
-import Link from "next/link";
-import { uiCopy } from "@/lib/engine";
+import { Suspense } from "react";
+import LoginScreen from "@/components/auth/LoginScreen";
+import PageFoot from "@/components/common/PageFoot";
+import { STORY_ART } from "@/lib/story";
+import { slugFromPath } from "@/lib/tests";
 import { safeNext } from "@/lib/validate";
 
-// /login?next=… — 로그인 자리(아직 연결 전).
-// 연결할 때: 쏘웰라(app.ssolwellnesshouse.com)와 같은 Supabase 계정을 쓰고, 세션 쿠키 도메인을 .ssolwellnesshouse.com으로 맞추면
-// 두 앱이 로그인을 나눠 쓴다(메인 저장소 lib/supabase/shared-cookie-domain.ts와 같은 방식).
-export const metadata = { robots: { index: false } };
+// /login?next=… — 로그인(쏘웰라·디저트·아스트로·타로와 같은 계정). 테스트는 로그인해야 시작한다(owner 2026-11-28, 타로와 같음).
+// 안내 그림은 들어가려던 테스트의 첫 화면 그림 중 첫 장.
+export const metadata = { title: "로그인 | 쏠 웰니스 하우스", robots: { index: false } };
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;
-  const c = uiCopy();
+  const art = STORY_ART[slugFromPath(safeNext(next, "/"))][0];
   return (
-    <div className="pg">
-      <h2>{c.intro.login}</h2>
-      <p>{c.save.login_nudge_save}</p>
-      <p className="hint">로그인 연결 준비 중이에요.</p>
-      <Link className="btn ghost" href={safeNext(next, "/")} style={{ textAlign: "center", textDecoration: "none" }}>
-        ←
-      </Link>
-    </div>
+    <>
+      <Suspense fallback={null}>
+        <LoginScreen art={art} />
+      </Suspense>
+      <PageFoot />
+    </>
   );
 }

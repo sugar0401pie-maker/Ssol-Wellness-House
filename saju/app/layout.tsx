@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Sans_KR, Gowun_Batang } from "next/font/google";
 import "./globals.css";
+import "./auth.css";
+import "./legal.css";
 
 // 사주 화면 서체: 제목 Gowun Batang, 본문 Noto Sans KR(설계 패키지 '새벽 한지 + 오행 다섯 색').
 const noto = Noto_Sans_KR({ variable: "--font-noto", subsets: ["latin"], weight: ["400", "500", "700"] });

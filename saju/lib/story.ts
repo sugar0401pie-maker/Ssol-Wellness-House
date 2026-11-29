@@ -54,5 +54,7 @@ export const STORY_ART: Record<TestSlug, string[]> = {
   ],
 };
 
-// 종합사주 첫 화면에서 돌아가며 보여 주는 그림 8장(owner 2026-11-29 제공, 1080×1350 → 720×900 webp).
-export const TOTAL_HERO = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `/hero/total/${n}.webp`);
+// 첫 화면에서 돌아가며 보여 주는 그림(owner 2026-11-29 제공, 1080×1350 → 720×900 webp) — 종합사주·연애운 각 8장.
+// 여기 없는 테스트는 예전처럼 스토리형 그림(STORY_ART) 중 한 장을 보여 준다.
+const eight = (dir: string) => [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `/hero/${dir}/${n}.webp`);
+export const HERO_ROTATE: Partial<Record<TestSlug, string[]>> = { total: eight("total"), love: eight("love") };

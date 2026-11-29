@@ -4,7 +4,7 @@ import { uiCopy, fill } from "@/lib/engine";
 import { countResults } from "@/lib/store";
 import { slugFrom } from "@/lib/route";
 import { flowPath } from "@/lib/tests";
-import { STORY_ART, TOTAL_HERO } from "@/lib/story";
+import { STORY_ART, HERO_ROTATE } from "@/lib/story";
 import HeroRotator from "@/components/flow/HeroRotator";
 import StoryHero from "@/components/flow/StoryHero";
 import PageFoot from "@/components/common/PageFoot";
@@ -31,10 +31,10 @@ export default async function IntroPage({ params }: P) {
   return (
     <>
       <h1 className="sr-only">{t.title}</h1>
-      {slug === "total" ? (
+      {HERO_ROTATE[slug] ? (
         <>
-          {/* 종합사주: 그림 8장이 돌아가고(4:5라 버튼을 그림 아래에 둔다) */}
-          <HeroRotator images={TOTAL_HERO} alt={t.title} />
+          {/* 종합사주·연애운: 그림 8장이 돌아가고(4:5라 버튼을 그림 아래에 둔다) */}
+          <HeroRotator images={HERO_ROTATE[slug]} alt={t.title} />
           <div className="pg center hero-cta">
             <Link className="btn" href={start} style={{ textDecoration: "none", textAlign: "center" }}>
               {c.intro.button}

@@ -1,0 +1,21 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { artFor, ASSIGNED_ART, EARLY_ART_COUNT } from "./pageArt.ts";
+
+test("번호가 정해진 화면은 그 번호, 두 판 중 하나", () => {
+  assert.equal(artFor("love", "welcome", () => 0.1), "/pageart/love/v1/00.webp");
+  assert.equal(artFor("money", "p8b", () => 0.9), "/pageart/money/v2/07.webp");
+});
+
+test("정해지지 않은 화면은 초기안 중 하나", () => {
+  assert.equal(artFor("total", "birth", () => 0), "/pageart/early/01.webp");
+  assert.equal(artFor("total", "p3b", () => 0.9999), `/pageart/early/${EARLY_ART_COUNT}.webp`);
+});
+
+test("그림 파일이 모두 있다", () => {
+  for (const slug of ["total", "love", "money", "career"] as const)
+    for (const v of ["v1", "v2"])
+      for (const n of new Set(Object.values(ASSIGNED_ART))) assert.ok(existsSync(`public/pageart/${slug}/${v}/${n}.webp`), `${slug}/${v}/${n}`);
+  for (let k = 1; k <= EARLY_ART_COUNT; k++) assert.ok(existsSync(`public/pageart/early/${String(k).padStart(2, "0")}.webp`));
+});

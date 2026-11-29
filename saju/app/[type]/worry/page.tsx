@@ -1,12 +1,16 @@
 import { uiCopy } from "@/lib/engine";
 import { slugFrom } from "@/lib/route";
 import WorryForm from "@/components/flow/WorryForm";
+import StepArt from "@/components/flow/StepArt";
+import { artFor } from "@/lib/pageArt";
 
 export default async function WorryPage({ params }: { params: Promise<{ type: string }> }) {
   const { slug, name } = await slugFrom(params);
   const c = uiCopy();
   const w = c.worry;
   return (
+    <>
+    <StepArt src={artFor(slug, "worry")} />
     <WorryForm
       slug={slug}
       copy={{
@@ -24,5 +28,6 @@ export default async function WorryPage({ params }: { params: Promise<{ type: st
         examples: w.examples?.[name]?.A ?? [],
       }}
     />
+    </>
   );
 }

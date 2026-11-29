@@ -1,0 +1,30 @@
+// 화면별 그림(정사각, owner 2026-11-29). 테스트마다 결과 페이지 일러스트 11장(00~10)이 두 판(v1 · v2 자연풍)씩 있고,
+// 번호가 정해진 화면은 그 번호 그림을 두 판 중 무작위로, 번호가 정해지지 않은 화면은 초기안 33장(4종 나뉘기 전) 중 무작위로 보여 준다.
+// 원본: Codex/_사주_테스트별_피드·스토리/0N_<테스트>/결과 페이지 일러스트 (정사각)/{1110_v1, 1114_v2자연풍, 1109_초기안} → 720×720 webp.
+import type { TestSlug } from "./tests";
+
+/** 화면 이름(흐름 단계 또는 결과 쪽 key) → 그림 번호. 대표님 확정(2026-11-29). */
+export const ASSIGNED_ART: Record<string, string> = {
+  welcome: "00", // 어서오세요(닉네임) 화면
+  p1: "01", // 결과 1쪽 — 네 기둥 · 살 지도
+  p2: "02", // 2쪽 — 당신은 이런 사람(2026 회고)
+  p3: "02", // 3쪽 — 살로 돌아보는 2026년
+  p4: "04", // 7쪽 — 가장 중요한 살(1위)
+  sal2: "05", // 8쪽 — 두 번째 대표 살
+  sal3: "06", // 9쪽 — 세 번째 대표 살
+  p5: "03", // 10쪽 — 2027년 한 해와 열두 달
+  p8: "08", // 11쪽 — 언제 움직일까
+  p8b: "07", // 12쪽 — 움직이는 날짜와 이유
+  p9: "09", // 13쪽 — 내 살을 강점으로 만드는 활용법
+  p10: "10", // 14쪽 — 쏘웰라와 이어서 이야기하기
+};
+
+export const EARLY_ART_COUNT = 33;
+
+/** 그 화면의 그림 주소. rand는 0~1 난수(시험에서 고정하려고 받는다). */
+export function artFor(slug: TestSlug, screen: string, rand: () => number = Math.random): string {
+  const n = ASSIGNED_ART[screen];
+  if (n) return `/pageart/${slug}/${rand() < 0.5 ? "v1" : "v2"}/${n}.webp`;
+  const k = Math.floor(rand() * EARLY_ART_COUNT) + 1;
+  return `/pageart/early/${String(Math.min(k, EARLY_ART_COUNT)).padStart(2, "0")}.webp`;
+}

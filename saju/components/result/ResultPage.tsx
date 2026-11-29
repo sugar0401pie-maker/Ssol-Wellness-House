@@ -2,11 +2,12 @@ import "server-only";
 import { notFound, redirect } from "next/navigation";
 import "./result.css";
 import { getResult, isResultId } from "@/lib/store";
-import { uiCopy, priceNow, feedManifest } from "./copy";
+import { uiCopy, priceNow } from "./copy";
 import { fill } from "@/lib/text";
-import { FEED_GROUP, testName, type TestName } from "@/lib/tests";
-import { keyAt, pickFeed, isDecisionAnswer, seededShuffle, hashString } from "@/lib/resultView";
-import { PageHead, PageNav, FeedImage, ShareBar, Foot } from "./parts";
+import { testName, type TestName } from "@/lib/tests";
+import { keyAt, isDecisionAnswer, seededShuffle, hashString } from "@/lib/resultView";
+import { PageHead, PageNav, PageArt, ShareBar, Foot } from "./parts";
+import { artFor } from "@/lib/pageArt";
 import { PayBox, BlurTeaser } from "./Locked";
 import { P1, P2, P3, P3b, P3c, P7, SalPage, P5, P8, P8b, P9, P10, type Ctx } from "./pages";
 import { Md } from "./Md";
@@ -39,8 +40,6 @@ export default async function ResultPage({ id, n, opened }: { id: string; n: num
     nickname: nick,
     area: unlocked ? String(r.page?.values?.area ?? "") : "",
   });
-  const files = (feedManifest()[FEED_GROUP[r.slug]] ?? []).map((f) => f.file);
-  const feed = pickFeed(order, files, id, ui.feed?.skip_pages ?? []);
   const isLast = n === total;
 
   let body: React.ReactNode;
@@ -111,7 +110,8 @@ export default async function ResultPage({ id, n, opened }: { id: string; n: num
         <h2>
           <Md text={title} />
         </h2>
-        <FeedImage file={feed[key]} />
+        {/* 쪽 그림(owner 2026-11-29): 쪽마다 정해진 그림(두 판 중 무작위), 정해지지 않은 쪽은 초기안 중 무작위 — lib/pageArt.ts */}
+        <PageArt src={artFor(r.slug, key)} />
         {body}
         {unlocked && n > freePages && <ShareBar id={id} n={n} share={ui.share?.button ?? ""} save={ui.save?.button ?? ""} />}
         <PageNav id={id} n={n} total={total} />

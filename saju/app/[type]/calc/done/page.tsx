@@ -4,6 +4,8 @@ import { uiCopy, fill } from "@/lib/engine";
 import { slugFrom } from "@/lib/route";
 import { getResult, isResultId } from "@/lib/store";
 import { flowPath } from "@/lib/tests";
+import StepArt from "@/components/flow/StepArt";
+import { artFor } from "@/lib/pageArt";
 
 // .pillars는 시안 CSS에서 direction:rtl — 연주가 오른쪽 끝, 시주가 왼쪽 끝으로 놓인다(전통 표기)
 const POS = [
@@ -22,7 +24,9 @@ export default async function CalcDonePage({ params, searchParams }: { params: P
   const c = uiCopy().calc;
   const p = r.page.pillars ?? {};
   return (
-    <div className="pg center" style={{ paddingTop: 32 }}>
+    <>
+    <StepArt src={artFor(slug, "calc/done")} />
+    <div className="pg center" style={{ paddingTop: 16 }}>
       <h2>{fill(c.done, { nickname: r.nickname })}</h2>
       <p className="sub">{c.done_sub}</p>
       <div className="pillars">
@@ -39,5 +43,6 @@ export default async function CalcDonePage({ params, searchParams }: { params: P
         {c.button}
       </Link>
     </div>
+    </>
   );
 }

@@ -53,12 +53,12 @@ export function PageNav({ id, n, total }: { id: string; n: number; total: number
   );
 }
 
-/** 피드 그림(정사각) 1장. */
-export function FeedImage({ file }: { file: string | undefined }) {
-  if (!file) return null;
+/** 쪽 그림(정사각) 1장 — 주소는 lib/pageArt.ts artFor가 정한다. */
+export function PageArt({ src }: { src: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img className="feed" alt="" src={`/feed/${file}`} width={1080} height={1080} />;
+  return <img className="feed" alt="" src={src} width={720} height={720} />;
 }
+
 
 /** 공유 · 저장(결제 뒤 4쪽부터). 공유는 카카오 노란 버튼(ui_copy.share.button_style). */
 export function ShareBar({ id, n, share, save }: { id: string; n: number; share: string; save: string }) {

@@ -83,3 +83,5 @@ textarea.inp{min-height:130px;resize:vertical;line-height:1.6}
 /* 버튼을 그림 아래쪽에 겹쳐 둔다(owner 2026-11-29) — 글자가 잘 보이게 아래로 갈수록 한지색이 짙어지는 띠 */
 .hero-wrap{position:relative}
 .hero-over{position:absolute;left:0;right:0;bottom:0;padding:56px 18px 16px;background:linear-gradient(rgba(251,246,236,0),rgba(251,246,236,.88) 42%)}
+/* 흐름 화면 맨 위 그림 */
+.step-art{padding:14px 22px 0}.step-art .feed{margin:0}

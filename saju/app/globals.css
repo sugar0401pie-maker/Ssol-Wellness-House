@@ -68,3 +68,9 @@ textarea.inp{min-height:130px;resize:vertical;line-height:1.6}
 /* 화면이 그림보다 낮으면(짧은 휴대폰) 그림 높이를 화면에 맞춰(위아래 조금 잘림) 버튼이 첫 화면에 보이게 */
 .story-hero{max-height:100dvh}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* 종합사주 첫 화면: 그림 8장이 겹쳐 있다가 차례로 서서히 나타난다 */
+.hero-rot{position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;background:var(--paper-2)}
+.hero-rot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
+.hero-rot img.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.hero-rot img{transition:none}}
+.hero-cta{padding-top:12px;padding-bottom:0}.hero-cta .btn{margin:6px 0}

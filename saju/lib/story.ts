@@ -53,3 +53,6 @@ export const STORY_ART: Record<TestSlug, string[]> = {
     "/story/money-1126-sage-herb-barter-counting-stall.webp",
   ],
 };
+
+// 종합사주 첫 화면에서 돌아가며 보여 주는 그림 8장(owner 2026-11-29 제공, 1080×1350 → 720×900 webp).
+export const TOTAL_HERO = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `/hero/total/${n}.webp`);

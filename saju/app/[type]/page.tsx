@@ -4,7 +4,8 @@ import { uiCopy, fill } from "@/lib/engine";
 import { countResults } from "@/lib/store";
 import { slugFrom } from "@/lib/route";
 import { flowPath } from "@/lib/tests";
-import { STORY_ART } from "@/lib/story";
+import { STORY_ART, TOTAL_HERO } from "@/lib/story";
+import HeroRotator from "@/components/flow/HeroRotator";
 import StoryHero from "@/components/flow/StoryHero";
 import PageFoot from "@/components/common/PageFoot";
 
@@ -25,10 +26,25 @@ export default async function IntroPage({ params }: P) {
   const c = uiCopy();
   const t = c.tests[name];
   const count = await countResults();
-  const start = `/login?next=${encodeURIComponent(flowPath(slug, "welcome"))}`;
+  // 로그인돼 있으면 바로 닉네임 화면으로, 아니면 닉네임 화면이 로그인으로 보낸다(RequireLogin) — owner 2026-11-29
+  const start = flowPath(slug, "welcome");
   return (
     <>
       <h1 className="sr-only">{t.title}</h1>
+      {slug === "total" ? (
+        <>
+          {/* 종합사주: 그림 8장이 돌아가고(4:5라 버튼을 그림 아래에 둔다) */}
+          <HeroRotator images={TOTAL_HERO} alt={t.title} />
+          <div className="pg center hero-cta">
+            <Link className="btn" href={start} style={{ textDecoration: "none", textAlign: "center" }}>
+              {c.intro.button}
+            </Link>
+            <Link className="btn ghost" href="/results" style={{ textDecoration: "none", textAlign: "center", background: "#fff" }}>
+              {c.intro.button_results}
+            </Link>
+          </div>
+        </>
+      ) : (
       <div className="story-wrap">
         <StoryHero images={STORY_ART[slug]} alt={t.title} />
         {/* 두 버튼은 그림 아래쪽에 얹어 첫 화면에서 바로 보이게(타로 첫 화면처럼) */}
@@ -41,6 +57,7 @@ export default async function IntroPage({ params }: P) {
           </Link>
         </div>
       </div>
+      )}
       <div className="pg center intro-actions">
         <p className="sub">{t.sub}</p>
         <p>{t.hero_line}</p>

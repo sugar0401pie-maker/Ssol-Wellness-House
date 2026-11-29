@@ -58,7 +58,10 @@ export default function AuthStep({
   initialError,
   start = false,
   onBack,
+  initialEmailOpen = false,
 }: {
+  /** 이메일 로그인 칸을 처음부터 펼쳐 둘지(첫 화면의 [이메일로 로그인하기]로 들어온 경우 — saju 2026-11-29) */
+  initialEmailOpen?: boolean;
   /** [결과로 돌아가기](프로토타입 #btn-login-back — 저장·쏘웰라·결제 후 가입에서 들어온 로그인 화면) */
   onBack?: () => void;
   /** 테스트를 시작하는 로그인 화면(패키지 v3 2_login): 버튼이 "~로 시작하기", 카카오는 "5초만에 빠르게 카카오로 시작하기" */
@@ -83,7 +86,7 @@ export default function AuthStep({
 }) {
   const [mode, setMode] = useState<Mode>(initialMode);
   // 프로토타입 #scr-login: [카카오로 계속하기][네이버로 계속하기][이메일로 계속하기] — 이메일 칸은 누른 뒤에 연다
-  const [emailOpen, setEmailOpen] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(initialEmailOpen);
   const [error, setError] = useState<string | null>(initialError ?? null);
   // 가입하려던 이메일이 이미 있으면 비밀번호 찾기로 보내면서 그 이메일을 채워 둔다(owner 2026-10-10)
   const [resetEmail, setResetEmail] = useState<string | null>(null);

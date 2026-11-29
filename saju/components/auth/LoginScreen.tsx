@@ -46,6 +46,7 @@ export default function LoginScreen({ art }: { art: string }) {
           subtitle={subtitle}
           start
           initialMode={params.get("mode") === "signup" ? "signup" : "signin"}
+          initialEmailOpen={params.get("mode") === "email"}
           oauthRedirect={typeof window !== "undefined" ? `${window.location.origin}/login?via=oauth&next=${encodeURIComponent(next)}` : undefined}
           initialError={oauthReason}
           onSignedIn={goNext}

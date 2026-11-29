@@ -54,11 +54,12 @@ export const STORY_ART: Record<TestSlug, string[]> = {
   ],
 };
 
-// 첫 화면에서 돌아가며 보여 주는 그림(owner 2026-11-29 제공, 1080×1350 → 720×900 webp) — 종합사주 8 · 연애운 8 · 재물운 9장.
-// 여기 없는 테스트는 예전처럼 스토리형 그림(STORY_ART) 중 한 장을 보여 준다. 직장운 그림이 오면 career: frames("career", N)만 더한다.
+// 첫 화면에서 돌아가며 보여 주는 그림(owner 2026-11-29 제공, 1080×1350 → 720×900 webp) — 종합사주 8 · 연애운 8 · 재물운 9 · 직장운 8장.
+// 여기 없는 테스트는 예전처럼 스토리형 그림(STORY_ART) 중 한 장을 보여 준다. 그림을 바꾸거나 더하면 public/hero/<테스트>/ 파일과 여기 장수를 같이 고친다.
 const frames = (dir: string, count: number) => Array.from({ length: count }, (_, k) => `/hero/${dir}/${k + 1}.webp`);
 export const HERO_ROTATE: Partial<Record<TestSlug, string[]>> = {
   total: frames("total", 8),
   love: frames("love", 8),
   money: frames("money", 9),
+  career: frames("career", 8),
 };

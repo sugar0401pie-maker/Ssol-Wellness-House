@@ -3,7 +3,7 @@ import { uiCopy, fill } from "@/lib/engine";
 import { countResults } from "@/lib/store";
 import { slugFrom } from "@/lib/route";
 import { flowPath } from "@/lib/tests";
-import { STORY_ART, HERO_ROTATE } from "@/lib/story";
+import { STORY_ART, HERO_ROTATE, HERO_TALL } from "@/lib/story";
 import HeroRotator from "@/components/flow/HeroRotator";
 import IntroButtons from "@/components/flow/IntroButtons";
 import PageFoot from "@/components/common/PageFoot";
@@ -32,7 +32,7 @@ export default async function IntroPage({ params }: P) {
       <h1 className="sr-only">{t.title}</h1>
       {/* 네 테스트 모두 그림이 1.5초마다 돌아가고(lib/story.ts HERO_ROTATE), 버튼은 그림 아래쪽에 겹쳐 둔다(owner 2026-11-29) */}
       <div className="hero-wrap">
-        <HeroRotator images={HERO_ROTATE[slug] ?? STORY_ART[slug]} alt={t.title} />
+        <HeroRotator images={HERO_ROTATE[slug] ?? STORY_ART[slug]} alt={t.title} tall={HERO_TALL[slug]} />
         <div className="hero-over">
           <IntroButtons start={start} />
         </div>

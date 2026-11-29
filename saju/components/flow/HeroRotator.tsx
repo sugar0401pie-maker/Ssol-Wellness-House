@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 // '동작 줄이기'를 켠 기기에서는 돌리지 않고 첫 장만 보여 준다.
 const INTERVAL_MS = 1500; // owner 2026-11-29 "1.5초 단위로 변경"
 
-export default function HeroRotator({ images, alt }: { images: string[]; alt: string }) {
+export default function HeroRotator({ images, alt, tall = false }: { images: string[]; alt: string; tall?: boolean }) {
   const [i, setI] = useState(0);
   useEffect(() => {
     if (images.length < 2) return;
@@ -16,10 +16,10 @@ export default function HeroRotator({ images, alt }: { images: string[]; alt: st
     return () => window.clearInterval(t);
   }, [images.length]);
   return (
-    <div className="hero-rot" role="img" aria-label={alt}>
+    <div className={tall ? "hero-rot tall" : "hero-rot"} role="img" aria-label={alt}>
       {images.map((src, k) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={src} src={src} alt="" width={720} height={900} className={k === i ? "on" : ""} fetchPriority={k === 0 ? "high" : "low"} decoding="async" />
+        <img key={src} src={src} alt="" width={720} height={tall ? 1280 : 900} className={k === i ? "on" : ""} fetchPriority={k === 0 ? "high" : "low"} decoding="async" />
       ))}
     </div>
   );

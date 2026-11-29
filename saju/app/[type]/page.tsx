@@ -33,7 +33,7 @@ export default async function IntroPage({ params }: P) {
       <h1 className="sr-only">{t.title}</h1>
       {HERO_ROTATE[slug] ? (
         <>
-          {/* 종합사주·연애운: 그림 8장이 돌아가고(4:5라 버튼을 그림 아래에 둔다) */}
+          {/* 종합사주·연애운·재물운: 그림이 돌아가고(4:5라 버튼을 그림 아래에 둔다) */}
           <HeroRotator images={HERO_ROTATE[slug]} alt={t.title} />
           <div className="pg center hero-cta">
             <Link className="btn" href={start} style={{ textDecoration: "none", textAlign: "center" }}>

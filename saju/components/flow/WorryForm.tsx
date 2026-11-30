@@ -29,6 +29,7 @@ export default function WorryForm({ slug, copy }: { slug: TestSlug; copy: Copy }
   const [warn, setWarn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [askSkip, setAskSkip] = useState(false); // 비워 두고 제출할 때 한 번 묻는 팝업
 
   useEffect(() => {
     const d = readDraft();
@@ -72,8 +73,8 @@ export default function WorryForm({ slug, copy }: { slug: TestSlug; copy: Copy }
 
   function submit() {
     const t = text.trim();
-    // 고민을 비워 두고 눌러도 그대로 넘어간다(owner 2026-11-30: '마음속으로만 생각할게요' 버튼을 없애고 안 써도 넘어가게)
-    if (!t) return go("");
+    // 고민을 비워 두고 누르면 팝업으로 한 번 묻고, '그냥 넘어갈게요'면 고민 없이 넘어간다(owner 2026-11-30)
+    if (!t) return setAskSkip(true);
     if ([...t].length < copy.min_len && !warn) {
       setWarn(true); // 한 번 안내하고, 그래도 누르면 그대로 넘어간다
       return;
@@ -107,6 +108,35 @@ export default function WorryForm({ slug, copy }: { slug: TestSlug; copy: Copy }
         {copy.button_submit}
       </button>
       <p className="hint mt">{copy.footnote}</p>
+      {askSkip && (
+        <div className="pop-back" role="dialog" aria-modal="true" aria-labelledby="skip-q" onClick={() => setAskSkip(false)}>
+          <div className="pop" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="pop-x" aria-label="닫기" onClick={() => setAskSkip(false)}>
+              ×
+            </button>
+            {/* 문구는 대표님이 준 그대로(owner 2026-11-30) */}
+            <p id="skip-q" className="pop-msg">
+              {`${nick}님이 고민을 써주시면 더 정확한 사주풀이를 보실 수 있어요~! ଘ(੭ˊᵕˋ)੭* ੈ✩‧₊˚\n정말로 안쓰고 제출하실 건가요?!`}
+            </p>
+            <div className="pop-btns">
+              <button type="button" className="btn" onClick={() => setAskSkip(false)}>
+                고민 작성할게요
+              </button>
+              <button
+                type="button"
+                className="btn white"
+                disabled={busy}
+                onClick={() => {
+                  setAskSkip(false);
+                  go("");
+                }}
+              >
+                그냥 넘어갈게요
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

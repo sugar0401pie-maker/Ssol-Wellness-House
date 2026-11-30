@@ -3,7 +3,7 @@ import { buildResult, composeFollowup, screenWorry, timeNote } from "@/lib/engin
 import { handoffChallenge } from "@/lib/challenge";
 import { newResultId, saveResult } from "@/lib/store";
 import { isTestSlug, testName } from "@/lib/tests";
-import { requestUserId } from "@/lib/authServer";
+import { requestIsMaster, requestUserId } from "@/lib/authServer";
 import { cleanAnswers, cleanBirth, cleanNickname, cleanWorry } from "@/lib/validate";
 
 // 계산 화면(/{type}/calc)이 부른다: 입력을 다시 검사 → 안전 확인 → 엔진으로 결과 조립 → 저장 → 결과 번호.
@@ -39,6 +39,8 @@ export async function POST(req: Request) {
   if (page.stop) return NextResponse.json({ next: "safety" });
 
   const id = newResultId();
+  // 마스터 계정은 처음부터 모든 쪽이 열린 결과로 저장한다(대표님 2026-11-30). 결제 기록(주문·금액)은 남기지 않는다.
+  const master = await requestIsMaster(req);
   await saveResult({
     id,
     slug,
@@ -46,8 +48,8 @@ export async function POST(req: Request) {
     nickname,
     worry,
     page,
-    paid: false,
-    paidAt: null,
+    paid: master,
+    paidAt: master ? new Date().toISOString() : null,
     safetyLevel: s.level,
     timeNote: await timeNote(birth),
     challenge: handoffChallenge(page.challenge),

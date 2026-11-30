@@ -210,6 +210,20 @@ export async function listMyResults(userId: string): Promise<MyResult[]> {
 }
 
 /** 로그인 사용자 확인(서버 키로 토큰을 검사). 익명 세션은 로그인으로 치지 않는다. 확인 실패 = 로그인 안 됨. */
+/** 토큰의 로그인 사용자(번호·이메일·가입 방식). 익명·실패면 null. */
+export async function userFromToken(token: string): Promise<{ id: string; email: string | null; provider: string | null } | null> {
+  const db = supabase();
+  if (!db || !token) return null;
+  try {
+    const { data, error } = await db.auth.getUser(token);
+    if (error || !data.user || data.user.is_anonymous) return null;
+    const provider = (data.user.app_metadata as { provider?: unknown } | undefined)?.provider;
+    return { id: data.user.id, email: data.user.email ?? null, provider: typeof provider === "string" ? provider : null };
+  } catch {
+    return null;
+  }
+}
+
 export async function userIdFromToken(token: string): Promise<string | null> {
   const db = supabase();
   if (!db || !token) return null;

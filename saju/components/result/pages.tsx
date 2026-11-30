@@ -7,7 +7,7 @@ import { fill } from "@/lib/text";
 import { sowellaChallengeUrl } from "@/lib/challenge";
 import { BANNER_FILE, TEST_SLUGS, slugOf, testName, type TestName, flowPath } from "@/lib/tests";
 import type { SajuPage, StoredResult } from "@/lib/types";
-import { boldFirstSentence, boldSentenceAt, dots, endDot, fillJosa, monthsText, pickBySeed, salKo } from "@/lib/resultView";
+import { boldFirstSentence, boldSentenceAt, dots, endDot, fillJosa, monthsText, pickBySeed, salKo, splitSalSummary, withTopic } from "@/lib/resultView";
 
 // 결제가 확인된 결과(또는 무료 1~3쪽)의 쪽 본문. 결제 전 유료 쪽은 Locked.tsx만 그리며, 이 파일의 컴포넌트는 부르지 않는다.
 
@@ -215,7 +215,7 @@ export function P3c({ c }: { c: Ctx }) {
         <div className="sumbox">
           <em>{MOCK.summaryLabel}</em>
           <ul>
-            {arr<string>(v.salSummary).map((s, i) => (
+            {splitSalSummary(arr<string>(v.salSummary)).map((s, i) => (
               <li key={i}>
                 <Md text={s} />
               </li>
@@ -226,7 +226,8 @@ export function P3c({ c }: { c: Ctx }) {
       <ul>
         {arr<{ salName: string; easy: string; text: string }>(v.salLines).map((l, i) => (
           <li key={i}>
-            <b>{l.text}</b> ({l.salName} · {l.easy})
+            {/* 살 이름을 주어로 맨 앞에(대표님 2026-11-30) */}
+            <b>{withTopic(l.salName)}</b> {l.text.replace("‘너무 느긋하다’", "‘너무 낙관적이다’") /* 예전 결과의 태극귀인 문장(엔진은 2026-11-30에 고침) */} ({l.easy})
           </li>
         ))}
       </ul>

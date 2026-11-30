@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { uiCopy, fill, priceNow } from "@/lib/engine";
-import { getResult, isResultId, setPending } from "@/lib/store";
+import { getResult, isResultId, markPaid, setPending } from "@/lib/store";
+import { requestIsMaster } from "@/lib/authServer";
 import { kakaopayConfig, kakaopayReady } from "@/lib/kakaopay";
 import { isMobileUserAgent } from "@/lib/kakaopayRequest";
 import { makeOrderId, partnerUserOf } from "@/lib/order";
@@ -11,7 +12,6 @@ import { testName } from "@/lib/tests";
 // 받은 거래 번호(tid)·주문 번호·금액을 결과에 적어 두고, 브라우저가 열 카카오페이 주소를 돌려준다.
 // 실제로 결과가 열리는 것은 /checkout/{id}/success/{쪽}에서 카카오페이 승인과 금액 확인이 끝난 뒤뿐이다.
 export async function POST(req: Request) {
-  if (!kakaopayConfig()) return NextResponse.json({ error: "카카오페이 결제가 아직 설정되지 않았어요." }, { status: 503 });
   let body: { id?: unknown; page?: unknown };
   try {
     body = await req.json();
@@ -23,7 +23,13 @@ export async function POST(req: Request) {
   const r = id ? await getResult(id) : null;
   if (!id || !r) return NextResponse.json({ error: "결과를 찾지 못했어요." }, { status: 404 });
   if (r.paid) return NextResponse.json({ next: `/result/${id}/${page}?opened=1` });
+  // 마스터 계정은 결제 없이 바로 연다(대표님 2026-11-30). 결제 기록(주문·금액)은 남기지 않는다.
+  if (await requestIsMaster(req)) {
+    await markPaid(id, null);
+    return NextResponse.json({ next: `/result/${id}/${page}?opened=1` });
+  }
 
+  if (!kakaopayConfig()) return NextResponse.json({ error: "카카오페이 결제가 아직 설정되지 않았어요." }, { status: 503 });
   const amount = priceNow().price;
   const orderId = makeOrderId(id, randomBytes(6).toString("base64url"));
   const c = uiCopy();

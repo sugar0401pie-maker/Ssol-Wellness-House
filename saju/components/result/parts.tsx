@@ -1,4 +1,5 @@
 import Link from "next/link";
+import KakaoShareButton from "./KakaoShareButton";
 import { Md, MdLines } from "./Md";
 import { boldFirstSentence, STEM, BRANCH, gradeClass, ganjiHanja } from "@/lib/resultView";
 
@@ -58,13 +59,11 @@ export function PageArt({ src }: { src: string }) {
 
 
 /** 공유 · 저장(결제 뒤 4쪽부터). 공유는 카카오 노란 버튼(ui_copy.share.button_style). */
-export function ShareBar({ id, n, share, save }: { id: string; n: number; share: string; save: string }) {
+// 결과 공유하기(바로 카카오톡) · 결과 저장하기 — 이전/다음 아래(대표님 2026-11-30)
+export function ShareBar({ id, n, save, kakao }: { id: string; n: number; save: string; kakao: React.ComponentProps<typeof KakaoShareButton> }) {
   return (
     <div className="sharebar">
-      <Link className="kakao" href={`/share/${id}`}>
-        <span className="klogo" aria-hidden="true" />
-        {share}
-      </Link>
+      <KakaoShareButton {...kakao} />
       <Link href={`/login?next=${encodeURIComponent(`/result/${id}/${n}`)}`}>{save}</Link>
     </div>
   );

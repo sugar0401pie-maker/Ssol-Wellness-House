@@ -168,3 +168,17 @@ export function pickBySeed<T>(list: readonly T[], seed: string): T | undefined {
   if (list.length === 0) return undefined;
   return list[hashString(seed) % list.length];
 }
+
+// 5쪽 '한눈에 보기' — 예전 결과는 살 묶음 둘을 한 문장에 이어 붙여 저장돼 있다("… 막힌 일 풀기, 일을 해낼 때는 생활 … 강합니다").
+// 묶음마다 한 줄로 나눈다(대표님 2026-11-30). 새 결과는 엔진이 이미 나눠서 그대로 지나간다.
+const SAL_GROUP_HEADS = ["사람 사이에서는", "일을 해낼 때는", "변화와 기회 앞에서는"];
+export function splitSalSummary(lines: readonly string[]): string[] {
+  const re = new RegExp(`, (?=(?:${SAL_GROUP_HEADS.join("|")}) )`);
+  return lines.flatMap((line) => {
+    const parts = line.split(re);
+    return parts.map((t, i) => (i < parts.length - 1 ? `${t}에 강해요.` : t));
+  });
+}
+
+// 살 이름 + 은/는(주어). "겁살은 …"처럼 살 설명 문장 앞에 붙인다(대표님 2026-11-30: 주어가 빠져 있음).
+export const withTopic = (name: string) => `${name}${hasBatchim(name) ? "은" : "는"}`;

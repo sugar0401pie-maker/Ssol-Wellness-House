@@ -42,3 +42,9 @@ export function aboutSalArt(page: number, rand: () => number = Math.random): str
   const k = (Math.min(Math.max(page, 1), 3) - 1) * per + Math.floor(rand() * per) + 1;
   return `/pageart/early/${String(k).padStart(2, "0")}.webp`;
 }
+
+// 카카오톡 공유 그림 후보(대표님 2026-11-30: 사주 그림이 무작위로 같이 가게) — 이 테스트의 정사각 쪽 그림(v1·v2) 전부.
+export function shareImages(slug: TestSlug, site: string): string[] {
+  const nums = [...new Set(Object.values(ASSIGNED_ART))];
+  return nums.flatMap((n) => ["v1", "v2"].map((v) => `${site}/pageart/${slug}/${v}/${n}.webp`));
+}

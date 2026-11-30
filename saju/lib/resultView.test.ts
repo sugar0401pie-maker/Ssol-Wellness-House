@@ -72,3 +72,14 @@ test("dots / ganjiHanja / endDot", () => {
   assert.equal(endDot("끝"), "끝.");
   assert.equal(endDot("끝."), "끝.");
 });
+
+test("한눈에 보기 묶음 나누기 · 살 이름 주어", async () => {
+  const { splitSalSummary, withTopic } = await import("./resultView.ts");
+  assert.deepEqual(splitSalSummary(["변화와 기회 앞에서는 바로 움직이기, 막힌 일 풀기, 일을 해낼 때는 생활 단단히 꾸리기에도 강합니다."]), [
+    "변화와 기회 앞에서는 바로 움직이기, 막힌 일 풀기에 강해요.",
+    "일을 해낼 때는 생활 단단히 꾸리기에도 강합니다.",
+  ]);
+  assert.deepEqual(splitSalSummary(["**사람 사이에서는** 중심 잡기에 강해요."]), ["**사람 사이에서는** 중심 잡기에 강해요."]);
+  assert.equal(withTopic("겁살"), "겁살은");
+  assert.equal(withTopic("태극귀인"), "태극귀인은");
+});

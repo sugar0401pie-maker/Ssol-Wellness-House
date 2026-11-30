@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { authFetch } from "@/components/auth/authFetch";
 
 // 유료 쪽 결제 버튼(대표님 2026-11-30): 주문서(/checkout) 없이 누르면 바로 카카오페이 결제창.
 // 카카오페이 노란 바탕(#FFEB00) + 검정 글자 + 카카오페이 표시(쏘웰라 결제 버튼과 같은 모양, 2026-11-18 대표님 지정).
@@ -24,7 +25,8 @@ export default function KakaoPayButton({ id, page, label }: { id: string; page: 
     setState("wait");
     setMsg("");
     try {
-      const r = await fetch("/api/kakaopay/ready", {
+      // 로그인 토큰을 붙여 보낸다 — 마스터 계정이면 서버가 결제 없이 연다
+      const r = await authFetch("/api/kakaopay/ready", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ id, page }),

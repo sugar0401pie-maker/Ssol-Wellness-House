@@ -7,7 +7,9 @@ import { fill } from "@/lib/text";
 import { testName, type TestName } from "@/lib/tests";
 import { keyAt, isDecisionAnswer, seededShuffle, hashString } from "@/lib/resultView";
 import { PageHead, PageNav, PageArt, ShareBar, Foot } from "./parts";
-import { artFor } from "@/lib/pageArt";
+
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://saju.ssolwellnesshouse.com";
+import { artFor, shareImages } from "@/lib/pageArt";
 import SwipeNav from "./SwipeNav";
 import PageFoot from "@/components/common/PageFoot";
 import { PayBox, BlurTeaser } from "./Locked";
@@ -43,10 +45,14 @@ export default async function ResultPage({ id, n, opened }: { id: string; n: num
     area: unlocked ? String(r.page?.values?.area ?? "") : "",
   });
   const isLast = n === total;
+  // 카카오톡 공유: 살 이름만(결제 전이면 1위 살이 유료라 2위 살 — /share 화면과 같은 기준). 닉네임·고민·생년월일 없음.
+  const shareCards = (r.page?.cards ?? []) as { name: string }[];
+  const shareSal = (r.paid ? shareCards[0] : shareCards[1])?.name ?? "";
 
   let body: React.ReactNode;
   if (unlocked) {
     const c: Ctx = { id, n, r, page: r.page, ui, test, nick, opened };
+
     const trait = fill(ui.pages?.find((p: any) => p.key === "p2")?.trait_title ?? "", { nickname: nick });
     body = {
       p1: <P1 c={c} />,
@@ -125,8 +131,22 @@ export default async function ResultPage({ id, n, opened }: { id: string; n: num
           </div>
         )}
         {body}
-        {unlocked && n > freePages && <ShareBar id={id} n={n} share={ui.share?.button ?? ""} save={ui.save?.button ?? ""} />}
         <PageNav id={id} n={n} total={total} />
+        {unlocked && n > freePages && (
+          <ShareBar
+            id={id}
+            n={n}
+            save={ui.save?.button ?? ""}
+            kakao={{
+              url: `${SITE}/share/${id}`,
+              title: shareSal ? fill(ui.share?.kakao_title ?? "", { sal: shareSal }) : (ui.tests?.[test]?.title ?? ""),
+              description: ui.share?.kakao_desc ?? "",
+              images: shareImages(r.slug, SITE),
+              buttonTitle: ui.share?.kakao_button ?? "",
+              label: ui.share?.button ?? "",
+            }}
+          />
+        )}
         <SwipeNav prev={n > 1 ? `/result/${id}/${n - 1}` : null} next={n < total ? `/result/${id}/${n + 1}` : null} />
         {/* 해석 안내 문단은 1쪽에만(대표님 2026-11-30: 쪽마다 나와 너무 잦음) */}
         {n === 1 && <Foot text={ui.disclaimer ?? ""} />}

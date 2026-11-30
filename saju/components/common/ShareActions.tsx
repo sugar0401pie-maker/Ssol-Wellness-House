@@ -9,7 +9,7 @@ const KAKAO_SDK = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js"; // 
 
 type KakaoSDK = { isInitialized: () => boolean; init: (key: string) => void; Share: { sendDefault: (o: unknown) => void } };
 
-function loadKakao(): Promise<KakaoSDK | null> {
+export function loadKakao(): Promise<KakaoSDK | null> {
   const key = process.env.NEXT_PUBLIC_KAKAO_JS_KEY;
   if (!key) return Promise.resolve(null);
   const w = window as unknown as { Kakao?: KakaoSDK };

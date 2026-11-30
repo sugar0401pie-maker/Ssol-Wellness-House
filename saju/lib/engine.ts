@@ -7,9 +7,12 @@ import type { TestName } from "./tests";
 import { longitudeOf } from "./regions";
 import { priceAt, type PricingData } from "./pricing";
 import type { BirthInput, SajuPage } from "./types";
+import { classifySafety } from "./safetyAi";
+import { AI_FAILED, type SafetyAi } from "./safetyAiParse";
 
 // 사주 엔진(설계 패키지 원본)을 앱에 잇는 유일한 파일. 엔진 코드는 고치지 않는다 — 새 패키지가 오면 engine/을 통째로 바꾼다.
-// 결과는 규칙 조립이라 AI 호출이 없다(설계 문서 6장). 생년월일은 AI·이벤트 로그에 넣지 않는다.
+// 결과는 규칙 조립이라 AI 호출이 없다(설계 문서 6장). 예외: 고민 글 안전 확인은 낱말 검사와 AI 분류를 함께 본다(2026-11-30 대표님).
+// 생년월일은 AI·이벤트 로그에 넣지 않는다(AI에는 고민 글만 보낸다).
 
 const DATA_DIR = path.join(process.cwd(), "engine", "02_데이터");
 const CODE_DIR = path.join(process.cwd(), "engine", "03_코드");
@@ -84,13 +87,17 @@ export async function timeNote(b: BirthInput): Promise<string> {
 
 /**
  * 고민 글 안전 확인 — 고민을 읽기 전에 가장 먼저(설계 문서 7-7). 위기(urgent)면 결과·결제로 넘어가지 않는다.
- * 안전 판단이 실패하면 더 조심스러운 쪽(위기 안내)으로 보낸다(fail safe).
+ * 2026-11-30 대표님: 낱말 검사(엔진)와 AI 분류를 함께 보고 더 조심스러운 쪽을 따른다. AI가 실패하면 주의(watch)로 올린다.
+ * 엔진 판단 자체가 실패하면 더 조심스러운 쪽(위기 안내)으로 보낸다(fail safe).
+ * 돌려주는 ai는 결과 만들 때(buildResult) 그대로 넘겨 같은 판정을 쓴다.
  */
 export async function screenWorry(text: string) {
+  const r = await classifySafety(text);
+  const ai: SafetyAi | null = r === "off" ? null : r === "failed" ? AI_FAILED : r;
   try {
-    return (await engine()).safety.safetyCheck(text);
+    return { ...(await engine()).safety.safetyCheck(text, ai), ai };
   } catch {
-    return { level: "urgent" as const, stop: true, flagged: true };
+    return { level: "urgent" as const, stop: true, flagged: true, ai };
   }
 }
 
@@ -108,6 +115,7 @@ export async function composeFollowup(text: string, answers: FollowupAnswer[]) {
 }
 
 /** 결과 만들기. 위기면 stop:true가 돌아온다(엔진이 결과를 만들지 않음). */
-export async function buildResult(b: BirthInput, test: TestName, worry: string, nickname: string, today = new Date()): Promise<SajuPage> {
-  return (await engine()).report.buildPage(engineInput(b), test, null, today.getMonth() + 1, worry, nickname, today) as SajuPage;
+export async function buildResult(b: BirthInput, test: TestName, worry: string, nickname: string, ai: SafetyAi | null = null, today = new Date()): Promise<SajuPage> {
+  // ai = screenWorry가 받은 AI 안전 분류(엔진이 낱말 검사와 합쳐 위기·주의·폭력·두려움을 정한다)
+  return (await engine()).report.buildPage(engineInput(b), test, null, today.getMonth() + 1, worry, nickname, today, ai ? { safety: ai } : null) as SajuPage;
 }

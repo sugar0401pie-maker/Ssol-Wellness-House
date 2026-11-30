@@ -1,7 +1,8 @@
 import { uiCopy } from "@/lib/engine";
+import { SAFETY_GROUPS } from "@/lib/safetyContacts";
 
-// /safety — 위기 안내. 죽음·자해 직접 표현이면 결과·결제로 넘어가지 않고 여기만 보여 준다(설계 문서 7-7).
-// 문구는 타로 안전 문구를 옮긴 것 — 상담사 승인 전(ui_copy.safety.to_check). 이 화면에는 결제·광고·다른 테스트 안내를 두지 않는다.
+// /safety — 위기 안내. 자기 죽음의 구체적인 시기·장소를 말한 글이면(2026-11-30 대표님 기준) 결과·결제로 넘어가지 않고 여기만 보여 준다.
+// 연락처는 대표님 문구 그대로 상황별 묶음(lib/safetyContacts.ts). 이 화면에는 결제·광고·다른 테스트 안내를 두지 않는다.
 export const metadata = { robots: { index: false } };
 
 export default function Safety() {
@@ -10,11 +11,22 @@ export default function Safety() {
     <div className="pg" style={{ paddingTop: 32 }}>
       <h2>{s.urgent_title}</h2>
       <p>{s.urgent_body}</p>
-      {(s.urgent_contacts as { name: string; number: string; note: string }[]).map((c) => (
-        <div key={c.name} className="box">
-          <b>{c.name}</b> {c.number && <a href={`tel:${c.number}`}>{c.number}</a>}
-          {c.note && <div className="sub">{c.note}</div>}
-        </div>
+      {SAFETY_GROUPS.map((g) => (
+        <section key={g.title} className="safe-group">
+          <h3>{g.title}</h3>
+          {g.items.map((c) => {
+            const external = c.href.startsWith("http");
+            return (
+              <a key={c.name} href={c.href} className="safe-item" {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>
+                <span>
+                  <b>{c.name}</b>
+                  {c.note && <small>{c.note}</small>}
+                </span>
+                <span className="safe-act">{c.action}</span>
+              </a>
+            );
+          })}
+        </section>
       ))}
     </div>
   );

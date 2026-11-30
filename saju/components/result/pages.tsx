@@ -5,7 +5,7 @@ import { Weave, Pillars, ElementBars, Calendar, SalCard, type Card } from "./par
 import { MOCK, frontText, challengeCopy, type UiCopy } from "./copy";
 import { fill } from "@/lib/text";
 import { sowellaChallengeUrl } from "@/lib/challenge";
-import { BANNER_FILE, TEST_SLUGS, testName, type TestName, flowPath } from "@/lib/tests";
+import { BANNER_FILE, TEST_SLUGS, slugOf, testName, type TestName, flowPath } from "@/lib/tests";
 import type { SajuPage, StoredResult } from "@/lib/types";
 import { boldFirstSentence, boldSentenceAt, dots, endDot, fillJosa, monthsText, pickBySeed, salKo } from "@/lib/resultView";
 
@@ -71,7 +71,7 @@ export function P1({ c }: { c: Ctx }) {
       </div>
       <p className="sub">{f.badges_note}</p>
       <p className="sub">
-        <Link href={`/about-sal?next=${encodeURIComponent(`/result/${c.id}/1`)}`} style={{ textDecoration: "underline", color: "inherit" }}>
+        <Link href={`/about-sal/1?next=${encodeURIComponent(`/result/${c.id}/1`)}&test=${slugOf(c.test) ?? "total"}`} style={{ textDecoration: "underline", color: "inherit" }}>
           {str(c.ui.pages?.[0]?.sal_intro_link) || MOCK.salIntroLink}
         </Link>
       </p>

@@ -27,12 +27,12 @@ export async function POST(req: Request) {
   const worry = await composeFollowup(cleanWorry(body.worry), cleanAnswers(body.answers));
 
   // 서버에서 한 번 더 안전 확인(화면 단계를 건너뛰고 바로 부른 경우도 막는다). 판단 실패 = 위기 쪽으로.
-  const s = worry ? await screenWorry(worry) : { level: "none" as const, stop: false };
+  const s = worry ? await screenWorry(worry) : { level: "none" as const, stop: false, ai: null };
   if (s.stop) return NextResponse.json({ next: "safety" });
 
   let page;
   try {
-    page = await buildResult(birth, testName(slug), worry, nickname);
+    page = await buildResult(birth, testName(slug), worry, nickname, s.ai);
   } catch {
     return NextResponse.json({ error: "사주를 계산하지 못했어요. 생년월일을 다시 확인해 주세요." }, { status: 422 });
   }

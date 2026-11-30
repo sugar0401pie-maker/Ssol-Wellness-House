@@ -19,3 +19,9 @@ test("그림 파일이 모두 있다", () => {
       for (const n of new Set(Object.values(ASSIGNED_ART))) assert.ok(existsSync(`public/pageart/${slug}/${v}/${n}.webp`), `${slug}/${v}/${n}`);
   for (let k = 1; k <= EARLY_ART_COUNT; k++) assert.ok(existsSync(`public/pageart/early/${String(k).padStart(2, "0")}.webp`));
 });
+
+test("살 소개 3장 그림은 장끼리 겹치지 않는다", async () => {
+  const { aboutSalArt } = await import("./pageArt.ts");
+  const sets = [1, 2, 3].map((p) => new Set([0, 0.2, 0.5, 0.8, 0.999].map((r) => aboutSalArt(p, () => r))));
+  for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) for (const x of sets[a]) assert.ok(!sets[b].has(x), x);
+});

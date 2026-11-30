@@ -8,6 +8,7 @@ import { testName, type TestName } from "@/lib/tests";
 import { keyAt, isDecisionAnswer, seededShuffle, hashString } from "@/lib/resultView";
 import { PageHead, PageNav, PageArt, ShareBar, Foot } from "./parts";
 import { artFor } from "@/lib/pageArt";
+import SwipeNav from "./SwipeNav";
 import { PayBox, BlurTeaser } from "./Locked";
 import { P1, P2, P3, P3b, P3c, P7, SalPage, P5, P8, P8b, P9, P10, type Ctx } from "./pages";
 import { Md } from "./Md";
@@ -124,6 +125,7 @@ export default async function ResultPage({ id, n, opened }: { id: string; n: num
         {body}
         {unlocked && n > freePages && <ShareBar id={id} n={n} share={ui.share?.button ?? ""} save={ui.save?.button ?? ""} />}
         <PageNav id={id} n={n} total={total} />
+        <SwipeNav prev={n > 1 ? `/result/${id}/${n - 1}` : null} next={n < total ? `/result/${id}/${n + 1}` : null} />
         <Foot text={ui.disclaimer ?? ""} />
         {isLast && r.safetyLevel === "watch" && ui.safety?.watch_note && <p className="foot">{ui.safety.watch_note}</p>}
       </main>

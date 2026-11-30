@@ -22,6 +22,7 @@ export const ENGINE_KEY = "me";
 export const TAROT_KEY = "tarot";
 export const ENGINE_LABEL = "나에게 맞춘 챌린지";
 export const TAROT_LABEL = "타로에서 받은 챌린지";
+export const SAJU_LABEL = "사주에서 받은 챌린지";
 
 // 시작 화면 주소(/challenge/start/<키>)로 받을 수 있는 키
 export const isStartKey = (k: unknown): k is string => isThemeKey(k) || k === ENGINE_KEY || k === TAROT_KEY;
@@ -43,9 +44,10 @@ export function nextThemeKey(key: string): string {
 
 const clean = (s: unknown): string | null => (typeof s === "string" && s.trim() ? s.replace(/\s+/g, " ").trim() : null);
 
-export function tarotPlanView(p: TarotChallengePlan): PlanView {
+// label: 어느 테스트에서 받은 챌린지인지(타로 · 사주). source는 DB 제약상 'tarot'(= 테스트가 준 다섯 칸)으로 같이 쓴다.
+export function tarotPlanView(p: TarotChallengePlan, label: string = TAROT_LABEL): PlanView {
   const d = (s: TarotChallengePlan["day1"]): PlanDay => ({ action: s.title, proof: s.description });
-  return { source: "tarot", key: TAROT_KEY, label: TAROT_LABEL, days: [d(p.day1), d(p.day2), d(p.day3)], week: p.week?.title ?? null, month: p.month?.title ?? null };
+  return { source: "tarot", key: TAROT_KEY, label, days: [d(p.day1), d(p.day2), d(p.day3)], week: p.week?.title ?? null, month: p.month?.title ?? null };
 }
 
 // 엔진 challengePlan 결과 → 화면 계획. 3일 중 하나라도 글이 없으면 null(그때는 세 가지 마음으로).

@@ -31,3 +31,9 @@ test("맡아 둔 값은 정해진 모양만", () => {
   assert.ok(!isTestEntryTarget("//evil.example"));
   assert.ok(!isTestEntryTarget("/challenge/start/tarot?result=x"));
 });
+
+test("쏠 사주 하우스에서 온 챌린지 주소도 같은 화면으로(2026-11-30)", () => {
+  const R = "6e88eb92-9229-4a37-8726-9e69ee23611e";
+  assert.equal(testEntryTarget("/challenge", `?from=saju&result=${R}`), `/challenge/start/tarot?result=${R}`);
+  assert.equal(testEntryTarget("/challenge", "?from=saju"), "/challenge/start/tarot");
+});

@@ -1,3 +1,4 @@
+import { MAX_PAGE } from "@/lib/resultView";
 import { notFound, redirect } from "next/navigation";
 import { uiCopy, fill, priceNow } from "@/lib/engine";
 import { getResult, isResultId } from "@/lib/store";
@@ -13,7 +14,7 @@ export const metadata = { robots: { index: false } };
 export default async function Checkout({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ page?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
-  const page = Math.min(14, Math.max(4, Number(sp.page) || 4));
+  const page = Math.min(MAX_PAGE, Math.max(4, Number(sp.page) || 4));
   const r = isResultId(id) ? await getResult(id) : null;
   if (!r) notFound();
   if (r.paid) redirect(`/result/${id}/${page}?opened=1`);

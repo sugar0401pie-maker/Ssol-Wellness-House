@@ -1,3 +1,4 @@
+import { MAX_PAGE } from "@/lib/resultView";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { uiCopy } from "@/lib/engine";
@@ -9,7 +10,7 @@ export const metadata = { robots: { index: false } };
 export default async function KakaoPayFail({ params }: { params: Promise<{ id: string; page: string }> }) {
   const { id, page: pageStr } = await params;
   if (!isResultId(id)) notFound();
-  const page = Math.min(14, Math.max(4, Number(pageStr) || 4));
+  const page = Math.min(MAX_PAGE, Math.max(4, Number(pageStr) || 4));
   const ck = uiCopy().checkout;
   return (
     <div className="pg">

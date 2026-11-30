@@ -1,3 +1,4 @@
+import { MAX_PAGE } from "@/lib/resultView";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { uiCopy } from "@/lib/engine";
@@ -20,7 +21,7 @@ export default async function KakaoPaySuccess({
 }) {
   const { id, page: pageStr } = await params;
   const { pg_token } = await searchParams;
-  const page = Math.min(14, Math.max(4, Number(pageStr) || 4));
+  const page = Math.min(MAX_PAGE, Math.max(4, Number(pageStr) || 4));
   const r = isResultId(id) ? await getResult(id) : null;
   if (!r) notFound();
   if (r.paid) redirect(`/result/${id}/${page}?opened=1`);

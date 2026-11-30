@@ -1,3 +1,4 @@
+import { MAX_PAGE } from "@/lib/resultView";
 import { NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { uiCopy, fill, priceNow } from "@/lib/engine";
@@ -19,7 +20,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "bad request" }, { status: 400 });
   }
   const id = typeof body.id === "string" && isResultId(body.id) ? body.id : null;
-  const page = Math.min(14, Math.max(4, Number(body.page) || 4));
+  const page = Math.min(MAX_PAGE, Math.max(4, Number(body.page) || 4));
   const r = id ? await getResult(id) : null;
   if (!id || !r) return NextResponse.json({ error: "결과를 찾지 못했어요." }, { status: 404 });
   if (r.paid) return NextResponse.json({ next: `/result/${id}/${page}?opened=1` });

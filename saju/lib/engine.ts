@@ -25,12 +25,13 @@ type Engine = {
   safety: typeof import("ssol-saju-engine/safety");
   followup: typeof import("ssol-saju-engine/followup");
   core: typeof import("ssol-saju-engine/core");
+  strength: typeof import("ssol-saju-engine/strength");
 };
 let enginePromise: Promise<Engine> | null = null;
 const load = (file: string) => import(/* turbopackIgnore: true */ /* webpackIgnore: true */ pathToFileURL(path.join(CODE_DIR, file)).href);
 export function engine(): Promise<Engine> {
-  enginePromise ??= Promise.all([load("report.mjs"), load("safety.mjs"), load("followup.mjs"), load("core.mjs")]).then(
-    ([report, safety, followup, core]) => ({ report, safety, followup, core }),
+  enginePromise ??= Promise.all([load("report.mjs"), load("safety.mjs"), load("followup.mjs"), load("core.mjs"), load("strength.mjs")]).then(
+    ([report, safety, followup, core, strength]) => ({ report, safety, followup, core, strength }),
   );
   return enginePromise;
 }
@@ -121,3 +122,27 @@ export async function buildResult(b: BirthInput, test: TestName, worry: string, 
   // ai = screenWorry가 받은 AI 안전 분류(엔진이 낱말 검사와 합쳐 위기·주의·폭력·두려움을 정한다)
   return (await engine()).report.buildPage(engineInput(b), test, null, today.getMonth() + 1, worry, nickname, today, ai ? { safety: ai } : null) as SajuPage;
 }
+
+/** 영역 쪽(v1.19 — 연애·일·돈·관계). 이 판 전에 저장된 결과에는 page.areaPages가 없어서, 열 때 저장된 입력(page.input)으로 만든다. */
+export async function areaPagesFor(input: unknown, test: TestName, nickname: string): Promise<AreaPage[]> {
+  if (!input || typeof input !== "object") return [];
+  try {
+    return (await engine()).strength.areaPagesFor(input as Record<string, unknown>, test, nickname) as AreaPage[];
+  } catch {
+    return [];
+  }
+}
+export type AreaPage = {
+  key: string;
+  area: string;
+  title: string;
+  lead: { b: string; t: string }[];
+  paras: { b: string; t: string }[];
+  acts: string[];
+  hard: string[];
+  cope: string[];
+  labels: { act: string; hard: string; cope: string };
+};
+
+/** 종합사주 돈 쪽 맨 아래 금융 결정 안내(money_text.json small_print). */
+export const moneySmallPrint = () => String(readData<{ small_print?: string }>("money_text.json").small_print ?? "");

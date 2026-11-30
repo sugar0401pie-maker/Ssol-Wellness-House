@@ -182,3 +182,7 @@ export function splitSalSummary(lines: readonly string[]): string[] {
 
 // 살 이름 + 은/는(주어). "겁살은 …"처럼 살 설명 문장 앞에 붙인다(대표님 2026-11-30: 주어가 빠져 있음).
 export const withTopic = (name: string) => `${name}${hasBatchim(name) ? "은" : "는"}`;
+
+// 결과 쪽 수의 최댓값(종합사주 17쪽 — v1.19에서 영역 쪽 4개가 생김). 결제 뒤 돌아갈 쪽 번호를 이 범위로 자른다.
+// 그 테스트의 실제 쪽 수보다 큰 번호는 결과 화면이 404로 막는다.
+export const MAX_PAGE = 17;

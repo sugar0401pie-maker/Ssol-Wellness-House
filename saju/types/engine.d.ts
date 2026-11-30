@@ -43,3 +43,7 @@ declare module "ssol-saju-engine/core" {
     slot: "오전" | "오후" | "저녁" | "밤",
   ): { note: string; commonSals: string[]; dayPillarChanges: boolean };
 }
+
+declare module "ssol-saju-engine/strength" {
+  export function areaPagesFor(input: Record<string, unknown>, test: string, nick?: string): unknown[];
+}

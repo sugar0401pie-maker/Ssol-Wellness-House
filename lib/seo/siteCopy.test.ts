@@ -1,18 +1,26 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { HOME_CRAWLER_INTRO, OG_TITLE, SITE_DESCRIPTION, SITE_TITLE, homeJsonLd } from "./siteCopy.ts";
+import { HOME_CRAWLER_INTRO, OG_DESCRIPTION, OG_TITLE, SITE_DESCRIPTION, SITE_TITLE, homeJsonLd } from "./siteCopy.ts";
+import { currentPrice, isPromoActive } from "../billing/pricing.ts";
 import * as C from "../about/content.ts";
 import { TEST_PAGES } from "../about/testPages.ts";
 
 // 사업자 표시("대표 김준석")와 개인정보 보호책임자는 법정 표시라 SiteFooter·/legal에 남는다 — 여기서는 소개 글만 본다.
 const TEAM_NAMES = /김준석|곽혜진|오세민|오유주/;
 
-test("홈 검색 제목·설명은 대표님이 2026-11-21에 정한 문구 그대로, 링크 미리보기 제목도 같게(2026-11-27)", () => {
-  assert.equal(SITE_TITLE, "쏘웰라 AI | 심리상담 전문가가 설계한 나만의 비밀친구, 가입하면 3일 무료");
-  assert.match(SITE_DESCRIPTION, /^이유 없이 지칠 때, 전남친과 재회하고 싶을 때, 무턱대고 회사 그만두고 싶을 때에도 언제든지/);
-  assert.match(SITE_DESCRIPTION, /가입하면 3일 무료\.$/);
+test("검색 제목·설명과 링크 미리보기 문구는 대표님이 2026-11-30에 정한 것 그대로", () => {
+  assert.equal(SITE_TITLE, "프로 갓생러들의 비밀, 쏘웰라 AI");
+  assert.match(SITE_DESCRIPTION, /^쏠 웰니스 하우스가 만든 AI 심리상담\./);
+  assert.match(SITE_DESCRIPTION, /만 14세 이상\.$/);
   assert.equal(OG_TITLE, SITE_TITLE);
-  assert.doesNotMatch(OG_TITLE, /내 손안의 상담사/);
+  assert.equal(OG_DESCRIPTION, SITE_DESCRIPTION);
+});
+
+test("설명의 가격은 실제 3개월권 월 환산 가격과 같다", () => {
+  assert.ok(isPromoActive(new Date()));
+  const q = currentPrice("quarterly", new Date());
+  assert.ok(q !== null);
+  assert.ok(SITE_DESCRIPTION.includes(`월 ${Math.round(q / 3).toLocaleString("ko-KR")}원`));
 });
 
 test("소개 글(쏘웰라 /about · 테스트 소개 · 크롤러용 홈 소개)에 팀원 이름이 없다 — 직함과 자격만", () => {

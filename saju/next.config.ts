@@ -17,6 +17,9 @@ const nextConfig: NextConfig = {
       { source: "/total", destination: "/", permanent: false },
       { source: "/total/:path*", destination: "/:path*", permanent: false },
       { source: "/history", destination: "/results", permanent: false },
+      // 입력 확인 화면은 없앴다(owner 2026-11-30 hard rule) — 예전 주소는 생년월일 입력으로
+      { source: "/birth/confirm", destination: "/birth", permanent: false },
+      { source: "/:type(love|career|money)/birth/confirm", destination: "/:type/birth", permanent: false },
     ];
   },
   async rewrites() {

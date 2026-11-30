@@ -51,7 +51,9 @@ export default function BirthForm({ slug, copy, regions }: { slug: TestSlug; cop
   function next() {
     if (!ready) return;
     saveDraft({ birth: b, ageOk });
-    router.push(flowPath(slug, "birth/confirm"));
+    // 입력 확인 화면 없이 바로 고민 쓰기로(owner 2026-11-30 hard rule: 작성한 정보를 확인하는 페이지를 만들지 않는다).
+    // 살 소개는 '처음이에요'를 누른 바로 뒤에 이미 보여 줬다(ExperienceForm).
+    router.push(flowPath(slug, "worry"));
   }
 
   return (

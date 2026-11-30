@@ -42,6 +42,7 @@ function readData<T>(file: string): T {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type UiCopy = Record<string, any>;
 export const uiCopy = () => readData<UiCopy>("ui_copy.json");
+export const salMeaning = () => readData<{ 살: string; 쉬운_이름: string }[]>("sal_meaning.json");
 export const priceNow = (now = new Date()) => priceAt(readData<PricingData>("pricing.json"), now);
 export const feedManifest = (): Record<string, { file: string }[]> =>
   JSON.parse(readFileSync(path.join(process.cwd(), "public", "feed", "manifest.json"), "utf8"));

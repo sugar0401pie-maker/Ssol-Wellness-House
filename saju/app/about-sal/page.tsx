@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { uiCopy } from "@/lib/engine";
+import { salMeaning, uiCopy } from "@/lib/engine";
+import { salIntroLines } from "@/lib/salIntro";
 import { safeNext } from "@/lib/validate";
 import { slugFromPath } from "@/lib/tests";
 import StepArt from "@/components/flow/StepArt";
@@ -22,14 +23,12 @@ export default async function AboutSal({ searchParams }: { searchParams: Promise
           <p>{b.p}</p>
         </div>
       ))}
-      <div className="reprow">
-        {(s.examples as [string, string][]).map(([n, e]) => (
-          <div key={n} className="sal">
-            <b>{n}</b>
-            <small>{e}</small>
-          </div>
+      <h3>대표적인 살</h3>
+      <ul className="sal-list">
+        {salIntroLines(salMeaning()).map((line) => (
+          <li key={line}>{line}</li>
         ))}
-      </div>
+      </ul>
       <Link className="btn" href={to} style={{ textAlign: "center", textDecoration: "none" }}>
         {toResult ? s.back_to_result : s.button}
       </Link>

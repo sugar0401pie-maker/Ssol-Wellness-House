@@ -5,7 +5,7 @@ import { readDraft, saveDraft } from "./draft";
 import { flowPath, type TestSlug } from "@/lib/tests";
 
 // /{type}/experience — '사주를 본 적이 있나요?'를 자기 화면으로(owner 2026-11-28, 타로의 /experience와 같은 자리).
-// 문구는 ui_copy.sal_intro.ask 그대로. '처음이에요'면 고민 쓰기 앞에 살 소개(/about-sal)를 보여 준다(설계 문서 2장, 생년월일 확인 화면이 처리).
+// 문구는 ui_copy.sal_intro.ask 그대로. '처음이에요'를 누르면 바로 살 소개(/about-sal)를 보여 주고, 다 읽으면 생년월일 입력으로(owner 2026-11-30).
 export default function ExperienceForm({ slug, copy }: { slug: TestSlug; copy: { question: string; options: string[] } }) {
   const router = useRouter();
   const [nick, setNick] = useState("");
@@ -19,7 +19,8 @@ export default function ExperienceForm({ slug, copy }: { slug: TestSlug; copy: {
 
   function pick(o: string) {
     saveDraft({ firstTimer: o });
-    router.push(flowPath(slug, "birth"));
+    const birth = flowPath(slug, "birth");
+    router.push(o === "처음이에요" ? `/about-sal?next=${birth}` : birth);
   }
 
   if (!nick) return null;

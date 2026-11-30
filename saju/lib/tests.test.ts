@@ -5,7 +5,7 @@ import { flowPath } from "./tests.ts";
 test("종합사주는 / 바로 아래, 나머지는 /{slug} 아래", () => {
   assert.equal(flowPath("total"), "/");
   assert.equal(flowPath("total", "welcome"), "/welcome");
-  assert.equal(flowPath("total", "birth/confirm"), "/birth/confirm");
+  assert.equal(flowPath("total", "birth"), "/birth");
   assert.equal(flowPath("love"), "/love");
   assert.equal(flowPath("love", "worry"), "/love/worry");
   assert.equal(flowPath("money", "/calc"), "/money/calc");

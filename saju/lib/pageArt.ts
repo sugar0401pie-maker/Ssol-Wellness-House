@@ -22,8 +22,15 @@ export const ASSIGNED_ART: Record<string, string> = {
 export const EARLY_ART_COUNT = 33;
 
 /** 그 화면의 그림 주소. rand는 0~1 난수(시험에서 고정하려고 받는다). */
-export function artFor(slug: TestSlug, screen: string, rand: () => number = Math.random): string {
+// 같은 번호 그림을 두 쪽이 나눠 쓰는 경우(결과 2·3쪽 = 02) — 같은 결과 안에서는 두 쪽이 서로 다른 판(v1/v2)을 보이게
+// 결과 번호(seed)로 한쪽을 정하고 다른 쪽은 반대 판(대표님 2026-11-30: 2/14와 3/14에 같은 그림이 뜨던 버그).
+export const SHARED_ART_SIDE: Record<string, 0 | 1> = { p2: 0, p3: 1 };
+const seedBit = (seed: string) => [...seed].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 2;
+
+export function artFor(slug: TestSlug, screen: string, rand: () => number = Math.random, seed?: string): string {
   const n = ASSIGNED_ART[screen];
+  const side = SHARED_ART_SIDE[screen];
+  if (n && seed && side !== undefined) return `/pageart/${slug}/${(seedBit(seed) + side) % 2 === 0 ? "v1" : "v2"}/${n}.webp`;
   if (n) return `/pageart/${slug}/${rand() < 0.5 ? "v1" : "v2"}/${n}.webp`;
   const k = Math.floor(rand() * EARLY_ART_COUNT) + 1;
   return `/pageart/early/${String(Math.min(k, EARLY_ART_COUNT)).padStart(2, "0")}.webp`;

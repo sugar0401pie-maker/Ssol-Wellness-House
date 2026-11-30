@@ -25,3 +25,11 @@ test("살 소개 3장 그림은 장끼리 겹치지 않는다", async () => {
   const sets = [1, 2, 3].map((p) => new Set([0, 0.2, 0.5, 0.8, 0.999].map((r) => aboutSalArt(p, () => r))));
   for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) for (const x of sets[a]) assert.ok(!sets[b].has(x), x);
 });
+
+test("결과 2쪽과 3쪽은 같은 결과에서 서로 다른 그림", () => {
+  for (const id of ["6e88eb92-9229-4a37-8726-9e69ee23611e", "c03104b1-ada2-49e7-bf22-77ae5d9cfb53", "a", "b", "zz"]) {
+    const a = artFor("total", "p2", Math.random, id), b = artFor("total", "p3", Math.random, id);
+    assert.notEqual(a, b, id);
+    assert.equal(a, artFor("total", "p2", Math.random, id)); // 다시 열어도 같음
+  }
+});

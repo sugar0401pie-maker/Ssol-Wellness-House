@@ -6,10 +6,10 @@ import { fill } from "@/lib/text";
 import { flowPath, type TestSlug } from "@/lib/tests";
 import { authFetch } from "@/components/auth/authFetch";
 
-type Copy = { guide: string; messages: string[]; minSeconds: number };
+type Copy = { guide: string; messages: string[] };
 
-// /{type}/calc — 네 기둥이 채워지는 연출(최소 6초, 3초마다 문장이 바뀜). 그동안 서버에서 결과를 만든다.
-// 끝나면 계산 끝 화면(/{type}/calc/done?result=…)으로. 위기면 /safety.
+// /{type}/calc — 서버에서 결과를 만드는 동안만 보이는 화면(3초마다 문장이 바뀜). 끝나면 바로 결과 1쪽으로, 위기면 /safety.
+// 대표님 2026-11-30: 최소 기다림(6초)·계산 끝 화면(네 기둥)·결과 기다림 화면 없이 바로 결과.
 export default function CalcScreen({ slug, copy }: { slug: TestSlug; copy: Copy }) {
   const router = useRouter();
   const [nick, setNick] = useState("");
@@ -27,23 +27,22 @@ export default function CalcScreen({ slug, copy }: { slug: TestSlug; copy: Copy 
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setNick(d.nickname);
-    const minWait = new Promise((r) => setTimeout(r, copy.minSeconds * 1000));
-    const call = authFetch("/api/results", {
+    authFetch("/api/results", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ slug, nickname: d.nickname, birth: d.birth, ageOk: d.ageOk, worry: d.worry ?? "", answers: d.answers ?? [] }),
-    }).then((r) => r.json());
-    Promise.all([call, minWait])
-      .then(([j]) => {
+    })
+      .then((r) => r.json())
+      .then((j) => {
         if (j.next === "safety") return router.replace("/safety");
         if (j.next === "login") return router.replace(`/login?next=${encodeURIComponent(flowPath(slug, "calc"))}`);
         if (j.next === "result" && j.id) {
-          return router.replace(`${flowPath(slug, "calc/done")}?result=${j.id}`);
+          return router.replace(`/result/${j.id}/1`);
         }
         setErr(j.error || "사주를 계산하지 못했어요.");
       })
       .catch(() => setErr("잠시 연결이 끊겼어요. 새로고침해 주세요."));
-  }, [router, slug, copy.minSeconds]);
+  }, [router, slug]);
 
   useEffect(() => {
     const t = window.setInterval(() => setI((x) => (x + 1) % copy.messages.length), 3000);

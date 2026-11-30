@@ -1,20 +1,9 @@
-import { notFound } from "next/navigation";
-import { uiCopy } from "@/lib/engine";
-import { slugFrom } from "@/lib/route";
-import { getResult, isResultId } from "@/lib/store";
-import LoadingScreen from "@/components/flow/LoadingScreen";
-import StepArt from "@/components/flow/StepArt";
-import { artFor } from "@/lib/pageArt";
+import { notFound, redirect } from "next/navigation";
+import { isResultId } from "@/lib/store";
 
-export default async function LoadingPage({ params, searchParams }: { params: Promise<{ type: string }>; searchParams: Promise<{ result?: string }> }) {
-  const { slug } = await slugFrom(params);
+// 예전 결과 기다림 화면(/{type}/loading) 주소 — 이 화면은 없앴다(대표님 2026-11-30: 계산이 끝나면 바로 결과). 결과 1쪽으로 보낸다.
+export default async function Page({ searchParams }: { searchParams: Promise<{ result?: string }> }) {
   const { result } = await searchParams;
-  const r = result && isResultId(result) ? await getResult(result) : null;
-  if (!r || r.slug !== slug) notFound();
-  return (
-    <>
-      <StepArt src={artFor(slug, "loading")} />
-      <LoadingScreen resultId={r.id} nickname={r.nickname} copy={uiCopy().loading} />
-    </>
-  );
+  if (!result || !isResultId(result)) notFound();
+  redirect(`/result/${result}/1`);
 }

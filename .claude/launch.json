@@ -4,14 +4,39 @@
     {
       "name": "ssol-web",
       "runtimeExecutable": "/usr/local/bin/npm",
-      "runtimeArgs": ["run", "dev", "--", "--port", "3100"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3100"
+      ],
       "port": 3100
     },
     {
       "name": "ssol-saju",
       "runtimeExecutable": "/usr/local/bin/npm",
-      "runtimeArgs": ["--prefix", "saju", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "saju",
+        "run",
+        "dev"
+      ],
       "port": 3200
+    },
+    {
+      "name": "ssol-web-projects",
+      "runtimeExecutable": "/usr/local/bin/npm",
+      "runtimeArgs": [
+        "--prefix",
+        "/Users/kwakhyejin/Projects/ssol-wellness-house",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3100"
+      ],
+      "port": 3100
     }
   ]
 }

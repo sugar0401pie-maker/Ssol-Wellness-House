@@ -87,7 +87,7 @@ export const MOCK = {
   challengeImg: "/banner/03-three-day-challenge-1200x400.webp",
   dayBadge: "{n}일차",
   glossOpen: "눌러서 펼치기",
-  sowellaName: "쏘웰라",
+  sowellaName: "쏘웰라AI",
   lanternAlt: "2027 소원 담아 풍등 날리기",
   lanternImg: "/banner/02-wish-lantern-1200x400.webp",
 };

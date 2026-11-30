@@ -131,7 +131,7 @@ export default function AuthStep({
       </h1>
       {/* 안내말은 문장마다 줄을 바꿔 보여 준다(owner 2026-10-10 — DB 문장은 그대로, 화면에서만 줄바꿈) */}
       <p className="small whitespace-pre-line">
-        {(mode !== "signin" ? "쏠 웰니스 하우스(쏘웰라·디저트·아스트로 테스트)와 같은 계정이에요. 한 번 가입하면 모든 곳에서 쓸 수 있어요." : subtitle ?? "한 번 로그인하면 결과를 언제든 다시 볼 수 있어요.").replace(/([.!?])\s+/g, "$1\n")}
+        {(mode !== "signin" ? "쏠 웰니스 하우스(쏘웰라AI·디저트·아스트로 테스트)와 같은 계정이에요. 한 번 가입하면 모든 곳에서 쓸 수 있어요." : subtitle ?? "한 번 로그인하면 결과를 언제든 다시 볼 수 있어요.").replace(/([.!?])\s+/g, "$1\n")}
       </p>
       {mode === "signin" && art}
       {!configured && <p className="err">설정 오류로 로그인을 사용할 수 없어요. 잠시 후 다시 시도해 주세요.</p>}

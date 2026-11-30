@@ -4,7 +4,7 @@ import { Md } from "./Md";
 import { Weave, Pillars, ElementBars, Calendar, SalCard, type Card } from "./parts";
 import { MOCK, frontText, challengeCopy, type UiCopy } from "./copy";
 import { fill } from "@/lib/text";
-import { sowellaChallengeUrl } from "@/lib/challenge";
+import { sowellaChallengeUrl, sowellaLanternUrl } from "@/lib/challenge";
 import { BANNER_FILE, TEST_SLUGS, slugOf, testName, type TestName, flowPath } from "@/lib/tests";
 import type { SajuPage, StoredResult } from "@/lib/types";
 import { boldFirstSentence, boldSentenceAt, dots, endDot, fillJosa, monthsText, pickBySeed, salKo, splitSalSummary, withTopic } from "@/lib/resultView";
@@ -758,8 +758,6 @@ export function P9({ c }: { c: Ctx }) {
     <>
       {days.length > 0 && (
         <div className="cres">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="banimg" alt={MOCK.challengeAlt} src={MOCK.challengeImg} />
           {lead && <p className="csub">{lead}</p>}
           {days.map((d, i) => (
             <div className="cday" key={i}>
@@ -790,8 +788,10 @@ export function P9({ c }: { c: Ctx }) {
             </div>
           )}
           {cc.share && <p className="cshare">{cc.share}</p>}
-          <a className="ccta" href={sowellaChallengeUrl(c.id)}>
-            {cc.cta}
+          {/* 대표님 2026-11-30: [3일 챌린지 시작하기] 버튼 대신 '쏠 작심삼일 챌린지' 배너 — 누르면 쏘웰라AI 작심삼일 챌린지로 */}
+          <a href={sowellaChallengeUrl(c.id)} aria-label={MOCK.challengeAlt}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="banimg" alt={MOCK.challengeAlt} src={MOCK.challengeImg} />
           </a>
           {cc.cta_note && <p className="cnote">{cc.cta_note}</p>}
         </div>
@@ -812,7 +812,7 @@ export function P9({ c }: { c: Ctx }) {
   );
 }
 
-/* ---------------- 14쪽: 쏘웰라와 이어서 이야기하기(p10) ---------------- */
+/* ---------------- 14쪽: 쏘웰라AI와 이어서 이야기하기(p10) ---------------- */
 export function P10({ c }: { c: Ctx }) {
   const cta = c.ui.cta_chat ?? {};
   const chat = cta.chat ?? {};
@@ -823,7 +823,16 @@ export function P10({ c }: { c: Ctx }) {
   const others = TEST_SLUGS.filter((s) => testName(s) !== c.test);
   return (
     <>
-      <Weave label={MOCK.worryLabel} lines={W(c, "p10")} />
+      {/* 대표님 2026-11-30: 고민 맞춤 상자 없음. 순서 = 풍등 배너(누르면 쏘웰라AI 풍등 날리기) → 풍등 설명 → 쏘웰라AI 소개 */}
+      {cc.lantern && (
+        <div className="lantern">
+          <a href={sowellaLanternUrl(c.id)} aria-label={MOCK.lanternAlt}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="banimg" alt={MOCK.lanternAlt} src={MOCK.lanternImg} />
+          </a>
+          <b>{cc.lantern}</b>
+        </div>
+      )}
       {cta.body && (
         <p>
           <Md text={boldFirstSentence(cta.body)} />
@@ -848,16 +857,6 @@ export function P10({ c }: { c: Ctx }) {
           <img className="banimg" src={BANNER_FILE[s]} alt={str(xs.lines?.[testName(s)])} />
         </Link>
       ))}
-      {cc.lantern && (
-        <div className="lantern">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="banimg" alt={MOCK.lanternAlt} src={MOCK.lanternImg} />
-          <b>{cc.lantern}</b>
-          <a className="ccta" href={sowellaBase()}>
-            {cc.lantern_btn}
-          </a>
-        </div>
-      )}
     </>
   );
 }

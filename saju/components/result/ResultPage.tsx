@@ -120,7 +120,7 @@ export default async function ResultPage({ id, n, opened }: { id: string; n: num
           <Md text={title} />
         </h2>
         {/* 쪽 그림(owner 2026-11-29): 쪽마다 정해진 그림(두 판 중 무작위), 정해지지 않은 쪽은 초기안 중 무작위 — lib/pageArt.ts */}
-        <PageArt src={artFor(r.slug, key, Math.random, id)} />
+        {key !== "p10" && <PageArt src={artFor(r.slug, key, Math.random, id)} /> /* 14쪽은 그림 없음(대표님 2026-11-30) */}
         {/* 두려움(fear) 글: 1쪽에 '관계 속 두려움' 안내 상자, 방향은 그대로(2026-11-30 대표님 안전 규칙).
             폭력(violence) 안내 상자는 대표님 결정(10-30)으로 띄우지 않는다 — 방향 끄기·다가가는 실천 빼기는 엔진이 한다. */}
         {n === 1 && r.page?.safety?.fear && !r.page?.safety?.violence && ui.safety?.fear_box && (

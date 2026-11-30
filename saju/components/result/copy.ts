@@ -25,6 +25,7 @@ export const priceNow = (now = new Date()) => priceAt(readData<PricingData>("pri
 export const feedManifest = (): Record<string, { file: string }[]> =>
   JSON.parse(readFileSync(path.join(process.cwd(), "public", "feed", "manifest.json"), "utf8"));
 export const frontText = () => readData<Json>("front_text.json");
+export const salMeaningData = () => readData<{ 살: string; 쉬운_이름: string }[]>("sal_meaning.json");
 export const challengeCopy = () => (readData<Json>("challenge.json").copy ?? {}) as Json;
 
 export const MOCK = {

@@ -10,6 +10,7 @@ import { PageHead, PageNav, PageArt, ShareBar, Foot } from "./parts";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://saju.ssolwellnesshouse.com";
 import { artFor, shareImages } from "@/lib/pageArt";
+import { shareMessage } from "@/lib/shareText";
 import SwipeNav from "./SwipeNav";
 import PageFoot from "@/components/common/PageFoot";
 import { PayBox, BlurTeaser } from "./Locked";
@@ -151,8 +152,10 @@ export default async function ResultPage({ id, n, opened }: { id: string; n: num
             save={ui.save?.button ?? ""}
             kakao={{
               url: `${SITE}/share/${id}`,
-              title: shareSal ? fill(ui.share?.kakao_title ?? "", { sal: shareSal }) : (ui.tests?.[test]?.title ?? ""),
-              description: ui.share?.kakao_desc ?? "",
+              ...shareMessage(priceNow(), {
+                title: shareSal ? fill(ui.share?.kakao_title ?? "", { sal: shareSal }) : (ui.tests?.[test]?.title ?? ""),
+                description: ui.share?.kakao_desc ?? "",
+              }),
               images: shareImages(r.slug, SITE),
               buttonTitle: ui.share?.kakao_button ?? "",
               label: ui.share?.button ?? "",

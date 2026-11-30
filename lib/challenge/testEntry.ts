@@ -1,5 +1,5 @@
 // 테스트 사이트(쏠 타로 등)에서 쏘웰라로 들어오는 주소 → 쏘웰라 안에서 갈 곳(순수 함수).
-// 쏠 타로 2026-11-26 전달: 챌린지 `/challenge?from=tarot&result={결과번호}` · 풍등 `/lantern?from=tarot&result={결과번호}` · 대화 `/chat?from=tarot&result=…`(이건 채팅이 따로 처리).
+// 쏠 타로 2026-11-26 전달(쏠 사주 하우스도 2026-11-30부터 from=saju로 같은 모양): 챌린지 `/challenge?from=tarot&result={결과번호}` · 풍등 `/lantern?from=tarot&result={결과번호}` · 대화 `/chat?from=tarot&result=…`(이건 채팅이 따로 처리).
 //  - 챌린지 → `/challenge/start/tarot?result={결과번호}` (그 결과의 report.challenge를 그대로 — 보기 단계 없음, 대표님 2026-11-26)
 //  - 예전 주소: `/challenge?theme=<마음>` · `/challenge/start/<마음>?from=test` → `/challenge/start/<마음>?from=test`
 //  - 풍등 → `/lantern` (로그인한 뒤 풍등으로 이어지기만 하면 됨)
@@ -13,7 +13,8 @@ export function testEntryTarget(pathname: string, search: string): string | null
   const q = new URLSearchParams(search);
   const from = q.get("from");
   const path = pathname.replace(/\/+$/, "") || "/";
-  if (path === "/challenge" && from === "tarot") {
+  // 2026-11-30: 쏠 사주 하우스(saju.ssolwellnesshouse.com)도 같은 다섯 칸을 saju_results.report.challenge에 남긴다 — 같은 화면으로
+  if (path === "/challenge" && (from === "tarot" || from === "saju")) {
     const r = safeResultId(q.get("result"));
     return `/challenge/start/tarot${r ? `?result=${r}` : ""}`;
   }

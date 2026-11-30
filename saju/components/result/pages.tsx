@@ -1,8 +1,10 @@
 import "server-only";
 import Link from "next/link";
 import { Md } from "./Md";
-import { Weave, Pillars, ElementBars, Calendar, SalCard, type Card } from "./parts";
-import { MOCK, frontText, challengeCopy, type UiCopy } from "./copy";
+import { Weave, Pillars, ElementBars, Calendar, SalCard, type Card, type ElStyle } from "./parts";
+
+const EL_STYLE: Record<string, ElStyle> = { 종합사주: "h", 연애운: "vbar-love", 직장운: "line-work", 재물운: "vbar-money" };
+import { MOCK, frontText, challengeCopy, salMeaningData, type UiCopy } from "./copy";
 import { fill } from "@/lib/text";
 import { sowellaChallengeUrl, sowellaLanternUrl } from "@/lib/challenge";
 import { BANNER_FILE, TEST_SLUGS, slugOf, testName, type TestName, flowPath } from "@/lib/tests";
@@ -55,7 +57,7 @@ export function P1({ c }: { c: Ctx }) {
       <Pillars pillars={c.page.pillars} labels={MOCK.pillarLabels} />
       <h3>{f.elements_h}</h3>
       <p className="hint">ⓘ {f.hints.elements}</p>
-      <ElementBars items={arr(el.items)} />
+      <ElementBars items={arr(el.items)} style={EL_STYLE[c.test] ?? "h"} />
       {lines.length > 0 && (
         <p>
           <Md text={`**${lines[0]}** ${lines.slice(1).join(" ")}`.trim()} />
@@ -63,13 +65,7 @@ export function P1({ c }: { c: Ctx }) {
       )}
       <h3>{f.badges_h}</h3>
       <p className="hint">ⓘ {f.hints.badges}</p>
-      <div className="badges">
-        {arr<string>(c.page.badges).map((b) => (
-          <span key={b} className={`badge${/강함/.test(b) ? " strong" : ""}`}>
-            {b}
-          </span>
-        ))}
-      </div>
+      <FocusSals c={c} />
       <p className="sub">{f.badges_note}</p>
       <p className="sub">
         <Link href={`/about-sal/1?next=${encodeURIComponent(`/result/${c.id}/1`)}&test=${slugOf(c.test) ?? "total"}`} style={{ textDecoration: "underline", color: "inherit" }}>
@@ -827,20 +823,16 @@ export function P10({ c }: { c: Ctx }) {
   const others = TEST_SLUGS.filter((s) => testName(s) !== c.test);
   return (
     <>
-      {/* 대표님 2026-11-30: 고민 맞춤 상자 없음. 순서 = 풍등 배너(누르면 쏘웰라AI 풍등 날리기) → 풍등 설명 → 쏘웰라AI 소개 */}
+      {/* 대표님 2026-11-30: 고민 맞춤 상자 없음. 순서 = 풍등 배너(누르면 쏘웰라AI 풍등 날리기) → 풍등 설명('쏘웰라AI에서' 앞에서 줄바꿈)
+          → 쏘웰라AI 대화 예시 → 쏘웰라AI 소개 → [쏘웰라AI 3일 무료로 시작하기] */}
       {cc.lantern && (
         <div className="lantern">
           <a href={sowellaLanternUrl(c.id)} aria-label={MOCK.lanternAlt}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="banimg" alt={MOCK.lanternAlt} src={MOCK.lanternImg} />
           </a>
-          <b>{cc.lantern}</b>
+          <b style={{ whiteSpace: "pre-line" }}>{cc.lantern.replace(/\s*쏘웰라AI에서/, "\n쏘웰라AI에서")}</b>
         </div>
-      )}
-      {cta.body && (
-        <p>
-          <Md text={boldFirstSentence(cta.body)} />
-        </p>
       )}
       {chat.sowella && day2 && (
         <div className="chat">
@@ -850,6 +842,11 @@ export function P10({ c }: { c: Ctx }) {
           </div>
           {me && <div className="cb me">{me}</div>}
         </div>
+      )}
+      {cta.body && (
+        <p>
+          <Md text={boldFirstSentence(cta.body)} />
+        </p>
       )}
       <a className="btn" href={sowellaBase()}>
         {cta.button}
@@ -868,12 +865,21 @@ export function P10({ c }: { c: Ctx }) {
 /* ---------------- 영역 쪽(v1.19 — 연애 · 일 · 돈 · 관계, key pa_*) ---------------- */
 // 설계 문서 v1.19.1: lead[]·paras[] = 굵은 첫 문장(b) + 이어지는 글(t). 소제목 아래 해 볼 것(acts), 힘들어하는 부분(hard[0] 굵게 + 나머지 이어서), 그럴 땐 이렇게(cope).
 // 종합사주 연애 쪽 맨 아래에는 예전 6쪽의 고민 맞춤(weave.p7 + p7b, 있을 때만), 종합사주 돈 쪽 맨 아래에는 금융 결정 안내.
+const AREA_OPENING: Record<string, string> = {
+  pa_love: "연애에서 드러나는 강점",
+  pa_work: "일에서 드러나는 강점",
+  pa_money: "돈 관리에서 드러나는 강점",
+  pa_rel: "사람 사이에서 드러나는 강점",
+};
 export function PA({ c, area, moneyNote }: { c: Ctx; area: AreaPage | null; moneyNote: string }) {
   if (!area) return <p className="sub">이 쪽 내용을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>;
   const total = c.test === "종합사주";
   const [hard0, ...hardRest] = area.hard ?? [];
+  // 첫 문단 앞 소제목(대표님 2026-11-30: 그림 아래 바로 '{닉네임}님은 …'으로 시작해 갑작스러움)
+  const opening = AREA_OPENING[area.key];
   return (
     <>
+      {opening && <h3>{opening}</h3>}
       {[...(area.lead ?? []), ...(area.paras ?? [])].map((x, i) => (
         <p key={i}>
           <b>{x.b}</b> {x.t}
@@ -909,6 +915,45 @@ export function PA({ c, area, moneyNote }: { c: Ctx; area: AreaPage | null; mone
       )}
       {total && area.key === "pa_love" && <Weave label={MOCK.worryLabel} lines={[...W(c, "p7"), ...W(c, "p7b")]} />}
       {total && area.key === "pa_money" && moneyNote && <p className="foot">ⓘ {moneyNote}</p>}
+    </>
+  );
+}
+
+/* ---------------- 1쪽 '내가 가진 살' — 세부사주(연애·직장·재물운)는 그 운에서 중점적으로 보는 살을 먼저(대표님 2026-11-30) ---------------- */
+// 중점 살은 살 소개 3장 '{테스트}에서 중점적으로 보는 것'(설계 패키지)에 적힌 살 그대로. 종합사주는 예전처럼 태그만.
+const FOCUS_SALS: Record<string, string[]> = { 연애운: ["도화", "홍염"], 직장운: ["역마", "현침", "장성"], 재물운: ["정록"] };
+const FOCUS_TONE: Record<string, string> = { 연애운: "love", 직장운: "work", 재물운: "money" };
+const badgeName = (b: string) => b.replace(/^#/, "").replace(/\s*강함$/, "").trim();
+function FocusSals({ c }: { c: Ctx }) {
+  const badges = arr<string>(c.page.badges);
+  const focus = FOCUS_SALS[c.test] ?? [];
+  const mine = badges.filter((b) => focus.includes(badgeName(b)));
+  const rest = focus.length ? badges.filter((b) => !mine.includes(b)) : badges;
+  const easy = new Map(salMeaningData().map((m) => [m.살, m.쉬운_이름]));
+  return (
+    <>
+      {mine.length > 0 && (
+        <div className={`fsals ${FOCUS_TONE[c.test] ?? ""}`}>
+          <em>{c.test}에서 중점적으로 보는 살</em>
+          {mine.map((b) => {
+            const n = badgeName(b);
+            return (
+              <div className="fsal" key={b}>
+                <b>{salKo(n)}</b>
+                <span>{easy.get(n) ?? ""}</span>
+                {/강함/.test(b) && <small>강함</small>}
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <div className="badges">
+        {rest.map((b) => (
+          <span key={b} className={`badge${/강함/.test(b) ? " strong" : ""}`}>
+            {b}
+          </span>
+        ))}
+      </div>
     </>
   );
 }

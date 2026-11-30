@@ -6,7 +6,7 @@ import * as CH from "@/lib/interp/vendor/challenge.mjs";
 import { loadTaskEngine } from "@/lib/tasks/data";
 import { loadCardData } from "@/lib/cards/session";
 import { personForChallenge } from "@/lib/tasks/server";
-import { enginePlanView, practiceIdsOf, tarotPlanView, type PlanView } from "./planView";
+import { enginePlanView, practiceIdsOf, SAJU_LABEL, tarotPlanView, type PlanView } from "./planView";
 import { tarotPlanFrom } from "./tarotPlan";
 
 // 작심삼일 계획을 엔진(ssol_challenge v0.8 · CSO 묶음 v2.44)과 타로 결과에서 만든다 — 2026-11-26 대표님:
@@ -19,16 +19,29 @@ const MAX_SHUFFLE = 30;
 
 // resultId: 쏠 타로 버튼이 보낸 결과번호(/challenge?from=tarot&result=…, 2026-11-26) — 그 사람 본인의 결과이고 다섯 칸이 있으면 그것.
 // 아니면(번호 없음 · 남의 결과 · 아직 다섯 칸 없음) 그 사람의 가장 최근 다섯 칸. 타로 표는 다른 앱 소유라 읽기만 한다.
+// 2026-11-30: 쏠 사주 하우스 결과(saju_results.report.challenge)도 같은 다섯 칸 — 결과번호가 사주 것이면 그것, 번호가 없으면 타로·사주 중 가장 최근 것.
+// 사주 표도 다른 앱 소유라 읽기만 한다.
 export async function tarotChallenge(admin: Admin, userId: string, resultId: string | null = null): Promise<PlanView | null> {
   if (resultId) {
-    const { data: one } = await admin.from("tarot_sessions").select("report").eq("id", resultId).eq("user_id", userId).maybeSingle();
+    const [{ data: one }, { data: sj }] = await Promise.all([
+      admin.from("tarot_sessions").select("report").eq("id", resultId).eq("user_id", userId).maybeSingle(),
+      admin.from("saju_results").select("report").eq("id", resultId).eq("user_id", userId).maybeSingle(),
+    ]);
     const p1 = tarotPlanFrom(one?.report);
     if (p1) return tarotPlanView(p1);
+    const s1 = tarotPlanFrom(sj?.report);
+    if (s1) return tarotPlanView(s1, SAJU_LABEL);
   }
-  // 대표님 2026-11-26: "테스트에서 받으면 제일 최근에 받은 챌린지" — 다섯 칸이 들어 있는 결과 중 가장 최근 것
-  const { data } = await admin.from("tarot_sessions").select("report").eq("user_id", userId).not("report->challenge", "is", null).order("created_at", { ascending: false }).limit(1).maybeSingle();
-  const p = tarotPlanFrom(data?.report);
-  return p ? tarotPlanView(p) : null;
+  // 대표님 2026-11-26: "테스트에서 받으면 제일 최근에 받은 챌린지" — 다섯 칸이 들어 있는 결과 중 가장 최근 것(타로·사주 통틀어)
+  const [{ data }, { data: sjLatest }] = await Promise.all([
+    admin.from("tarot_sessions").select("report,created_at").eq("user_id", userId).not("report->challenge", "is", null).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    admin.from("saju_results").select("report,created_at").eq("user_id", userId).not("report->challenge", "is", null).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  const t = tarotPlanFrom(data?.report);
+  const sj = tarotPlanFrom(sjLatest?.report);
+  if (t && sj) return String(sjLatest?.created_at ?? "") > String(data?.created_at ?? "") ? tarotPlanView(sj, SAJU_LABEL) : tarotPlanView(t);
+  if (t) return tarotPlanView(t);
+  return sj ? tarotPlanView(sj, SAJU_LABEL) : null;
 }
 
 async function latestWorry(admin: Admin, userId: string) {

@@ -99,8 +99,50 @@ export function Pillars({ pillars, labels }: { pillars: Record<string, Pillar>; 
 
 type ElItem = { el: string; name: string; count: number; me?: boolean };
 /** 오행 막대. */
-export function ElementBars({ items }: { items: ElItem[] }) {
+// 오행 그래프 모양을 테스트마다 다르게(대표님 2026-11-30): 종합사주 = 가로 막대(오행 다섯 색), 연애운 = 세로 막대(분홍),
+// 직장운 = 점선 꺾은선(남색), 재물운 = 세로 막대(금색). 숫자·이름·'나' 표시는 모두 같다.
+export type ElStyle = "h" | "vbar-love" | "line-work" | "vbar-money";
+export function ElementBars({ items, style = "h" }: { items: ElItem[]; style?: ElStyle }) {
   const max = Math.max(1, ...items.map((x) => x.count));
+  if (style === "line-work") {
+    const W = 300, H = 140, padX = 30, top = 24, bottom = 30;
+    const step = items.length > 1 ? (W - padX * 2) / (items.length - 1) : 0;
+    const pts = items.map((x, i) => ({ x: padX + step * i, y: top + (H - top - bottom) * (1 - x.count / max), it: x }));
+    return (
+      <div className="elg ell" role="img" aria-label={items.map((x) => `${x.name} ${x.count}`).join(", ")}>
+        <svg viewBox={`0 0 ${W} ${H}`} width="100%">
+          <line x1={padX - 10} x2={W - padX + 10} y1={H - bottom} y2={H - bottom} stroke="#D9D2C4" />
+          <polyline points={pts.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke="#2B3F5C" strokeWidth="2" strokeDasharray="5 4" />
+          {pts.map((p) => (
+            <g key={p.it.el}>
+              <circle cx={p.x} cy={p.y} r={p.it.me ? 6 : 4.5} fill={p.it.me ? "#2B3F5C" : "#fff"} stroke="#2B3F5C" strokeWidth="2" />
+              <text x={p.x} y={p.y - 10} textAnchor="middle" fontSize="11" fontWeight="700" fill="#2B3F5C">{p.it.count}</text>
+              <text x={p.x} y={H - bottom + 16} textAnchor="middle" fontSize="11" fill="#2B3F5C">{p.it.name}({p.it.el})</text>
+              {p.it.me && <text x={p.x} y={H - 2} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#2B3F5C">나</text>}
+            </g>
+          ))}
+        </svg>
+      </div>
+    );
+  }
+  if (style === "vbar-love" || style === "vbar-money") {
+    return (
+      <div className={`elg elv ${style}`}>
+        {items.map((x) => (
+          <div className="elv-c" key={x.el}>
+            <b>{x.count}</b>
+            <span className="elv-t">
+              <i className={x.me ? "me" : ""} style={{ height: `${Math.max(4, Math.round((x.count / max) * 100))}%` }} />
+            </span>
+            <span className="elv-n">
+              {x.name}({x.el})
+            </span>
+            {x.me && <small>나</small>}
+          </div>
+        ))}
+      </div>
+    );
+  }
   return (
     <div className="elg">
       {items.map((x) => (

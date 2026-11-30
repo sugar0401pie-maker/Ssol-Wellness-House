@@ -32,10 +32,11 @@ export default function FollowupForm({ slug }: { slug: TestSlug }) {
       const res = await fetch("/api/worry", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ slug, text: d!.worry ?? "", nickname: d!.nickname, answers }),
+        body: JSON.stringify({ slug, text: d!.worry ?? "", nickname: d!.nickname, answers, safetyToken: d!.safetyToken ?? null }),
       });
       const j = await res.json();
       if (j.next === "safety") return router.push("/safety");
+      if (typeof j.safetyToken === "string") saveDraft({ safetyToken: j.safetyToken });
       if (j.next === "followup" && j.question?.key !== q.key) {
         const nd = saveDraft({ followup: { intro: null, question: j.question } });
         setD(nd);

@@ -18,6 +18,7 @@ export type Draft = {
   worry?: string;
   answers?: { q: string; id: string }[];
   followup?: FollowupView | null;
+  safetyToken?: string | null; // 서버가 서명한 고민 글 AI 안전 분류(다음 단계에서 다시 부르지 않게)
 };
 
 const KEY = "saju.draft";

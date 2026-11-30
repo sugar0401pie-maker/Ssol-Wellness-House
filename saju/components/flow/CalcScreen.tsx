@@ -30,7 +30,7 @@ export default function CalcScreen({ slug, copy }: { slug: TestSlug; copy: Copy 
     authFetch("/api/results", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ slug, nickname: d.nickname, birth: d.birth, ageOk: d.ageOk, worry: d.worry ?? "", answers: d.answers ?? [] }),
+      body: JSON.stringify({ slug, nickname: d.nickname, birth: d.birth, ageOk: d.ageOk, worry: d.worry ?? "", answers: d.answers ?? [], safetyToken: d.safetyToken ?? null }),
     })
       .then((r) => r.json())
       .then((j) => {

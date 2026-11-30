@@ -35,6 +35,8 @@ export type StoredResult = {
   pending?: PendingPayment | null;
   // 로그인한 계정(쏘웰라·타로와 같은 Supabase 계정). 테스트는 로그인해야 시작하므로 새 결과에는 늘 들어간다(owner 2026-11-28).
   userId?: string | null;
+  // 입력한 생년월일 그대로(다른 테스트로 넘어갈 때 다시 채우기용, 2026-11-30). 예전 결과에는 없다.
+  birth?: BirthInput | null;
 };
 
 export type PendingPayment = { orderId: string; tid: string; amount: number };

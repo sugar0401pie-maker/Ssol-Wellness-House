@@ -20,9 +20,12 @@ function isRealSession(session: { user?: { is_anonymous?: boolean } } | null): b
 export default function AuthGate({
   children,
   initialMode,
+  landingExtra,
 }: {
   children: React.ReactNode;
   initialMode?: "signin" | "signup" | "reset";
+  // 2026-11-30: 첫 화면 랜딩의 주소·연락처 바로 밑에 붙일 내용(접힌 쏘웰라 소개). 확인하는 동안에도 첫 HTML에 들어가게 같이 그린다.
+  landingExtra?: React.ReactNode;
 }) {
   const [status, setStatus] = useState<"checking" | "loggedOut" | "loggedIn">("checking");
 
@@ -51,7 +54,13 @@ export default function AuthGate({
   }, []);
 
   // 2026-10-15: 세션 확인 중에도 빈 화면 대신 안내 화면(AppLoading).
-  if (status === "checking") return <AppLoading fullScreen />;
+  if (status === "checking")
+    return (
+      <>
+        <AppLoading fullScreen />
+        {landingExtra}
+      </>
+    );
   if (status === "loggedIn") return <>{children}</>;
   // 2026-11-25: 테스트 결과에서 갓생러모임·풍등으로 왔는데 로그인 전이면, 갈 곳을 맡아 두고 로그인하라고 알려 준다(2026-11-26: 쏠 타로 주소도).
   const entry = typeof window === "undefined" ? null : entryFromLocation();
@@ -64,7 +73,7 @@ export default function AuthGate({
           테스트에서 고른 작심삼일 챌린지를 이어서 하려면 로그인해 주세요.
         </p>
       )}
-      <LoginScreen initialMode={initialMode} onLoggedIn={() => setStatus("loggedIn")} />
+      <LoginScreen initialMode={initialMode} landingExtra={landingExtra} onLoggedIn={() => setStatus("loggedIn")} />
     </>
   );
 }

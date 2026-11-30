@@ -2,6 +2,7 @@
 // 크롤러(검색·AI)가 따라갈 수 있게 모두 실제 링크(<a href>)로 건다. 메인 사이트 주소에는 추적용 꼬리표(utm)를 붙이지 않는다 — 대표 주소(canonical)가 갈라져 보이지 않게 하려는 것이다.
 import { TEST_PAGE_LIST } from "./testPages.ts";
 export { TAROT_CARDS_URL } from "./testPages.ts";
+import { featurePages, type FeatureKey } from "./features.ts";
 
 export const MAIN_SITE = "https://www.ssolwellnesshouse.com";
 
@@ -23,7 +24,7 @@ export const LEGAL_LINKS = [
 
 export type LinkItem = { label: string; href: string };
 export type LinkGroup = { title: string; items: LinkItem[] };
-export type PageKey = "about" | "dessert" | "astro" | "tarot";
+export type PageKey = "about" | "dessert" | "astro" | "tarot" | FeatureKey;
 
 // "더 알아보기" 블록에 들어갈 링크 묶음. 지금 보는 페이지 자신은 뺀다.
 export function moreLinkGroups(current: PageKey): LinkGroup[] {
@@ -32,7 +33,12 @@ export function moreLinkGroups(current: PageKey): LinkGroup[] {
     ...TEST_PAGE_LIST.filter((p) => p.slug !== current).map((p) => ({ label: `${p.name} 소개`, href: `/about/${p.slug}` })),
   ];
   const original = TEST_PAGE_LIST.find((p) => p.slug === current);
-  const groups: LinkGroup[] = [{ title: "쏘웰라와 테스트 소개", items: appPages }];
+  // 2026-11-30: 로그인 전 기능 소개(갓생러모임·풍등·사운드 배스)와 공개 게시판도 같이 잇는다
+  const featureItems: LinkItem[] = [
+    ...featurePages().filter((f) => f.key !== current).map((f) => ({ label: `${f.name} 소개`, href: f.path })),
+    { label: "고민 타파 게시판", href: "/board" },
+  ];
+  const groups: LinkGroup[] = [{ title: "쏘웰라와 테스트 소개", items: appPages }, { title: "쏘웰라 안에서 할 수 있는 것", items: featureItems }];
   if (original)
     groups.push({
       title: "이 테스트의 원본 페이지",

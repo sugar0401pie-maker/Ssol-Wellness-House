@@ -45,9 +45,11 @@ export const SHOW_NAVER_LOGIN = true;
 export default function LoginScreen({
   onLoggedIn,
   initialMode = "landing",
+  landingExtra,
 }: {
   onLoggedIn: () => void;
   initialMode?: "landing" | "signin" | "signup" | "reset";
+  landingExtra?: React.ReactNode; // 첫 화면 랜딩 맨 아래(주소·연락처 밑)에만 붙는다
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -248,7 +250,7 @@ export default function LoginScreen({
   }
 
   if (mode === "landing") {
-    return <LandingScreen onStart={() => switchMode("signin")} />;
+    return <LandingScreen onStart={() => switchMode("signin")} extra={landingExtra} />;
   }
 
   return (

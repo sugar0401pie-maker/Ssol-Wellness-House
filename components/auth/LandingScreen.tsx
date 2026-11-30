@@ -58,7 +58,7 @@ function pickHeadlineIndex(): number {
   return next;
 }
 
-export default function LandingScreen({ onStart }: { onStart: () => void }) {
+export default function LandingScreen({ onStart, extra }: { onStart: () => void; extra?: React.ReactNode }) {
   const router = useRouter();
   // 서버 렌더링(항상 같은 문구)과 클라이언트 렌더링이 다르면 hydration 경고가 나므로,
   // 최초 렌더는 고정 문구로 두고 마운트 이후에 랜덤 헤드라인으로 바꾼다.
@@ -112,6 +112,8 @@ export default function LandingScreen({ onStart }: { onStart: () => void }) {
         </button>
 
         <SiteFooter />
+        {/* 2026-11-30 대표님: 주소·연락처 바로 밑에 "쏘웰라 AI 알아보기"(같은 글꼴·크기, 눌러야 펼쳐짐) */}
+        {extra}
       </div>
     </div>
   );

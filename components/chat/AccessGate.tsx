@@ -8,7 +8,8 @@ import { bootstrap } from "@/lib/app/bootstrapClient";
 
 // ACCESS_CODE가 서버에 설정돼 있지 않으면(로컬 개발) /api/access가 항상 ok를 주므로
 // 이 화면은 거의 즉시 지나가고 평소처럼 채팅 화면이 보인다.
-export default function AccessGate({ children }: { children: React.ReactNode }) {
+// loadingExtra(2026-11-30): 첫 화면("/")의 접힌 소개처럼, 확인하는 동안에도 첫 HTML에 글자로 넣어 둘 내용(검색엔진용). 잠긴 화면에는 넣지 않는다.
+export default function AccessGate({ children, loadingExtra }: { children: React.ReactNode; loadingExtra?: React.ReactNode }) {
   const [status, setStatus] = useState<"checking" | "locked" | "unlocked">("checking");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -71,7 +72,13 @@ export default function AccessGate({ children }: { children: React.ReactNode }) 
   }
 
   // 2026-10-15: 확인이 끝날 때까지 빈 화면 대신 안내 화면을 보여준다(AppLoading).
-  if (status === "checking") return <AppLoading fullScreen />;
+  if (status === "checking")
+    return (
+      <>
+        <AppLoading fullScreen />
+        {loadingExtra}
+      </>
+    );
   if (status === "unlocked") return <>{children}</>;
 
   return (

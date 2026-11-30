@@ -33,7 +33,7 @@ export default function LoginScreen({ art }: { art: string }) {
   const title = isResults ? "로그인하고\n내 결과를 다시 볼까요?" : "빠르게 로그인하고\n내 사주를 확인해볼까요?";
   const subtitle = "결과는 내 계정에 저장돼서 언제든 다시 볼 수 있어요.";
   // eslint-disable-next-line @next/next/no-img-element
-  const artEl = <img className="guide-art" src={art} alt="" />;
+  const artEl = <img className="guide-art sq" src={art} alt="" />;
 
   return (
     <div className="auth">

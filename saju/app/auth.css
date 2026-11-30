@@ -29,6 +29,7 @@
 .auth a{color:inherit}
 .auth .back{font-size:13px;color:var(--sub);text-decoration:none;display:inline-block;margin-bottom:14px}
 .auth .guide-art{display:block;width:auto;max-width:100%;height:34vh;max-height:300px;aspect-ratio:9/16;object-fit:cover;margin:0 auto;border-radius:16px}
+.auth .guide-art.sq{width:100%;height:auto;max-height:none;aspect-ratio:1/1}
 
 /* 화면 맨 아래: 로그인/로그아웃 + 사업자 정보(타로 PageFoot · SiteFooter와 같은 배치, 사주 한지 색) */
 .page-foot{padding:8px 22px 32px;text-align:center}

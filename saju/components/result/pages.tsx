@@ -135,7 +135,8 @@ export function P2({ c, traitTitle }: { c: Ctx; traitTitle: string }) {
 export function P3({ c }: { c: Ctx }) {
   const merged = arr<{ kind: string; text: string }>(c.page.retro?.merged);
   const of = (k: string) => merged.filter((m) => m.kind === k).map((m) => m.text);
-  const lead = of("lead");
+  // 엔진 글은 2쪽 뒤에 이어 붙던 시절의 '그런데 2026년…'으로 시작한다. 3쪽 맨 앞이라 '그런데'를 뺀다(패키지 예시 리포트 3쪽과 같게).
+  const lead = of("lead").map((t, i) => (i === 0 ? t.replace(/^그런데\s+/, "") : t));
   const worry = of("worry");
   const ack = of("ack");
   const saju = of("saju");

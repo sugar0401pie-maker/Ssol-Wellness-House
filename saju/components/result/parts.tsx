@@ -29,25 +29,22 @@ export function PageHead({ n, total, access }: { n: number; total: number; acces
 }
 
 /** 이전/다음 — 쪽마다 자기 주소(팝업 없음). */
+// 쪽 넘기기: [이전](1/3) [다음](2/3). 가운데 'n / 전체'는 없앤다 — 쪽 번호는 맨 위에 이미 있다(대표님 2026-11-30).
+// 첫 쪽은 [다음]만, 마지막 쪽은 [이전]만 한 줄 가득.
 export function PageNav({ id, n, total }: { id: string; n: number; total: number }) {
+  const prev = n > 1;
+  const next = n < total;
   return (
-    <nav className="rnav" aria-label="쪽 넘기기">
-      {n > 1 ? (
+    <nav className={prev && next ? "rnav" : "rnav single"} aria-label="쪽 넘기기">
+      {prev && (
         <Link className="rnav-prev" href={`/result/${id}/${n - 1}`}>
           이전
         </Link>
-      ) : (
-        <span />
       )}
-      <span className="rnav-n">
-        {n} / {total}
-      </span>
-      {n < total ? (
+      {next && (
         <Link className="rnav-next" href={`/result/${id}/${n + 1}`}>
           다음
         </Link>
-      ) : (
-        <span />
       )}
     </nav>
   );

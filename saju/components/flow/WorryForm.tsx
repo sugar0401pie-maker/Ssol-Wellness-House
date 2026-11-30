@@ -13,14 +13,13 @@ type Copy = {
   max_len: number;
   too_short: string;
   button_submit: string;
-  button_skip: string;
   footnote: string;
   rotate_seconds: number;
   short: string;
   examples: string[]; // 테스트별 예시 6개(A안 — 짧은 한 문장 순환)
 };
 
-// /{type}/worry — 예시 3초 순환, 10자 미만 보충 안내, 건너뛰기 가능.
+// /{type}/worry — 예시 3초 순환, 10자 미만 보충 안내, 비워 두고 제출하면 고민 없이 넘어간다.
 // 제출하면 서버가 안전 확인을 먼저 하고(위기 → /safety), 짧은 고민이면 다시 묻기(/{type}/worry/followup)로 보낸다.
 export default function WorryForm({ slug, copy }: { slug: TestSlug; copy: Copy }) {
   const router = useRouter();
@@ -73,7 +72,8 @@ export default function WorryForm({ slug, copy }: { slug: TestSlug; copy: Copy }
 
   function submit() {
     const t = text.trim();
-    if (!t) return;
+    // 고민을 비워 두고 눌러도 그대로 넘어간다(owner 2026-11-30: '마음속으로만 생각할게요' 버튼을 없애고 안 써도 넘어가게)
+    if (!t) return go("");
     if ([...t].length < copy.min_len && !warn) {
       setWarn(true); // 한 번 안내하고, 그래도 누르면 그대로 넘어간다
       return;
@@ -103,11 +103,8 @@ export default function WorryForm({ slug, copy }: { slug: TestSlug; copy: Copy }
         {warn && <p className="err">{copy.too_short}</p>}
         {err && <p className="err">{err}</p>}
       </div>
-      <button className="btn" disabled={busy || !text.trim()} onClick={submit}>
+      <button className="btn" disabled={busy} onClick={submit}>
         {copy.button_submit}
-      </button>
-      <button className="btn ghost" disabled={busy} onClick={() => go("")}>
-        {copy.button_skip}
       </button>
       <p className="hint mt">{copy.footnote}</p>
     </div>

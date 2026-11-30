@@ -3,6 +3,7 @@ import { slugFrom } from "@/lib/route";
 import WorryForm from "@/components/flow/WorryForm";
 import StepArt from "@/components/flow/StepArt";
 import { artFor } from "@/lib/pageArt";
+import { WORRY_EXAMPLES } from "@/lib/worryExamples";
 
 export default async function WorryPage({ params }: { params: Promise<{ type: string }> }) {
   const { slug, name } = await slugFrom(params);
@@ -21,11 +22,10 @@ export default async function WorryPage({ params }: { params: Promise<{ type: st
         max_len: w.max_len,
         too_short: w.too_short,
         button_submit: w.button_submit,
-        button_skip: w.button_skip,
         footnote: w.footnote,
         rotate_seconds: w.rotate_seconds,
         short: c.tests[name].short,
-        examples: w.examples?.[name]?.A ?? [],
+        examples: WORRY_EXAMPLES[slug] ?? w.examples?.[name]?.A ?? [],
       }}
     />
     </>

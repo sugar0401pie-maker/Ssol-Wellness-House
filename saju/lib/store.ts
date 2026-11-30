@@ -249,12 +249,12 @@ export async function profileBirthDate(userId: string): Promise<string | null> {
 }
 
 /** 이 계정의 가장 최근 사주 결과의 입력(다른 테스트로 넘어갈 때 다시 채우기). 읽기만, 없거나 실패하면 null. */
-export async function lastResultInput(userId: string): Promise<{ birth: unknown; input: unknown } | null> {
+export async function lastResultInput(userId: string): Promise<{ birth: unknown; input: unknown; nickname: string | null } | null> {
   const db = supabase();
   if (!db) return null;
   const { data, error } = await db
     .from("saju_results")
-    .select("birth:report->birth,input:report->page->input")
+    .select("nickname,birth:report->birth,input:report->page->input")
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(1)
@@ -263,5 +263,5 @@ export async function lastResultInput(userId: string): Promise<{ birth: unknown;
     console.warn("[saju] 지난 입력 읽기 실패:", error.code ?? "unknown");
     return null;
   }
-  return (data as { birth: unknown; input: unknown } | null) ?? null;
+  return (data as { birth: unknown; input: unknown; nickname: string | null } | null) ?? null;
 }

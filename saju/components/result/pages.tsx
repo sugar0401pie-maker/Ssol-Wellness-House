@@ -1,8 +1,10 @@
 import "server-only";
 import Link from "next/link";
 import { Md } from "./Md";
-import { Weave, Pillars, ElementBars, Calendar, SalCard, type Card } from "./parts";
-import { MOCK, frontText, challengeCopy, type UiCopy } from "./copy";
+import { Weave, Pillars, ElementBars, Calendar, SalCard, type Card, type ElStyle } from "./parts";
+
+const EL_STYLE: Record<string, ElStyle> = { 종합사주: "h", 연애운: "vbar-love", 직장운: "line-work", 재물운: "vbar-money" };
+import { MOCK, frontText, challengeCopy, salMeaningData, type UiCopy } from "./copy";
 import { fill } from "@/lib/text";
 import { sowellaChallengeUrl, sowellaLanternUrl } from "@/lib/challenge";
 import { BANNER_FILE, TEST_SLUGS, slugOf, testName, type TestName, flowPath } from "@/lib/tests";
@@ -55,7 +57,7 @@ export function P1({ c }: { c: Ctx }) {
       <Pillars pillars={c.page.pillars} labels={MOCK.pillarLabels} />
       <h3>{f.elements_h}</h3>
       <p className="hint">ⓘ {f.hints.elements}</p>
-      <ElementBars items={arr(el.items)} />
+      <ElementBars items={arr(el.items)} style={EL_STYLE[c.test] ?? "h"} />
       {lines.length > 0 && (
         <p>
           <Md text={`**${lines[0]}** ${lines.slice(1).join(" ")}`.trim()} />
@@ -63,13 +65,7 @@ export function P1({ c }: { c: Ctx }) {
       )}
       <h3>{f.badges_h}</h3>
       <p className="hint">ⓘ {f.hints.badges}</p>
-      <div className="badges">
-        {arr<string>(c.page.badges).map((b) => (
-          <span key={b} className={`badge${/강함/.test(b) ? " strong" : ""}`}>
-            {b}
-          </span>
-        ))}
-      </div>
+      <FocusSals c={c} />
       <p className="sub">{f.badges_note}</p>
       <p className="sub">
         <Link href={`/about-sal/1?next=${encodeURIComponent(`/result/${c.id}/1`)}&test=${slugOf(c.test) ?? "total"}`} style={{ textDecoration: "underline", color: "inherit" }}>
@@ -919,6 +915,45 @@ export function PA({ c, area, moneyNote }: { c: Ctx; area: AreaPage | null; mone
       )}
       {total && area.key === "pa_love" && <Weave label={MOCK.worryLabel} lines={[...W(c, "p7"), ...W(c, "p7b")]} />}
       {total && area.key === "pa_money" && moneyNote && <p className="foot">ⓘ {moneyNote}</p>}
+    </>
+  );
+}
+
+/* ---------------- 1쪽 '내가 가진 살' — 세부사주(연애·직장·재물운)는 그 운에서 중점적으로 보는 살을 먼저(대표님 2026-11-30) ---------------- */
+// 중점 살은 살 소개 3장 '{테스트}에서 중점적으로 보는 것'(설계 패키지)에 적힌 살 그대로. 종합사주는 예전처럼 태그만.
+const FOCUS_SALS: Record<string, string[]> = { 연애운: ["도화", "홍염"], 직장운: ["역마", "현침", "장성"], 재물운: ["정록"] };
+const FOCUS_TONE: Record<string, string> = { 연애운: "love", 직장운: "work", 재물운: "money" };
+const badgeName = (b: string) => b.replace(/^#/, "").replace(/\s*강함$/, "").trim();
+function FocusSals({ c }: { c: Ctx }) {
+  const badges = arr<string>(c.page.badges);
+  const focus = FOCUS_SALS[c.test] ?? [];
+  const mine = badges.filter((b) => focus.includes(badgeName(b)));
+  const rest = focus.length ? badges.filter((b) => !mine.includes(b)) : badges;
+  const easy = new Map(salMeaningData().map((m) => [m.살, m.쉬운_이름]));
+  return (
+    <>
+      {mine.length > 0 && (
+        <div className={`fsals ${FOCUS_TONE[c.test] ?? ""}`}>
+          <em>{c.test}에서 중점적으로 보는 살</em>
+          {mine.map((b) => {
+            const n = badgeName(b);
+            return (
+              <div className="fsal" key={b}>
+                <b>{salKo(n)}</b>
+                <span>{easy.get(n) ?? ""}</span>
+                {/강함/.test(b) && <small>강함</small>}
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <div className="badges">
+        {rest.map((b) => (
+          <span key={b} className={`badge${/강함/.test(b) ? " strong" : ""}`}>
+            {b}
+          </span>
+        ))}
+      </div>
     </>
   );
 }

@@ -23,7 +23,8 @@ export const SHARE_IMAGE = SHARE_IMAGES.friends;
 
 // 로그인 없이 볼 수 있는 페이지만. 홈("/")은 로그아웃 상태에서 소개 화면을 보여 준다.
 // 2026-11-25: 고민 타파 공개 게시판(/board) 추가 — 글 주소는 sitemap.ts가 목록에서 덧붙인다.
-export const PUBLIC_PATHS = ["/", "/signup", "/legal", "/board"] as const;
+// 2026-11-30: 로그인 전 기능 소개(갓생러모임·풍등·사운드 배스) — 원본이 따로 없어 자기 주소가 canonical이라 사이트맵에 올린다.
+export const PUBLIC_PATHS = ["/", "/signup", "/legal", "/board", "/about/challenge", "/about/lantern", "/about/soundbath"] as const;
 
 // 로그인 뒤의 화면·내 정보·결제 결과·서버 주소. 이 안에는 개인 데이터가 있어 검색엔진이 들어오지 않게 한다.
 // (막는 것은 "수집하지 마세요"라는 안내일 뿐이고, 실제 보호는 로그인·서버 권한 검사가 맡는다.)

@@ -1,0 +1,24 @@
+import AccessGate from "@/components/chat/AccessGate";
+import AuthGate from "@/components/auth/AuthGate";
+import RedirectToHome from "@/components/app/RedirectToHome";
+import HomeIntro from "@/components/about/HomeIntro";
+import { lanternPeriod } from "@/lib/lantern/config";
+import { homeJsonLd } from "@/lib/seo/siteCopy";
+
+// 첫 화면("/"). 2026-11-30 대표님: 로그인 전 첫 화면 아래에 접힌 소개를 두어 검색에 쏘웰라 전반이 잡히게 —
+// 예전에는 app/(app)/page.tsx가 로그인된 사람만 /home으로 보냈고, 서버 HTML에는 로딩 화면뿐이었다.
+// 이제 로그인 확인(AccessGate·AuthGate)은 위쪽만 맡고, 그 아래 소개(HomeIntro)는 서버가 처음부터 글자로 내려보낸다.
+// 로그인된 사람은 예전처럼 "/home?entry=1"로 간다(요청문 v1.9.4 8-3장: "/"로 들어온 것만 표시해 풍등으로 먼저 보낼 수 있게).
+export default function RootPage() {
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd()).replace(/</g, "\\u003c") }} />
+      <AccessGate>
+        <AuthGate>
+          <RedirectToHome to="/home?entry=1" />
+        </AuthGate>
+      </AccessGate>
+      <HomeIntro lanternEnd={lanternPeriod(process.env as { SW_LANTERN_START?: string; SW_LANTERN_END?: string }).end} />
+    </>
+  );
+}

@@ -52,7 +52,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: SP
         </p>
       </div>
 
-      <nav aria-label="말머리" className="mt-4 flex gap-2 overflow-x-auto px-5 pb-1">
+      <nav aria-label="말머리" className="mt-4 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <Link href={listHref(params, { head: null })} className={chip(!params.head)}>#전체</Link>
         {HEADS.map((h) => (
           <Link key={h.key} href={listHref(params, { head: h.key })} className={chip(params.head === h.key)}>
@@ -60,7 +60,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: SP
           </Link>
         ))}
       </nav>
-      <nav aria-label="고민 주제" className="mt-2 flex gap-2 overflow-x-auto px-5 pb-1">
+      <nav aria-label="고민 주제" className="mt-2 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <Link href={listHref(params, { topic: null })} className={chip(!params.topic)}>#전체</Link>
         {TOPICS.map((t) => (
           <Link key={t.key} href={listHref(params, { topic: t.key })} className={chip(params.topic === t.key)}>

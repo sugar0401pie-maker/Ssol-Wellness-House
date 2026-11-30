@@ -84,7 +84,7 @@ ${bad.length ? `[운영진이 고친·피할 예시]\n${bad.map((e) => `- ${e.bo
 이번 글에 달 댓글 역할(이 순서로 하나씩): ${plan.roles.map((r) => `${r}=${ROLE_LABELS[r]}`).join(", ")}
 ${branchList.length ? `이 고민의 갈래(기저 생각 역할에서 1~2개를 반말로 녹여. branch_code에 그 id를 적어): ${branchList.map((b) => `${b.branch_id}=${b.sentence}`).join(" / ")}` : "기저 생각 역할이 있으면 글에서 읽히는 마음을 한 문장으로. branch_code는 null."}
 ${reading ? (imageUrls.length ? "해석 보충은 첨부 사진·본문에 실제로 적힌 결과 문장만 짚어." : "해석 보충은 본문에 따옴표로 적힌 결과 문장만 짚어. 없으면 그 역할은 빼.") : ""}
-형식: {"comments":[{"role":"empathy","body":"...","branch_code":null}]}`;
+JSON으로만 답해. 형식: {"comments":[{"role":"empathy","body":"...","branch_code":null}]}`;
   const user = `말머리: ${headLabel(post.head)} / 고민 주제: ${topicLabel(post.topic)}\n제목: ${post.title}\n본문:\n${post.body}`.slice(0, 6000);
   const r = await communityJson<{ comments?: unknown }>({ feature: "community_comments", system, user, imageUrls, maxOutputTokens: 1600, timeoutMs: 30000 });
   if (!r || !Array.isArray(r.comments)) return 0;

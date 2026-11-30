@@ -221,3 +221,15 @@ export async function userIdFromToken(token: string): Promise<string | null> {
     return null;
   }
 }
+
+/** 쏘웰라 프로필의 생년월일(profiles.birth_date) — 사주 생년월일 칸 미리 채우기용. 읽기만 하고, 없거나 실패하면 null. */
+export async function profileBirthDate(userId: string): Promise<string | null> {
+  const db = supabase();
+  if (!db) return null;
+  const { data, error } = await db.from("profiles").select("birth_date").eq("user_id", userId).maybeSingle();
+  if (error) {
+    console.warn("[saju] profiles 생년월일 읽기 실패:", error.code ?? "unknown");
+    return null;
+  }
+  return (data as { birth_date: string | null } | null)?.birth_date ?? null;
+}

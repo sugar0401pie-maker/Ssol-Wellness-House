@@ -5,6 +5,7 @@ import { readDraft, saveDraft } from "./draft";
 import { fill } from "@/lib/text";
 import type { BirthInput } from "@/lib/types";
 import { flowPath, type TestSlug } from "@/lib/tests";
+import { authFetch } from "@/components/auth/authFetch";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Copy = Record<string, any>;
@@ -42,6 +43,16 @@ export default function BirthForm({ slug, copy, regions }: { slug: TestSlug; cop
     setNick(d.nickname);
     if (d.birth) setB(d.birth);
     if (d.ageOk) setAgeOk(true);
+    // 이번에 아직 입력한 적이 없으면 쏘웰라 프로필의 생년월일(양력)을 미리 채운다(대표님 2026-11-30). 시간·지역·성별은 그대로.
+    if (!d.birth) {
+      authFetch("/api/me/birth", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j: { birth: { year: number; month: number; day: number } | null } | null) => {
+          const p = j?.birth;
+          if (p) setB((x) => ({ ...x, calendar: "양력", year: p.year, month: p.month, day: p.day }));
+        })
+        .catch(() => {});
+    }
   }, [router, slug]);
 
   const set = <K extends keyof BirthInput>(k: K, v: BirthInput[K]) => setB((x) => ({ ...x, [k]: v }));

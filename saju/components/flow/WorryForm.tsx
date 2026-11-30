@@ -85,7 +85,6 @@ export default function WorryForm({ slug, copy }: { slug: TestSlug; copy: Copy }
   return (
     <div className="pg">
       <h2 className="pre">{fill(copy.title, { nickname: nick, short: copy.short })}</h2>
-      <p className="sub">{copy.sub}</p>
       <div className="field">
         <textarea
           className="inp"
@@ -100,14 +99,14 @@ export default function WorryForm({ slug, copy }: { slug: TestSlug; copy: Copy }
         <p className="sub" style={{ textAlign: "right", margin: "4px 0 0" }}>
           {[...text].length}/{copy.max_len}
         </p>
-        <p className="hint">{copy.hint}</p>
+        {/* 대표님 지정 문구(2026-11-30). 엔진의 sub·hint·footnote 안내 줄은 쓰지 않는다 */}
+        <p className="hint">상황이나 고민에 대해 더 자세하게 적을수록 명확한 사주 풀이에 도움이 돼요.</p>
         {warn && <p className="err">{copy.too_short}</p>}
         {err && <p className="err">{err}</p>}
       </div>
       <button className="btn" disabled={busy} onClick={submit}>
         {copy.button_submit}
       </button>
-      <p className="hint mt">{copy.footnote}</p>
       {askSkip && (
         <div className="pop-back" role="dialog" aria-modal="true" aria-labelledby="skip-q" onClick={() => setAskSkip(false)}>
           <div className="pop" onClick={(e) => e.stopPropagation()}>

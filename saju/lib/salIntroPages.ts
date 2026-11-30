@@ -8,9 +8,10 @@ export type SalIntroPage = {
   focus_by_test?: Record<string, string>;
   closing?: SalIntroBlock;
   ready?: string;
+  focus_title?: string;
   button: string;
 };
-export const SAL_INTRO_PAGES: SalIntroPage[] = [
+const PACKAGE_PAGES: SalIntroPage[] = [
   {
     "title": "사주는 이렇게 봐요",
     "blocks": [
@@ -66,4 +67,11 @@ export const SAL_INTRO_PAGES: SalIntroPage[] = [
     "ready": "이제 준비됐나요!?",
     "button": "2027 사주 보러가기"
   }
+];
+
+// 대표님 2026-11-30: 3장 내용('{test}에서 중점적으로 보는 것' + '결과는 정해진 앞날이 아니에요' + 준비 문구·버튼)을 2장 밑에 붙여 2장으로.
+// 문구는 패키지 그대로, 장 나눔만 바꾼다. 예전 주소 /about-sal/3은 2장으로 보낸다.
+export const SAL_INTRO_PAGES: SalIntroPage[] = [
+  PACKAGE_PAGES[0],
+  { ...PACKAGE_PAGES[1], ...PACKAGE_PAGES[2], title: PACKAGE_PAGES[1].title, blocks: PACKAGE_PAGES[1].blocks, focus_title: PACKAGE_PAGES[2].title },
 ];

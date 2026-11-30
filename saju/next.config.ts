@@ -8,7 +8,10 @@ const nextConfig: NextConfig = {
   turbopack: { root: __dirname },
   serverExternalPackages: ["manseryeok", "lunar-javascript"],
   outputFileTracingIncludes: {
-    "/*": ["./engine/02_데이터/**/*", "./engine/03_코드/*.mjs", "./engine/package.json"],
+    // 엔진이 쓰는 달력 라이브러리(manseryeok, lunar-javascript)도 넣는다 — 엔진을 실행 때 불러와서(turbopackIgnore)
+    // 배포 묶음 추적이 이 둘을 따라가지 못해 운영에서 엔진 불러오기가 실패했고, 안전 확인 실패 = 위기 화면으로
+    // 모든 고민 글이 위기 안내로 갔다(2026-11-30 발견).
+    "/*": ["./engine/02_데이터/**/*", "./engine/03_코드/*.mjs", "./engine/package.json", "./node_modules/manseryeok/**/*", "./node_modules/lunar-javascript/**/*"],
   },
   // 주소(owner 2026-11-28): saju.ssolwellnesshouse.com/ = 종합사주. 종합사주 화면은 /welcome·/birth…처럼 / 바로 아래에 두고
   // 안에서는 app/[type]/…(type=total)로 그린다. 예전 주소 /total/…는 새 주소로 보낸다.

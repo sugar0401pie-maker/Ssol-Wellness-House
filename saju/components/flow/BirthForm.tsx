@@ -163,9 +163,9 @@ export default function BirthForm({ slug, copy, regions }: { slug: TestSlug; cop
 
       <label className="check">
         <input type="checkbox" checked={ageOk} onChange={(e) => setAgeOk(e.target.checked)} />
-        {copy.age_check}
+        {/* 문구는 대표님 지정(2026-11-30). 엔진 문구(age_check)와 그 아래 생년월일 안내 한 줄(privacy)은 쓰지 않는다 */}
+        [필수] 만 14세 이상이고, 사이트의 개인정보처리방침과 이용약관에 동의합니다
       </label>
-      <p className="hint">{copy.privacy}</p>
 
       <button className="btn" disabled={!ready} onClick={next}>
         {copy.button}

@@ -18,3 +18,14 @@ export function salIntroLines(meaning: { 살: string; 쉬운_이름: string }[])
     return m ? [`${name}(${m.쉬운_이름})`] : [];
   });
 }
+
+// 대표님 2026-11-30: 목록 대신 줄글로 몇 개만 — "대표적인 살로는 사람을 끄는 힘인 도화살, … 등이 있어요."
+// '○○인 ○○살'로 자연스럽게 읽히는 넷(홍염 '분위기와 매력인'처럼 어색한 것은 뺌)
+export const SAL_INTRO_PROSE_KEYS = ["도화", "역마", "화개", "천을귀인"];
+export function salIntroSentence(meaning: { 살: string; 쉬운_이름: string }[], keys = SAL_INTRO_PROSE_KEYS): string {
+  const parts = REPRESENTATIVE_SALS.filter((r) => keys.includes(r.key)).flatMap(({ name, key }) => {
+    const m = meaning.find((x) => x.살 === key);
+    return m ? [`${m.쉬운_이름}인 ${name}`] : [];
+  });
+  return parts.length ? `대표적인 살로는 ${parts.join(", ")} 등이 있어요.` : "";
+}

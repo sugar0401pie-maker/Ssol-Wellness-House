@@ -29,7 +29,7 @@ export function artFor(slug: TestSlug, screen: string, rand: () => number = Math
   return `/pageart/early/${String(Math.min(k, EARLY_ART_COUNT)).padStart(2, "0")}.webp`;
 }
 
-// 살 소개 3장의 그림: 초안 그림 33장을 장마다 11장씩 나눠 그 안에서 무작위 — 3장끼리 겹치지 않게(패키지 v1.18.0 feed_rule).
+// 살 소개 장마다 그림: 초안 그림 33장을 11장씩 나눠 그 안에서 무작위 — 장끼리 겹치지 않게(패키지 v1.18.0 feed_rule).
 export function aboutSalArt(page: number, rand: () => number = Math.random): string {
   const per = Math.floor(EARLY_ART_COUNT / 3);
   const k = (Math.min(Math.max(page, 1), 3) - 1) * per + Math.floor(rand() * per) + 1;

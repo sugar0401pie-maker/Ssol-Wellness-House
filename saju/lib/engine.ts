@@ -96,7 +96,9 @@ export async function screenWorry(text: string) {
   const ai: SafetyAi | null = r === "off" ? null : r === "failed" ? AI_FAILED : r;
   try {
     return { ...(await engine()).safety.safetyCheck(text, ai), ai };
-  } catch {
+  } catch (e) {
+    // 고민 글은 찍지 않고 오류 이름·메시지만(엔진을 못 불러오면 모든 글이 위기 화면으로 가므로 원인을 알 수 있게)
+    console.error("[saju-safety] 엔진 안전 확인 실패:", e instanceof Error ? `${e.name}: ${e.message}` : "unknown");
     return { level: "urgent" as const, stop: true, flagged: true, ai };
   }
 }

@@ -38,7 +38,8 @@ export async function POST(req: Request) {
   });
   if (!ready.ok) {
     console.error("[kakaopay/ready] 준비 실패:", ready.error); // 키·고민·생년월일은 찍지 않는다
-    return NextResponse.json({ error: "카카오페이 결제창을 열지 못했어요. 잠시 후 다시 시도해 주세요." }, { status: 502 });
+    // reason = 카카오페이가 돌려준 오류 문장(키·내부 값 없음). 운영에서 원인을 바로 볼 수 있게 함께 돌려준다(2026-11-30).
+    return NextResponse.json({ error: "카카오페이 결제창을 열지 못했어요. 잠시 후 다시 시도해 주세요.", reason: ready.error }, { status: 502 });
   }
   await setPending(id, { orderId, tid: ready.result.tid, amount });
   const mobile = isMobileUserAgent(req.headers.get("user-agent") ?? "");

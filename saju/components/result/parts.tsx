@@ -111,12 +111,12 @@ export function ElementBars({ items, style = "h" }: { items: ElItem[]; style?: E
     return (
       <div className="elg ell" role="img" aria-label={items.map((x) => `${x.name} ${x.count}`).join(", ")}>
         <svg viewBox={`0 0 ${W} ${H}`} width="100%">
-          <line x1={padX - 10} x2={W - padX + 10} y1={H - bottom} y2={H - bottom} stroke="#D9D2C4" />
-          <polyline points={pts.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke="#2B3F5C" strokeWidth="2" strokeDasharray="5 4" />
+          <line x1={padX - 10} x2={W - padX + 10} y1={H - bottom} y2={H - bottom} stroke="#E6DFD2" strokeWidth="1" />
+          <polyline points={pts.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke="#7F90A8" strokeWidth="1.2" strokeDasharray="3 4" />
           {pts.map((p) => (
             <g key={p.it.el}>
-              <circle cx={p.x} cy={p.y} r={p.it.me ? 6 : 4.5} fill={p.it.me ? "#2B3F5C" : "#fff"} stroke="#2B3F5C" strokeWidth="2" />
-              <text x={p.x} y={p.y - 10} textAnchor="middle" fontSize="11" fontWeight="700" fill="#2B3F5C">{p.it.count}</text>
+              <circle cx={p.x} cy={p.y} r={p.it.me ? 3.5 : 2.5} fill={p.it.me ? "#2B3F5C" : "#fff"} stroke={p.it.me ? "#2B3F5C" : "#7F90A8"} strokeWidth="1.2" />
+              <text x={p.x} y={p.y - 10} textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#2B3F5C">{p.it.count}</text>
               <text x={p.x} y={H - bottom + 16} textAnchor="middle" fontSize="11" fill="#2B3F5C">{p.it.name}({p.it.el})</text>
               {p.it.me && <text x={p.x} y={H - 2} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#2B3F5C">나</text>}
             </g>

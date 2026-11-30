@@ -9,6 +9,7 @@ import { keyAt, isDecisionAnswer, seededShuffle, hashString } from "@/lib/result
 import { PageHead, PageNav, PageArt, ShareBar, Foot } from "./parts";
 import { artFor } from "@/lib/pageArt";
 import SwipeNav from "./SwipeNav";
+import PageFoot from "@/components/common/PageFoot";
 import { PayBox, BlurTeaser } from "./Locked";
 import { P1, P2, P3, P3b, P3c, P7, SalPage, P5, P8, P8b, P9, P10, type Ctx } from "./pages";
 import { Md } from "./Md";
@@ -97,8 +98,9 @@ export default async function ResultPage({ id, n, opened }: { id: string; n: num
           title={fill(decision ? pw.title_decision : pw.title, { nickname: nick })}
           lead={fill(pw.price_lead ?? "", { price })}
           reviews={reviews}
-          button={fill(pw.button ?? "", { price })}
-          href={`/checkout/${id}?page=${n}`}
+          button="카카오페이로 결제하고 바로 이어서 읽기"
+          id={id}
+          page={n}
         />
       </>
     );
@@ -126,9 +128,12 @@ export default async function ResultPage({ id, n, opened }: { id: string; n: num
         {unlocked && n > freePages && <ShareBar id={id} n={n} share={ui.share?.button ?? ""} save={ui.save?.button ?? ""} />}
         <PageNav id={id} n={n} total={total} />
         <SwipeNav prev={n > 1 ? `/result/${id}/${n - 1}` : null} next={n < total ? `/result/${id}/${n + 1}` : null} />
-        <Foot text={ui.disclaimer ?? ""} />
+        {/* 해석 안내 문단은 1쪽에만(대표님 2026-11-30: 쪽마다 나와 너무 잦음) */}
+        {n === 1 && <Foot text={ui.disclaimer ?? ""} />}
         {isLast && r.safetyLevel === "watch" && ui.safety?.watch_note && <p className="foot">{ui.safety.watch_note}</p>}
       </main>
+      {/* 리포트 화면 맨 아래에도 로그인/로그아웃 + 사업자 정보(대표님 2026-11-30, 다른 화면과 같은 PageFoot) */}
+      <PageFoot />
     </>
   );
 }

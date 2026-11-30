@@ -84,7 +84,7 @@ export async function saveResult(r: StoredResult): Promise<void> {
       nickname: r.nickname,
       worry_text: r.worry,
       // report.challenge = 쏘웰라가 읽는 작심삼일 다섯 칸(쏠 타로의 tarot_sessions.report.challenge와 같은 자리)
-      report: { page: r.page, challenge: r.challenge, timeNote: r.timeNote },
+      report: { page: r.page, challenge: r.challenge, timeNote: r.timeNote, birth: r.birth ?? null },
       safety_level: r.safetyLevel,
       paid_at: r.paidAt,
       user_id: r.userId ?? null,
@@ -246,4 +246,22 @@ export async function profileBirthDate(userId: string): Promise<string | null> {
     return null;
   }
   return (data as { birth_date: string | null } | null)?.birth_date ?? null;
+}
+
+/** 이 계정의 가장 최근 사주 결과의 입력(다른 테스트로 넘어갈 때 다시 채우기). 읽기만, 없거나 실패하면 null. */
+export async function lastResultInput(userId: string): Promise<{ birth: unknown; input: unknown } | null> {
+  const db = supabase();
+  if (!db) return null;
+  const { data, error } = await db
+    .from("saju_results")
+    .select("birth:report->birth,input:report->page->input")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) {
+    console.warn("[saju] 지난 입력 읽기 실패:", error.code ?? "unknown");
+    return null;
+  }
+  return (data as { birth: unknown; input: unknown } | null) ?? null;
 }

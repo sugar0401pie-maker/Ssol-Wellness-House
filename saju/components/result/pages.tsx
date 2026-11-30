@@ -827,20 +827,16 @@ export function P10({ c }: { c: Ctx }) {
   const others = TEST_SLUGS.filter((s) => testName(s) !== c.test);
   return (
     <>
-      {/* 대표님 2026-11-30: 고민 맞춤 상자 없음. 순서 = 풍등 배너(누르면 쏘웰라AI 풍등 날리기) → 풍등 설명 → 쏘웰라AI 소개 */}
+      {/* 대표님 2026-11-30: 고민 맞춤 상자 없음. 순서 = 풍등 배너(누르면 쏘웰라AI 풍등 날리기) → 풍등 설명('쏘웰라AI에서' 앞에서 줄바꿈)
+          → 쏘웰라AI 대화 예시 → 쏘웰라AI 소개 → [쏘웰라AI 3일 무료로 시작하기] */}
       {cc.lantern && (
         <div className="lantern">
           <a href={sowellaLanternUrl(c.id)} aria-label={MOCK.lanternAlt}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="banimg" alt={MOCK.lanternAlt} src={MOCK.lanternImg} />
           </a>
-          <b>{cc.lantern}</b>
+          <b style={{ whiteSpace: "pre-line" }}>{cc.lantern.replace(/\s*쏘웰라AI에서/, "\n쏘웰라AI에서")}</b>
         </div>
-      )}
-      {cta.body && (
-        <p>
-          <Md text={boldFirstSentence(cta.body)} />
-        </p>
       )}
       {chat.sowella && day2 && (
         <div className="chat">
@@ -850,6 +846,11 @@ export function P10({ c }: { c: Ctx }) {
           </div>
           {me && <div className="cb me">{me}</div>}
         </div>
+      )}
+      {cta.body && (
+        <p>
+          <Md text={boldFirstSentence(cta.body)} />
+        </p>
       )}
       <a className="btn" href={sowellaBase()}>
         {cta.button}

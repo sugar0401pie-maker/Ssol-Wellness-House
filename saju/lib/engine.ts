@@ -92,9 +92,14 @@ export async function timeNote(b: BirthInput): Promise<string> {
  * 엔진 판단 자체가 실패하면 더 조심스러운 쪽(위기 안내)으로 보낸다(fail safe).
  * 돌려주는 ai는 결과 만들 때(buildResult) 그대로 넘겨 같은 판정을 쓴다.
  */
-export async function screenWorry(text: string) {
-  const r = await classifySafety(text);
-  const ai: SafetyAi | null = r === "off" ? null : r === "failed" ? AI_FAILED : r;
+export async function screenWorry(text: string, preset?: SafetyAi | null) {
+  // preset = 앞 단계에서 같은 글로 받은 AI 결과(서명 확인됨, lib/safetyToken.ts) — 있으면 AI를 다시 부르지 않는다
+  let ai: SafetyAi | null;
+  if (preset !== undefined) ai = preset;
+  else {
+    const r = await classifySafety(text);
+    ai = r === "off" ? null : r === "failed" ? AI_FAILED : r;
+  }
   try {
     return { ...(await engine()).safety.safetyCheck(text, ai), ai };
   } catch (e) {

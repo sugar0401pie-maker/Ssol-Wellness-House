@@ -51,7 +51,7 @@ export default function WorryForm({ slug, copy }: { slug: TestSlug; copy: Copy }
   async function go(worry: string) {
     setBusy(true);
     setErr("");
-    saveDraft({ worry, answers: [], followup: null });
+    saveDraft({ worry, answers: [], followup: null, safetyToken: null });
     try {
       const res = await fetch("/api/worry", {
         method: "POST",
@@ -60,6 +60,7 @@ export default function WorryForm({ slug, copy }: { slug: TestSlug; copy: Copy }
       });
       const j = await res.json();
       if (j.next === "safety") return router.push("/safety");
+      if (typeof j.safetyToken === "string") saveDraft({ safetyToken: j.safetyToken });
       if (j.next === "followup") {
         saveDraft({ followup: { intro: j.intro, question: j.question } });
         return router.push(flowPath(slug, "worry/followup"));

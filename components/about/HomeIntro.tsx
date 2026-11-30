@@ -28,12 +28,16 @@ const more = "mt-3 inline-block text-[14px] font-medium text-navy underline unde
 export default function HomeIntro({ lanternEnd }: { lanternEnd?: string }) {
   const features = featurePages(lanternEnd);
   return (
-    <section aria-labelledby="home-intro-title" className="ssol-night ssol-sky px-5 pb-10 pt-8">
-      <div className="mx-auto max-w-xl">
-        <h2 id="home-intro-title" className="text-center font-serif text-[18px] font-bold text-foreground">
-          쏘웰라 AI 알아보기
-        </h2>
-        <div className="mt-5 space-y-2.5">
+    // 2026-11-30 대표님 "너무 길어 — 전체를 한 번 더 접어서, 주소·연락처 밑에 같은 글꼴·크기로": 푸터와 같은 11px 한 줄을 눌러야 펼쳐진다.
+    <details className="ssol-night group/intro mt-2 w-full text-center" style={{ background: "transparent" }}>
+      <summary className="cursor-pointer list-none text-[11px] leading-5 text-slate-400 [&::-webkit-details-marker]:hidden">
+        <span className="text-navy underline">쏘웰라 AI 알아보기</span>
+        <span aria-hidden className="ml-1 inline-block text-navy transition-transform group-open/intro:rotate-180">
+          ▾
+        </span>
+      </summary>
+      <div className="pb-6 text-left">
+        <div className="mt-3 space-y-2.5">
           <Fold title="쏘웰라 AI는 어떤 곳인가요?">
             {HOME_CRAWLER_INTRO.map((t) => (
               <p key={t} className={p}>
@@ -122,6 +126,6 @@ export default function HomeIntro({ lanternEnd }: { lanternEnd?: string }) {
         </p>
         <p className="mt-4 text-center text-[12px] leading-5 text-slate-500">{C.ABOUT_DISCLAIMER}</p>
       </div>
-    </section>
+    </details>
   );
 }

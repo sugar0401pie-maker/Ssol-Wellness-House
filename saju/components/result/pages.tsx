@@ -868,12 +868,21 @@ export function P10({ c }: { c: Ctx }) {
 /* ---------------- 영역 쪽(v1.19 — 연애 · 일 · 돈 · 관계, key pa_*) ---------------- */
 // 설계 문서 v1.19.1: lead[]·paras[] = 굵은 첫 문장(b) + 이어지는 글(t). 소제목 아래 해 볼 것(acts), 힘들어하는 부분(hard[0] 굵게 + 나머지 이어서), 그럴 땐 이렇게(cope).
 // 종합사주 연애 쪽 맨 아래에는 예전 6쪽의 고민 맞춤(weave.p7 + p7b, 있을 때만), 종합사주 돈 쪽 맨 아래에는 금융 결정 안내.
+const AREA_OPENING: Record<string, string> = {
+  pa_love: "연애에서 드러나는 강점",
+  pa_work: "일에서 드러나는 강점",
+  pa_money: "돈 관리에서 드러나는 강점",
+  pa_rel: "사람 사이에서 드러나는 강점",
+};
 export function PA({ c, area, moneyNote }: { c: Ctx; area: AreaPage | null; moneyNote: string }) {
   if (!area) return <p className="sub">이 쪽 내용을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>;
   const total = c.test === "종합사주";
   const [hard0, ...hardRest] = area.hard ?? [];
+  // 첫 문단 앞 소제목(대표님 2026-11-30: 그림 아래 바로 '{닉네임}님은 …'으로 시작해 갑작스러움)
+  const opening = AREA_OPENING[area.key];
   return (
     <>
+      {opening && <h3>{opening}</h3>}
       {[...(area.lead ?? []), ...(area.paras ?? [])].map((x, i) => (
         <p key={i}>
           <b>{x.b}</b> {x.t}

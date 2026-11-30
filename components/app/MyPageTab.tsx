@@ -114,7 +114,7 @@ export default function MyPageTab({ panel = null }: { panel?: MyPagePanel | null
   const [testGroups, setTestGroups] = useState<TestGroup[] | null>(null);
   const [billing, setBilling] = useState<BillingStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [open, setOpen] = useState<"type" | "insights" | "info" | "billing" | "onboarding" | "counselor" | "feedback" | "help" | null>(null);
+  const [open, setOpen] = useState<"type" | "insights" | "info" | "billing" | "onboarding" | "counselor" | "community" | "feedback" | "help" | null>(null);
   const [group, setGroup] = useState<"me" | "tests" | null>(null); // 2026-11-24: '내 정보'·'내 테스트' 묶음
   const helpOpenedRef = useRef(false);
 
@@ -408,6 +408,17 @@ export default function MyPageTab({ panel = null }: { panel?: MyPagePanel | null
           </GroupRow>
 
 
+          {/* 2026-11-30 대표님: 쏠마을(익명 커뮤니티) 메뉴 */}
+          <SectionRow
+            title="쏠마을"
+            open={open === "community"}
+            onToggle={() => setOpen(open === "community" ? null : "community")}
+          >
+            <p>사주, 별자리, 타로, 일상 고민을 캐릭터 이름으로 익명으로 나누는 쏘웰라AI 커뮤니티예요.</p>
+            <Link href="/community" className="mt-3 inline-flex h-10 items-center rounded-xl bg-navy px-4 text-[14px] font-medium text-white">
+              쏠마을 가기
+            </Link>
+          </SectionRow>
           <SectionRow
             title="웰니스 상담 신청하기"
             open={open === "counselor"}

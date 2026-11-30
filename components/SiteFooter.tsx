@@ -29,6 +29,11 @@ export default function SiteFooter({ extra }: { extra?: React.ReactNode } = {}) 
         {/* 2026-11-25 대표님 요청: 고민 타파를 쏘웰라 소개처럼 로그인 없이 보이는 게시판으로(/board). */}
         <Link href="/board" className="text-navy underline">
           고민 타파
+        </Link>{" "}
+        ·{" "}
+        {/* 2026-11-30 대표님: 쏘웰라 소개처럼 첫 화면 맨 아래 줄에 쏠마을 입구 */}
+        <Link href="/community" className="text-navy underline">
+          쏠마을
         </Link>
         {extra}
       </p>

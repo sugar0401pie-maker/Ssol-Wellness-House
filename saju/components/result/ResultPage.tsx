@@ -145,7 +145,7 @@ export default async function ResultPage({ id, n, opened }: { id: string; n: num
         )}
         {body}
         <PageNav id={id} n={n} total={total} />
-        {unlocked && n > freePages && (
+        {unlocked && ( /* 공유·저장은 1쪽부터 모든 테스트에(대표님 2026-12-01) */
           <ShareBar
             id={id}
             n={n}

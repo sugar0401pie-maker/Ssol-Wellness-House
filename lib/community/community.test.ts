@@ -21,12 +21,12 @@ describe("캐릭터", () => {
     assert.equal(aliasLabel({ characterKey: "otter", dupNo: 1, star: "" }), "수달🦦");
     assert.equal(aliasLabel({ characterKey: "otter", dupNo: 1, star: "pro" }), "수달🦦✨");
     assert.equal(aliasLabel({ characterKey: "otter", dupNo: 2, star: "" }), "수달🦦2");
-    assert.equal(aliasLabel({ characterKey: "pufferfish", dupNo: 1, star: "staff" }), "복어🐡🌟");
+    assert.equal(aliasLabel({ characterKey: "pufferfish", dupNo: 1, star: "staff" }), "복어🐡");
     assert.equal(aliasLabel({ characterKey: "furseal", dupNo: 1, star: "paid" }), "물개👏💫");
   });
-  test("별은 하나만: 🌟(AI) > ✨ > 💫, 운영진은 별 없음(12-01)", () => {
+  test("별은 하나만: ✨ > 💫, 운영진·AI는 별 없음(12-01)", () => {
     assert.equal(decideStar({ actor: "staff", isPro: true, hasPaidTest: true }), "");
-    assert.equal(decideStar({ actor: "ai", isPro: false, hasPaidTest: false }), "staff");
+    assert.equal(decideStar({ actor: "ai", isPro: false, hasPaidTest: false }), "");
     assert.equal(decideStar({ actor: "member", isPro: true, hasPaidTest: true }), "pro");
     assert.equal(decideStar({ actor: "member", isPro: false, hasPaidTest: true }), "paid");
     assert.equal(decideStar({ actor: "member", isPro: false, hasPaidTest: false }), "");

@@ -109,7 +109,7 @@ JSON으로만 답해. 형식: {"comments":[{"role":"empathy","body":"...","branc
   return rows.length;
 }
 
-// 초안 게재(운영진 승인·수정 또는 자동). 캐릭터 + 🌟로 표시된다.
+// 초안 게재(운영진 승인·수정 또는 자동). 일반 캐릭터로 표시된다(별 없음, 대표님 12-01).
 export async function publishAiComment(aiId: string, finalBody: string | null, adminId: string | null): Promise<{ ok: boolean; error?: string }> {
   const a = db();
   const { data: ai } = await a.from("community_ai_comments").select("id, post_id, draft_body, status, role").eq("id", aiId).maybeSingle();

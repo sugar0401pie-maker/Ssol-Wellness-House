@@ -111,6 +111,14 @@ export function ElementBars({ items, style = "h" }: { items: ElItem[]; style?: E
     return (
       <div className="elg ell" role="img" aria-label={items.map((x) => `${x.name} ${x.count}`).join(", ")}>
         <svg viewBox={`0 0 ${W} ${H}`} width="100%">
+          {/* 선 아래를 남색 그라데이션으로(대표님 2026-12-01) — 위는 옅은 남색, 바닥으로 갈수록 투명 */}
+          <defs>
+            <linearGradient id="elWorkFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#2B3F5C" stopOpacity="0.38" />
+              <stop offset="100%" stopColor="#2B3F5C" stopOpacity="0.02" />
+            </linearGradient>
+          </defs>
+          {pts.length > 1 && <polygon points={`${pts[0].x},${H - bottom} ${pts.map((p) => `${p.x},${p.y}`).join(" ")} ${pts[pts.length - 1].x},${H - bottom}`} fill="url(#elWorkFill)" />}
           <line x1={padX - 10} x2={W - padX + 10} y1={H - bottom} y2={H - bottom} stroke="#E6DFD2" strokeWidth="1" />
           <polyline points={pts.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke="#7F90A8" strokeWidth="1.2" strokeDasharray="3 4" />
           {pts.map((p) => (

@@ -2,7 +2,7 @@
 // 기본은 확인만(무엇을 올릴지 출력). 실제로 올리려면 --apply.
 //   node --env-file=.env.local scripts/community_seed.mjs <글.csv> <댓글.csv> --post 1 [--pin] [--apply]   ← 1번 글 하나(오늘 하루 맨 위 고정)
 //   node --env-file=.env.local scripts/community_seed.mjs <글.csv> <댓글.csv> --examples [--apply]        ← 댓글 20개를 AI "좋은 예시"로 등록
-// 운영진 글·댓글은 일반 캐릭터로만 표시된다(별 없음, 대표님 12-01). 표의 990원 안내·유도문·버튼 칸은 쓰지 않는다(대표님 11-30: 광고를 붙이지 않음).
+// 운영진 글·댓글은 캐릭터 + 🌟로 표시된다. 표의 990원 안내·유도문·버튼 칸은 쓰지 않는다(대표님 11-30: 광고를 붙이지 않음).
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 
@@ -82,11 +82,11 @@ const { data: post, error } = await db.from("community_posts").insert({
   worry_code: p["세부 고민 코드"] || null, pinned_until: pin ? endOfKstDay() : null,
 }).select("id, n").single();
 if (error) { console.error("글 저장 실패:", error.message); process.exit(1); }
-const { error: ae } = await db.from("community_aliases").insert({ post_id: post.id, user_id: null, actor_kind: "staff", character_key: author, dup_no: 1, star: "", is_author: true });
+const { error: ae } = await db.from("community_aliases").insert({ post_id: post.id, user_id: null, actor_kind: "staff", character_key: author, dup_no: 1, star: "staff", is_author: true });
 if (ae) console.error("글쓴이 캐릭터 저장 실패:", ae.message);
 for (const c of cs) {
   const key = charKey(c["캐릭터"]);
-  const { data: al, error: e1 } = await db.from("community_aliases").insert({ post_id: post.id, user_id: null, actor_kind: "staff", character_key: key, dup_no: 1, star: "" }).select("id").single();
+  const { data: al, error: e1 } = await db.from("community_aliases").insert({ post_id: post.id, user_id: null, actor_kind: "staff", character_key: key, dup_no: 1, star: "staff" }).select("id").single();
   if (e1) { console.error("댓글 캐릭터 저장 실패:", e1.message); continue; }
   const { error: e2 } = await db.from("community_comments").insert({ post_id: post.id, alias_id: al.id, author_id: null, author_kind: "staff", body: c["본문"] });
   if (e2) console.error("댓글 저장 실패:", e2.message);

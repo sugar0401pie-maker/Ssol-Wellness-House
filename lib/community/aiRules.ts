@@ -62,3 +62,11 @@ export function cleanAiComment(text: unknown): string | null {
   if (/[*#`]/.test(t)) return null; // 마크다운 기호
   return t;
 }
+
+// AI 댓글 시간차(기획서 6.3 타이밍, 대표님 12-01): 한 글에 처음 두 개는 바로, 그다음부터는 앞 댓글보다 5~20분씩 늦게 —
+// 승인을 한꺼번에 눌러도 여러 사람이 동시에 단 것처럼 보이지 않게. 예약 게시와 같은 방식(게시 시각 전에는 안 보임).
+export function aiCommentPublishAt(p: { existing: number; latestMs: number | null; nowMs: number; rand?: () => number }): number {
+  if (p.existing < 2) return p.nowMs;
+  const r = (p.rand ?? Math.random)();
+  return Math.max(p.nowMs, p.latestMs ?? p.nowMs) + Math.round((5 + r * 15) * 60_000);
+}

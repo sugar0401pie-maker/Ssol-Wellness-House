@@ -5,7 +5,7 @@ import { CHARACTERS, aliasLabel, decideStar } from "./characters.ts";
 import { pickAlias } from "./alias.ts";
 import { TOPICS, topicForCode } from "./topics.ts";
 import { displayLikes, screenText, statusAfterReport, initialStatus, looksLikeAccount, parsePostInput, normalizeTags, periodRange, isBanned, endOfKstDay } from "./rules.ts";
-import { cleanAiComment, planRoles } from "./aiRules.ts";
+import { aiCommentPublishAt, cleanAiComment, planRoles } from "./aiRules.ts";
 import { hasExif, sniffImage } from "./imageSniff.ts";
 import { alertChannels, alertText } from "./alerts.ts";
 import { listHref } from "../../components/community/links.ts";
@@ -21,12 +21,12 @@ describe("캐릭터", () => {
     assert.equal(aliasLabel({ characterKey: "otter", dupNo: 1, star: "" }), "수달🦦");
     assert.equal(aliasLabel({ characterKey: "otter", dupNo: 1, star: "pro" }), "수달🦦✨");
     assert.equal(aliasLabel({ characterKey: "otter", dupNo: 2, star: "" }), "수달🦦2");
-    assert.equal(aliasLabel({ characterKey: "pufferfish", dupNo: 1, star: "staff" }), "복어🐡");
+    assert.equal(aliasLabel({ characterKey: "pufferfish", dupNo: 1, star: "staff" }), "복어🐡🌟");
     assert.equal(aliasLabel({ characterKey: "furseal", dupNo: 1, star: "paid" }), "물개👏💫");
   });
-  test("별은 하나만: ✨ > 💫, 운영진·AI는 별 없음(12-01)", () => {
-    assert.equal(decideStar({ actor: "staff", isPro: true, hasPaidTest: true }), "");
-    assert.equal(decideStar({ actor: "ai", isPro: false, hasPaidTest: false }), "");
+  test("별은 하나만: 🌟 운영진·AI > ✨ > 💫, 운영진은 ✨ 안 받음", () => {
+    assert.equal(decideStar({ actor: "staff", isPro: true, hasPaidTest: true }), "staff");
+    assert.equal(decideStar({ actor: "ai", isPro: false, hasPaidTest: false }), "staff");
     assert.equal(decideStar({ actor: "member", isPro: true, hasPaidTest: true }), "pro");
     assert.equal(decideStar({ actor: "member", isPro: false, hasPaidTest: true }), "paid");
     assert.equal(decideStar({ actor: "member", isPro: false, hasPaidTest: false }), "");
@@ -165,5 +165,19 @@ describe("목록 주소", () => {
   test("분류를 바꾸면 1쪽부터, 기본값은 주소에서 뺌", () => {
     assert.equal(listHref({ head: "tarot", page: 3, size: 10 }, { topic: "work" }), "/community?head=tarot&topic=work");
     assert.equal(listHref({ head: null, page: 1, size: 15 }, { page: 2 }), "/community?size=15&page=2");
+  });
+});
+
+describe("AI 댓글 시간차", () => {
+  test("처음 두 개는 바로, 그다음은 앞 댓글보다 5~20분 뒤", () => {
+    const now = 1_000_000_000_000;
+    assert.equal(aiCommentPublishAt({ existing: 0, latestMs: null, nowMs: now }), now);
+    assert.equal(aiCommentPublishAt({ existing: 1, latestMs: now, nowMs: now }), now);
+    assert.equal(aiCommentPublishAt({ existing: 2, latestMs: now, nowMs: now, rand: () => 0 }), now + 5 * 60_000);
+    assert.equal(aiCommentPublishAt({ existing: 3, latestMs: now + 5 * 60_000, nowMs: now, rand: () => 1 }), now + 25 * 60_000);
+  });
+  test("앞 댓글이 이미 지난 시각이면 지금부터 셈", () => {
+    const now = 1_000_000_000_000;
+    assert.equal(aiCommentPublishAt({ existing: 2, latestMs: now - 3_600_000, nowMs: now, rand: () => 0 }), now + 5 * 60_000);
   });
 });

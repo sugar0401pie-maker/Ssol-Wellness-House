@@ -1,7 +1,7 @@
 import "server-only";
 import { communityJson } from "@/lib/ai/communityModel";
 import { DISPLAY_TOPICS, HEADS, TOPICS, isTopicKey, topicsForDisplay } from "./topics.ts";
-import { cleanAiComment, isRole, planRoles, ROLE_LABELS, type ModCategory, type Role } from "./aiRules.ts";
+import { aiCommentPublishAt, cleanAiComment, isRole, planRoles, ROLE_LABELS, type ModCategory, type Role } from "./aiRules.ts";
 import { normalizeTags, type Level } from "./rules.ts";
 import { TONE_GUIDE_DEFAULT } from "./toneGuide.ts";
 import { assignAlias, db, readSettings, recountComments, signedImageUrls } from "./server.ts";
@@ -111,7 +111,7 @@ JSON으로만 답해. 형식: {"comments":[{"role":"empathy","body":"...","branc
   return rows.length;
 }
 
-// 초안 게재(운영진 승인·수정 또는 자동). 일반 캐릭터로 표시된다(별 없음, 대표님 12-01).
+// 초안 게재(운영진 승인·수정 또는 자동). 캐릭터 + 🌟로 표시된다.
 export async function publishAiComment(aiId: string, finalBody: string | null, adminId: string | null): Promise<{ ok: boolean; error?: string }> {
   const a = db();
   const { data: ai } = await a.from("community_ai_comments").select("id, post_id, draft_body, status, role").eq("id", aiId).maybeSingle();
@@ -120,7 +120,10 @@ export async function publishAiComment(aiId: string, finalBody: string | null, a
   const body = finalBody ? cleanAiComment(finalBody) ?? finalBody.trim().slice(0, 300) : (ai.draft_body as string);
   const alias = await assignAlias({ postId: ai.post_id as string, actor: "ai", userId: null });
   if (!alias) return { ok: false, error: "캐릭터를 배정하지 못했어요." };
-  const { data: c, error } = await a.from("community_comments").insert({ post_id: ai.post_id, alias_id: alias.id, author_id: null, author_kind: "ai", body }).select("id").single();
+  // 시간차: 이 글에 이미 달린(또는 예약된) AI 댓글 수와 가장 늦은 시각을 보고 정한다
+  const { data: prevAi } = await a.from("community_comments").select("created_at").eq("post_id", ai.post_id).eq("author_kind", "ai").order("created_at", { ascending: false });
+  const at = aiCommentPublishAt({ existing: prevAi?.length ?? 0, latestMs: prevAi?.[0] ? new Date(prevAi[0].created_at as string).getTime() : null, nowMs: Date.now() });
+  const { data: c, error } = await a.from("community_comments").insert({ post_id: ai.post_id, alias_id: alias.id, author_id: null, author_kind: "ai", body, created_at: new Date(at).toISOString() }).select("id").single();
   if (error || !c) return { ok: false, error: "댓글을 올리지 못했어요." };
   await a.from("community_ai_comments").update({ status: finalBody ? "edited" : "approved", final_body: body, comment_id: c.id, reviewed_by: adminId, reviewed_at: new Date().toISOString() }).eq("id", aiId);
   await recountComments(ai.post_id as string);

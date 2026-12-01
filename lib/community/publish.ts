@@ -139,8 +139,9 @@ export async function setPostStatus(postId: string, status: Status): Promise<voi
 // ───── 댓글 ─────
 export async function createComment(p: { postId: string; authorId: string; staff: boolean; staffCharacter?: string | null; body: string; ip: string | null }): Promise<{ ok: true; id: string; status: Status; crisis: boolean; postN: number } | { ok: false; error: string; status?: number }> {
   const a = db();
-  const { data: post } = await a.from("community_posts").select("id, n, status").eq("id", p.postId).maybeSingle();
-  if (!post || post.status !== "public") return { ok: false, error: "댓글을 달 수 없는 글이에요.", status: 404 };
+  const { data: post } = await a.from("community_posts").select("id, n, status, created_at").eq("id", p.postId).maybeSingle();
+  // 예약 게시 글은 그 시각 전에는 회원 댓글을 받지 않는다(운영진 댓글은 미리 넣을 수 있음)
+  if (!post || post.status !== "public" || (!p.staff && new Date(post.created_at as string).getTime() > Date.now())) return { ok: false, error: "댓글을 달 수 없는 글이에요.", status: 404 };
   const settings = await readSettings();
   const hits = p.staff ? [] : screenText(p.body, settings.wordlist);
   const crisis = p.staff ? false : await isCrisisText(p.body);

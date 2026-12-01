@@ -77,6 +77,24 @@ export function P1({ c }: { c: Ctx }) {
 }
 
 /* ---------------- 2쪽: 당신은 이런 사람일 거예요(무료) ---------------- */
+/* 줄글 쪽(대표님 2026-12-01 확인 — 엔진 v1.20.1 ui_copy.layout.prose_pages): 연애운·직장운·재물운의 2·4·5·13쪽은 목록 대신 엔진이 이어 둔 문단으로. 종합사주는 목록 그대로. */
+function isProse(c: Ctx, key: string): boolean {
+  return arr<string>((c.ui as any)?.layout?.prose_pages?.[c.test]).includes(key);
+}
+function Paras({ list }: { list: unknown }) {
+  return (
+    <>
+      {arr<string>(list)
+        .filter((t) => str(t).trim())
+        .map((t, i) => (
+          <p key={i}>
+            <Md text={t} />
+          </p>
+        ))}
+    </>
+  );
+}
+
 export function P2({ c, traitTitle }: { c: Ctx; traitTitle: string }) {
   const f = frontText().page2;
   const dp = c.page.dayPillar ?? {};
@@ -119,11 +137,15 @@ export function P2({ c, traitTitle }: { c: Ctx; traitTitle: string }) {
       ))}
       {dp.note && <p className="sub">{dp.note}</p>}
       {arr<any>(c.page.traits).length > 0 && <h3>{traitTitle}</h3>}
-      {arr<any>(c.page.traits).map((t, i) => (
-        <p key={i}>
-          <Md text={boldFirstSentence(str(t.text))} />
-        </p>
-      ))}
+      {isProse(c, "p2") && arr<string>(c.page.traitsProse).length > 0 ? (
+        <Paras list={c.page.traitsProse} />
+      ) : (
+        arr<any>(c.page.traits).map((t, i) => (
+          <p key={i}>
+            <Md text={boldFirstSentence(str(t.text))} />
+          </p>
+        ))
+      )}
     </>
   );
 }
@@ -192,6 +214,9 @@ export function P3b({ c }: { c: Ctx }) {
           </ul>
         </div>
       )}
+      {isProse(c, "p3b") && arr<string>(v.prose).length > 0 ? (
+        <Paras list={arr<string>(v.prose).slice(0, 1)} />
+      ) : (
       <ul>
         {arr<{ label: string; text: string }>(v.lines).map((l, i) => (
           <li key={i}>
@@ -199,6 +224,7 @@ export function P3b({ c }: { c: Ctx }) {
           </li>
         ))}
       </ul>
+      )}
     </>
   );
 }
@@ -223,6 +249,9 @@ export function P3c({ c }: { c: Ctx }) {
           </ul>
         </div>
       )}
+      {isProse(c, "p3c") && arr<string>(v.prose).length > 1 ? (
+        <Paras list={arr<string>(v.prose).slice(1)} />
+      ) : (
       <ul>
         {arr<{ salName: string; easy: string; text: string }>(v.salLines).map((l, i) => (
           <li key={i}>
@@ -231,6 +260,7 @@ export function P3c({ c }: { c: Ctx }) {
           </li>
         ))}
       </ul>
+      )}
     </>
   );
 }
@@ -626,11 +656,11 @@ export function P8({ c }: { c: Ctx }) {
         <ul>
           {rows.map(([k, label]) => (
             <li key={k}>
-              <b>{label}:</b> {monthsOf(p5[k])}
+              <b>{str(p5.labels?.[k]) || label}:</b> {monthsOf(p5[k])}
             </li>
           ))}
         </ul>
-        {c.test === "연애운" && p5.theirMind && <div className="box">{p5.theirMind}</div>}
+        {c.test === "연애운" && p5.theirMind && <div className="box">{str(p5.theirMind).replace("서아님의 연애 자리", `${c.nick}님의 연애 자리`) /* 예전 결과에 예시 이름이 박혀 저장됨(엔진은 2026-12-01에 고침) */}</div>}
       </>
     );
   }
@@ -659,6 +689,9 @@ export function P8({ c }: { c: Ctx }) {
 /* ---------------- 12쪽: 움직이는 날짜와 이유(p8b) ---------------- */
 export function P8b({ c }: { c: Ctx }) {
   const p5 = c.page.p5 ?? {};
+  const prose: Record<string, string> | null = isProse(c, "p8b") && p5.prose && typeof p5.prose === "object" ? p5.prose : null;
+  // 결혼한 사이 · 사귀는 중이면 엔진이 칸 이름을 바꿔 둔다(p5.labels, 예: ‘배우자와 대화를 나누기 좋은 달’)
+  const labelOf = (k: string, fallback: string) => str(p5.labels?.[k]) || fallback;
   const whenOf = (m: number, given?: string) => given || str(arr<any>(c.page.months).find((x) => x.month === m)?.when) || `${m}월`;
   const MonthList = ({ list }: { list: any[] }) => (
     <ul>
@@ -685,11 +718,17 @@ export function P8b({ c }: { c: Ctx }) {
             <h3>
               {s.step} — {s.when}
             </h3>
+            {prose && str(prose[s.step]) ? (
+              <p>
+                <Md text={str(prose[s.step])} />
+              </p>
+            ) : (
             <ul>
               {fresh(arr<string>(s.why)).map((l, j) => (
                 <li key={j}>{l}</li>
               ))}
             </ul>
+            )}
           </div>
         ))}
         {p5.early && (
@@ -697,6 +736,11 @@ export function P8b({ c }: { c: Ctx }) {
             <h3>
               {MOCK.careerEarlyH} — {p5.early.when}
             </h3>
+            {prose && str(prose.early) ? (
+              <p>
+                <Md text={str(prose.early)} />
+              </p>
+            ) : (
             <ul>
               {arr<string>(p5.early.why)
                 .filter((l) => !l.includes(MOCK.careerEarlyH))
@@ -704,6 +748,7 @@ export function P8b({ c }: { c: Ctx }) {
                   <li key={j}>{l}</li>
                 ))}
             </ul>
+            )}
           </>
         )}
       </>
@@ -715,8 +760,14 @@ export function P8b({ c }: { c: Ctx }) {
       <>
         {rows.map(([k, label]) => (
           <div key={k}>
-            <h3>{label}</h3>
-            <MonthList list={arr(p5[k]).slice(0, 3)} />
+            <h3>{labelOf(k, label)}</h3>
+            {prose && str(prose[k]) ? (
+              <p>
+                <Md text={str(prose[k])} />
+              </p>
+            ) : (
+              <MonthList list={arr(p5[k]).slice(0, 3)} />
+            )}
           </div>
         ))}
       </>
@@ -750,10 +801,13 @@ export function P9({ c }: { c: Ctx }) {
   const days = arr<any>(ch.days);
   const g = c.ui.glossary ?? {};
   const moneyTypes = arr<string>(ch.moneyTypes);
+  // 엔진 v1.20.1: 테스트별 첫 문장(lead_*_by_test)이 있으면 그것, 없으면 예전 문장
+  const leadMoney = str((cc as any).lead_money_by_test?.[c.test]) || str(cc.lead_money);
+  const leadSaju = str((cc as any).lead_saju_by_test?.[c.test]) || str(cc.lead_saju);
   const lead =
-    c.test === "재물운" && moneyTypes.length > 0 && cc.lead_money
-      ? fill(cc.lead_money, { nickname: c.nick, types: moneyTypes.join(", ") })
-      : fill(str(cc.lead_saju), { nickname: c.nick, sals: arr<Card>(c.page.cards).slice(0, 3).map((x) => salKo(x.name)).join(", ") });
+    c.test === "재물운" && moneyTypes.length > 0 && leadMoney
+      ? fill(leadMoney, { nickname: c.nick, types: moneyTypes.join(", ") })
+      : fill(leadSaju, { nickname: c.nick, sals: arr<Card>(c.page.cards).slice(0, 3).map((x) => salKo(x.name)).join(", ") });
   return (
     <>
       {days.length > 0 && (

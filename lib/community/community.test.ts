@@ -130,6 +130,8 @@ describe("AI 댓글 규칙", () => {
     assert.equal(cleanAiComment("이 정도면 우울증인 것 같아"), null);
     assert.equal(cleanAiComment("그냥 퇴사해."), null);
     assert.equal(cleanAiComment("忙한 하루였겠다"), null);
+    assert.equal(cleanAiComment("'결정을 미루며' 이 말이 찔리는 듯"), "'결정을 미루며' 이 말이 찔리는 듯");
+    assert.equal(cleanAiComment("\"공감돼\""), "공감돼");
     assert.equal(cleanAiComment("싫다고 하면 사이 틀어질까 봐 참고 맞추는 거지 뭐"), "싫다고 하면 사이 틀어질까 봐 참고 맞추는 거지 뭐");
   });
 });

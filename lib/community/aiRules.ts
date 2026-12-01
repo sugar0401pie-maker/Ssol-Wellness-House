@@ -52,7 +52,9 @@ export const AI_COMMENT_MAX = 120;
 
 export function cleanAiComment(text: unknown): string | null {
   if (typeof text !== "string") return null;
-  const t = text.replace(/\s+/g, " ").trim().replace(/^["'「]|["'」]$/g, "");
+  let t = text.replace(/\s+/g, " ").trim();
+  // 문장 전체를 감싼 따옴표만 뗀다(인용한 결과 문장의 따옴표는 남김)
+  if (/^["「].*["」]$/.test(t)) t = t.slice(1, -1).trim();
   if (!t || [...t].length > AI_COMMENT_MAX) return null;
   if (FAKE_NUMBER.test(t) || FAKE_EXPERIENCE.test(t) || AD.test(t) || DECIDE.test(t)) return null;
   if (t.match(FOREIGN_SCRIPT)) return null;

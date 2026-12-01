@@ -37,18 +37,20 @@ export const CHARACTERS: readonly Character[] = [
 const BY_KEY = new Map(CHARACTERS.map((c) => [c.key, c]));
 export const characterByKey = (key: string): Character | undefined => BY_KEY.get(key as CharacterKey);
 
-// 별 표시: 하나만, 우선순위 🌟 운영진·AI > ✨ 프로 > 💫 테스트 결제 (4.3.2). 운영진은 ✨를 받지 않음.
+// 별 표시: 하나만, 우선순위 🌟 쏘웰라AI > ✨ 프로 > 💫 테스트 결제 (4.3.2).
+// 대표님 2026-12-01(법률 검토 받음): 운영진이 쓴 글·댓글에는 별을 붙이지 않는다(일반 캐릭터로만). 약관에도 넣지 않음. 🌟는 AI 댓글만(DB 값 이름은 그대로 'staff').
 export type Star = "" | "staff" | "pro" | "paid";
 export const STAR_EMOJI: Record<Star, string> = { "": "", staff: "🌟", pro: "✨", paid: "💫" };
 
 export function decideStar(p: { actor: "member" | "staff" | "ai"; isPro: boolean; hasPaidTest: boolean }): Star {
-  if (p.actor === "staff" || p.actor === "ai") return "staff";
+  if (p.actor === "ai") return "staff";
+  if (p.actor === "staff") return "";
   if (p.isPro) return "pro";
   if (p.hasPaidTest) return "paid";
   return "";
 }
 
-// 화면 표시 문자열: 수달🦦 / 수달🦦✨ / 수달🦦2 (20명 넘을 때) / 복어🐡🌟
+// 화면 표시 문자열: 수달🦦 / 수달🦦✨ / 수달🦦2 (20명 넘을 때) / 복어🐡🌟(AI)
 export function aliasLabel(a: { characterKey: string; dupNo: number; star: Star }): string {
   const c = characterByKey(a.characterKey);
   if (!c) return "익명";

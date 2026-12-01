@@ -72,7 +72,7 @@ export async function assignAlias(p: { postId: string; actor: "member" | "staff"
     const { data: mine } = await a.from("community_aliases").select("id, character_key, dup_no, star, actor_kind, is_author, user_id").eq("post_id", p.postId).eq("user_id", p.userId).eq("actor_kind", "member").maybeSingle();
     if (mine) return mine as AliasRow;
   }
-  const star: Star = p.actor === "member" && p.userId ? await memberStar(p.userId) : "staff";
+  const star: Star = p.actor === "member" && p.userId ? await memberStar(p.userId) : decideStar({ actor: p.actor, isPro: false, hasPaidTest: false });
   for (let attempt = 0; attempt < 3; attempt++) {
     const { data: used } = await a.from("community_aliases").select("character_key, dup_no").eq("post_id", p.postId);
     const usedList = (used ?? []).map((u) => ({ characterKey: u.character_key as string, dupNo: u.dup_no as number }));

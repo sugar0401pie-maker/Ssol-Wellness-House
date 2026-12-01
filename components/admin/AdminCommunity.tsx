@@ -226,7 +226,7 @@ function StaffWrite({ onSubmit }: { onSubmit: (b: Record<string, unknown>) => Pr
   const field = "rounded-lg border border-line px-2 py-1.5 text-[13px]";
   return (
     <div className={box}>
-      <h3 className="text-[14px] font-medium text-slate-800">운영진으로 쓰기 (🌟)</h3>
+      <h3 className="text-[14px] font-medium text-slate-800">운영진으로 쓰기 (별 없이 일반 캐릭터로 보여요)</h3>
       <div className="mt-2 flex gap-2 text-[13px]">
         <label><input type="radio" checked={mode === "post"} onChange={() => setMode("post")} /> 글</label>
         <label><input type="radio" checked={mode === "comment"} onChange={() => setMode("comment")} /> 댓글</label>
@@ -234,7 +234,7 @@ function StaffWrite({ onSubmit }: { onSubmit: (b: Record<string, unknown>) => Pr
       <div className="mt-2 grid gap-1.5">
         <select value={character} onChange={(e) => setCharacter(e.target.value)} className={field}>
           <option value="">캐릭터 자동</option>
-          {CHARACTERS.map((c) => <option key={c.key} value={c.key}>{c.name}{c.emoji}🌟</option>)}
+          {CHARACTERS.map((c) => <option key={c.key} value={c.key}>{c.name}{c.emoji}</option>)}
         </select>
         {mode === "post" ? (
           <>

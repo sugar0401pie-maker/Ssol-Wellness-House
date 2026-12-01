@@ -31,7 +31,7 @@ export default function FeatureAboutPage({ page }: { page: FeaturePage }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd).replace(/</g, "\\u003c") }} />
       <div className="mx-auto max-w-2xl">
         <Link href="/" className="text-[13px] text-slate-500">
-          ← 쏘웰라 홈
+          ← 쏘웰라AI 홈
         </Link>
         <p className="mt-4 text-[12px] font-medium text-navy">쏘웰라 AI · {page.name}</p>
         <h1 className="mt-1 font-serif text-[24px] font-bold leading-8 text-foreground">{page.h1}</h1>
@@ -71,7 +71,7 @@ export default function FeatureAboutPage({ page }: { page: FeaturePage }) {
         </P>
         <p className="mt-3">
           <Link href="/about" className="text-[14px] font-medium text-navy underline underline-offset-2">
-            쏘웰라 자세히 보기 →
+            쏘웰라AI 자세히 보기 →
           </Link>
         </p>
 

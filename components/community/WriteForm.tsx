@@ -4,13 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { communityFetch } from "./api";
 import { prepareImage } from "./imageProcess";
-import { HEADS, TOPICS } from "@/lib/community/topics";
-import { BODY_MAX, IMAGE_MAX, normalizeTags, TAG_MAX, TITLE_MAX } from "@/lib/community/rules";
-import { PHOTO_NOTICE, USAGE_NOTICE, WRITE_PLACEHOLDER } from "@/lib/community/copy";
+import { DISPLAY_TOPICS, HEADS, displayTopicOf, isTopicKey } from "@/lib/community/topics";
+import { BODY_MAX, IMAGE_MAX, TITLE_MAX } from "@/lib/community/rules";
+import { WRITE_PLACEHOLDER } from "@/lib/community/copy";
 
 type Photo = { key: string; preview: string; path: string | null; error?: string };
 
-// 글쓰기·수정(로그인 회원). 본문을 쓰고 나면 쏘웰라AI가 고민 주제를 미리 고르고 태그를 추천한다(글쓴이가 바꿀 수 있음).
+// 글쓰기·수정(로그인 회원). 본문을 쓰고 나면 쏘웰라AI가 말머리를 미리 고른다(글쓴이가 바꿀 수 있음).
+// 대표님 12-01: 글쓴이가 태그를 달지 않는다 — 올린 뒤 AI가 글을 보고 태그를 붙인다. 화면 이름은 말머리(고민 주제)·소주제(사주·타로…), 두 칸을 합쳐 제목 칸의 반 너비로.
+// 사진 안내 문구와 아래 이용 안내는 뺐다(안내는 본문 칸 흐린 글씨로 한 번만).
 export default function WriteForm() {
   const router = useRouter();
   const sp = useSearchParams();
@@ -21,8 +23,7 @@ export default function WriteForm() {
   const [topicTouched, setTopicTouched] = useState(false);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [tags, setTags] = useState<string[]>([]);
-  const [tagInput, setTagInput] = useState("");
+  const [tags, setTags] = useState<string[]>([]); // 수정할 때 원래 태그를 그대로 보냄(화면에는 안 보임)
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [existingImages, setExistingImages] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -39,7 +40,7 @@ export default function WriteForm() {
       if (!res.ok || !b.id) { setErr(b.error ?? "글을 불러오지 못했어요."); return; }
       setEditId(b.id);
       setHead(b.head ?? "");
-      setTopic(b.topic ?? "");
+      setTopic(b.topic ? displayTopicOf(b.topic) : "");
       setTopicTouched(true);
       setTitle(b.title ?? "");
       setBody(b.body ?? "");
@@ -57,8 +58,7 @@ export default function WriteForm() {
     setSuggesting(false);
     if (!res.ok) return;
     const b = (await res.json()) as { topic: string | null; tags: string[] };
-    if (b.topic && !topicTouched) setTopic(b.topic);
-    if (b.tags?.length) setTags((cur) => normalizeTags([...cur, ...b.tags]));
+    if (b.topic && isTopicKey(b.topic) && !topicTouched) setTopic(displayTopicOf(b.topic));
   }
 
   async function addFiles(files: FileList | null) {
@@ -94,18 +94,10 @@ export default function WriteForm() {
     return next;
   });
 
-  function addTag() {
-    const t = tagInput.trim();
-    if (!t) return;
-    if (tags.length >= TAG_MAX) { setErr("태그는 10개까지 달 수 있어요."); return; }
-    setTags(normalizeTags([...tags, t]));
-    setTagInput("");
-  }
-
   async function submit() {
     if (busy) return;
-    if (!head) return setErr("말머리를 골라 주세요.");
-    if (!topic) return setErr("고민 주제를 골라 주세요.");
+    if (!topic) return setErr("말머리를 골라 주세요.");
+    if (!head) return setErr("소주제를 골라 주세요.");
     if (!title.trim()) return setErr("제목을 적어 주세요.");
     if (!body.trim()) return setErr("내용을 적어 주세요.");
     if (photos.some((p) => !p.path)) return setErr("사진을 올리는 중이에요. 잠시만 기다려 주세요.");
@@ -126,17 +118,17 @@ export default function WriteForm() {
   return (
     <div className="px-5 pb-8 pt-5">
       <h1 className="text-[20px] font-bold">{editId ? "글 수정" : "글쓰기"}</h1>
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        <select aria-label="말머리" value={head} onChange={(e) => setHead(e.target.value)} className={field}>
-          <option value="">말머리를 골라 주세요</option>
-          {HEADS.filter((h) => !h.staffOnly).map((h) => (
-            <option key={h.key} value={h.key}>{h.label}</option>
+      <div className="mt-4 flex w-1/2 min-w-[180px] gap-1.5">
+        <select aria-label="말머리" value={topic} onChange={(e) => { setTopic(e.target.value); setTopicTouched(true); }} className="min-w-0 flex-1 rounded-xl border border-night-border bg-night-input px-2 py-2 text-[13px]">
+          <option value="">말머리</option>
+          {DISPLAY_TOPICS.map((t) => (
+            <option key={t.key} value={t.key}>{t.label}</option>
           ))}
         </select>
-        <select aria-label="고민 주제" value={topic} onChange={(e) => { setTopic(e.target.value); setTopicTouched(true); }} className={field}>
-          <option value="">고민 주제를 골라 주세요</option>
-          {TOPICS.map((t) => (
-            <option key={t.key} value={t.key}>{t.label}</option>
+        <select aria-label="소주제" value={head} onChange={(e) => setHead(e.target.value)} className="min-w-0 flex-1 rounded-xl border border-night-border bg-night-input px-2 py-2 text-[13px]">
+          <option value="">소주제</option>
+          {HEADS.filter((h) => !h.staffOnly).map((h) => (
+            <option key={h.key} value={h.key}>{h.label}</option>
           ))}
         </select>
       </div>
@@ -166,23 +158,6 @@ export default function WriteForm() {
             </div>
           ))}
         </div>
-        {!editId && PHOTO_NOTICE.map((t) => <p key={t} className="mt-1 text-[11.5px] leading-5 text-night-dim">{t}</p>)}
-      </div>
-
-      <div className="mt-4">
-        <p className="text-[13px] text-night-sub">태그 (10개까지){suggesting && " · 쏘웰라AI가 추천하는 중…"}</p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {tags.map((t) => (
-            <span key={t} className="flex items-center gap-1 rounded-full border border-night-border px-2.5 py-0.5 text-[12.5px] text-night-text">
-              #{t}
-              <button type="button" aria-label={`${t} 태그 빼기`} onClick={() => setTags(tags.filter((x) => x !== t))} className="text-night-dim">×</button>
-            </span>
-          ))}
-        </div>
-        <div className="mt-2 flex gap-2">
-          <input value={tagInput} onChange={(e) => setTagInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); addTag(); } }} placeholder="태그 직접 추가" className="min-w-0 flex-1 rounded-lg border border-night-border bg-night-input px-3 py-1.5 text-[13px]" />
-          <button type="button" onClick={addTag} className="rounded-lg border border-night-border px-3 text-[13px]">+ 직접 추가</button>
-        </div>
       </div>
 
       {err && <p className="mt-3 text-[13px] text-night-error">{err}</p>}
@@ -193,12 +168,6 @@ export default function WriteForm() {
         </button>
       </div>
 
-      <section aria-label="쏠마을 이용 안내" className="mt-8 rounded-xl border border-night-line p-3 text-[11.5px] leading-5 text-night-dim">
-        <p className="font-bold text-night-sub">쏠마을 이용 안내</p>
-        <ul className="mt-1 space-y-0.5">
-          {USAGE_NOTICE.map((t) => <li key={t}>· {t}</li>)}
-        </ul>
-      </section>
     </div>
   );
 }

@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { moderate, draftAiComments } from "./ai.ts";
 import type { ModCategory } from "./aiRules.ts";
 import { assignAlias, db, isCrisisText, PRIVATE_BUCKET, readSettings, recordFlag, recountComments, syncImagesForStatus, signedImageUrls } from "./server.ts";
-import { IMAGE_MAX, initialStatus, screenText, type Level, type PostInput, type Status } from "./rules.ts";
+import { IMAGE_MAX, initialStatus, normalizeTags, screenText, type Level, type PostInput, type Status } from "./rules.ts";
+import { resolveTopic } from "./topics.ts";
 
 // 글·댓글 올리기 흐름(서버). 순서: 걸러내기(연락처·금지어) → 위기 표현(채팅과 같은 기준) → 저장(보류 상태로) → 사진 붙이기 → AI 검사(사진 포함) → 최종 상태 → 알림.
 // AI 댓글 초안은 응답을 늦추지 않게 부르는 쪽이 after()로 돌린다(draftAfter).
@@ -31,7 +32,7 @@ export async function createPost(p: {
     .from("community_posts")
     .insert({
       head: p.input.head,
-      topic: p.input.topic,
+      topic: resolveTopic(p.input.topic, null), // #연애는 AI 검사 뒤에 세부 주제로 바꾼다
       title: p.input.title,
       body: p.input.body,
       tags: p.input.tags,
@@ -65,6 +66,7 @@ export async function createPost(p: {
   const levels: Level[] = hits.map((h) => h.level);
   let categories: ModCategory[] = [];
   let worryCode: string | null = null;
+  let aiTags: string[] = [];
   let aiFailed = false;
   if (!p.staff) {
     const urls = images.length ? await signedImageUrls(images) : [];
@@ -72,6 +74,7 @@ export async function createPost(p: {
     if (mod) {
       categories = mod.categories;
       worryCode = mod.worryCode;
+      aiTags = mod.tags;
       if (mod.categories.length) levels.push(mod.level);
     } else {
       aiFailed = true;
@@ -79,7 +82,7 @@ export async function createPost(p: {
     }
   }
   const status: Status = initialStatus(levels);
-  await a.from("community_posts").update({ status, worry_code: worryCode, image_count: images.length, ai_checked_at: p.staff ? null : new Date().toISOString() }).eq("id", post.id);
+  await a.from("community_posts").update({ status, worry_code: worryCode, topic: resolveTopic(p.input.topic, worryCode), tags: normalizeTags([...p.input.tags, ...aiTags]), image_count: images.length, ai_checked_at: p.staff ? null : new Date().toISOString() }).eq("id", post.id);
   if (status === "public") await syncImagesForStatus(post.id, "public");
 
   const alias = await assignAlias({ postId: post.id, actor: p.staff ? "staff" : "member", userId: p.authorId, isAuthor: true, characterKey: p.staff ? p.staffCharacter ?? null : null });
@@ -117,7 +120,7 @@ export async function updatePost(p: { postId: string; authorId: string; input: P
   if (mod?.categories.length) levels.push(mod.level);
   if (!mod && (imgs?.length ?? 0) > 0) levels.push("high");
   const status: Status = initialStatus(levels);
-  const { error } = await a.from("community_posts").update({ head: p.input.head, topic: p.input.topic, title: p.input.title, body: p.input.body, tags: p.input.tags, status, safety_flag: crisis ? "crisis" : null, worry_code: mod?.worryCode ?? null, updated_at: new Date().toISOString() }).eq("id", p.postId);
+  const { error } = await a.from("community_posts").update({ head: p.input.head, topic: resolveTopic(p.input.topic, mod?.worryCode ?? null), title: p.input.title, body: p.input.body, tags: normalizeTags([...p.input.tags, ...(mod?.tags ?? [])]), status, safety_flag: crisis ? "crisis" : null, worry_code: mod?.worryCode ?? null, updated_at: new Date().toISOString() }).eq("id", p.postId);
   if (error) return { ok: false, error: "수정하지 못했어요." };
   await syncImagesForStatus(p.postId, status);
   const base = { targetKind: "post" as const, targetId: p.postId, postId: p.postId, postN: post.n as number, status };

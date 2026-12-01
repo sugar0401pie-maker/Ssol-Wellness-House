@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import CommunityShell from "@/components/community/CommunityShell";
 import PostInteractive from "@/components/community/PostInteractive";
 import PostImages from "@/components/community/PostImages";
+import SajuBanner from "@/components/community/SajuBanner";
 import { getPost } from "@/lib/community/read";
-import { HEADS, TOPICS } from "@/lib/community/topics";
+import { HEADS, displayTopicLabel, displayTopicOf } from "@/lib/community/topics";
 import { kstDate } from "@/lib/community/rules";
 import { shareMetadata } from "@/lib/seo/share";
 
@@ -34,15 +35,14 @@ export default async function CommunityPostPage({ params }: { params: Params }) 
   const post = n ? await getPost(n) : null;
   if (!post) notFound();
   const head = HEADS.find((h) => h.key === post.head);
-  const topic = TOPICS.find((t) => t.key === post.topic);
   const isPublic = post.status === "public";
 
   return (
     <CommunityShell>
       <div className="px-5 pt-4 text-[12.5px]">
-        <Link href={`/community?head=${post.head}`} className="text-night-sub underline">{head?.label}</Link>
+        <Link href={`/community?topic=${displayTopicOf(post.topic)}`} className="text-night-sub underline">{displayTopicLabel(post.topic)}</Link>
         <span className="mx-1 text-night-dim">·</span>
-        <Link href={`/community?topic=${post.topic}`} className="text-night-sub underline">{topic?.label}</Link>
+        <Link href={`/community?head=${post.head}`} className="text-night-sub underline">{head?.label}</Link>
       </div>
       <PostInteractive postId={post.id} n={post.n} isPublic={isPublic} likes={post.likes} comments={post.comments}>
         <article className="px-5 pt-2">
@@ -89,6 +89,7 @@ export default async function CommunityPostPage({ params }: { params: Params }) 
           글쓰기
         </Link>
       </div>
+      <SajuBanner topic={post.topic} />
     </CommunityShell>
   );
 }

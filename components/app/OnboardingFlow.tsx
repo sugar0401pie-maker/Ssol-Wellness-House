@@ -252,7 +252,7 @@ export default function OnboardingFlow({ nickname, title, mode, onDone, onClose,
       <div className="flex max-h-[90vh] w-full max-w-md flex-col rounded-t-2xl bg-white sm:rounded-2xl">
         <div className="border-b border-line px-5 pb-3 pt-4">
           <div className="flex items-center justify-between">
-            <p className="text-[19px] font-semibold leading-6 text-navy">쏘웰라에 가입해주셔서 감사합니다.</p>
+            <p className="text-[19px] font-semibold leading-6 text-navy">쏘웰라AI에 가입해주셔서 감사합니다.</p>
             {/* 2026-09-28 owner 요청: 가입 직후 필수로 막던 온보딩(gate 모드)도 이제 닫을 수
                 있게 한다. 여기서 "닫기"는 완료 처리(onDone)가 아니라 AppFrame에게 "이번 세션엔
                 일단 넘어가라"고만 알리는 것 — 서버의 완료 상태는 그대로라서, 다음에 새로

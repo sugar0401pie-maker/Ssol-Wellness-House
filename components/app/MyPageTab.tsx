@@ -302,7 +302,7 @@ export default function MyPageTab({ panel = null }: { panel?: MyPagePanel | null
                     </p>
                   ) : (
                     <p>
-                      채팅 무료체험 만료일: {formatDateTimeKR(billing.trialEndsAt)} (쏘웰라에 처음 들어온 날로부터 +{billing.trialDays}일,
+                      채팅 무료체험 만료일: {formatDateTimeKR(billing.trialEndsAt)} (쏘웰라AI에 처음 들어온 날로부터 +{billing.trialDays}일,
                       그날 포함 — 심층보고서가 있으면 7일, 없으면 3일이에요)
                     </p>
                   )}
@@ -469,8 +469,8 @@ export default function MyPageTab({ panel = null }: { panel?: MyPagePanel | null
         )}
       </div>
       <p className="px-4 pt-4 text-[12px] leading-5 text-slate-600">
-        쏘웰라는 일상의 고민과 생각을 편하게 털어놓는 공간입니다. 우리 서비스는 진료 또는 진단을 대신할 수 없기 때문에 더 큰 힘듦과 불안을 느끼는 분들께는
-        부족할 수 있어요. 쏘웰라가 해결하기 어려운 고민을 가진 분께는 한국생명존중희망재단에서 운영하는 &lsquo;
+        쏘웰라AI는 일상의 고민과 생각을 편하게 털어놓는 공간입니다. 우리 서비스는 진료 또는 진단을 대신할 수 없기 때문에 더 큰 힘듦과 불안을 느끼는 분들께는
+        부족할 수 있어요. 쏘웰라AI가 해결하기 어려운 고민을 가진 분께는 한국생명존중희망재단에서 운영하는 &lsquo;
         <a href={MADLAN_URL} target="_blank" rel="noreferrer" className="underline underline-offset-2">
           마들랜
         </a>

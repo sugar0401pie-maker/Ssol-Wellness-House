@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
   }
 
   const origin = new URL(req.url).origin;
-  const ready = await kakaopayReady({ orderId: inserted.id, userId, itemName: `쏘웰라 ${PLAN_LABELS[planId]}`, amount, origin });
+  const ready = await kakaopayReady({ orderId: inserted.id, userId, itemName: `쏘웰라AI ${PLAN_LABELS[planId]}`, amount, origin });
   if (!ready.ok) {
     await admin.from("chat_entitlements").update({ status: "canceled", note: `카카오페이 준비 실패: ${ready.error}`.slice(0, 300), updated_at: new Date().toISOString() }).eq("id", inserted.id);
     console.error("[kakaopay/ready] 준비 실패:", ready.error);

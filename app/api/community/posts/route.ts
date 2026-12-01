@@ -5,7 +5,7 @@ import { listPosts } from "@/lib/community/read";
 import { createPost, draftAfter } from "@/lib/community/publish";
 import { banOf, clientIp, recentCount } from "@/lib/community/server";
 import { isBanned, pageNo, pageSize, parsePostInput, POST_RATE } from "@/lib/community/rules";
-import { isHeadKey, isTopicKey } from "@/lib/community/topics";
+import { isDisplayTopicKey, isHeadKey, splitKeys } from "@/lib/community/topics";
 
 // 쏠마을 글 목록(누구나) · 글 올리기(로그인 회원).
 export const runtime = "nodejs";
@@ -13,11 +13,9 @@ export const maxDuration = 60;
 
 export async function GET(req: Request) {
   const u = new URL(req.url);
-  const head = u.searchParams.get("head");
-  const topic = u.searchParams.get("topic");
   const data = await listPosts({
-    head: isHeadKey(head) ? head : null,
-    topic: isTopicKey(topic) ? topic : null,
+    heads: splitKeys(u.searchParams.get("head"), isHeadKey),
+    topics: splitKeys(u.searchParams.get("topic"), isDisplayTopicKey),
     tag: u.searchParams.get("tag")?.slice(0, 20) || null,
     range: u.searchParams.get("range"),
     from: u.searchParams.get("from"),

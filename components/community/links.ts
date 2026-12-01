@@ -18,3 +18,11 @@ export function listHref(cur: ListParams, change: ListParams = {}): string {
   const s = q.toString();
   return s ? `/community?${s}` : "/community";
 }
+
+// 여러 개 고르기(쉼표로 이음): 누르면 넣고, 이미 있으면 뺀다. 비면 null(= #전체).
+export function toggleKey(cur: string | null | undefined, key: string): string | null {
+  const list = (cur ?? "").split(",").filter(Boolean);
+  const next = list.includes(key) ? list.filter((k) => k !== key) : [...list, key];
+  return next.length ? next.join(",") : null;
+}
+export const hasKey = (cur: string | null | undefined, key: string): boolean => (cur ?? "").split(",").includes(key);

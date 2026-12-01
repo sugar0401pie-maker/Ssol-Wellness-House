@@ -8,12 +8,12 @@ export const MAIN_SITE = "https://www.ssolwellnesshouse.com";
 
 // 메인 사이트(www)의 안내 페이지들 — 제목은 각 페이지의 실제 <title>에서 줄여 썼다(2026-11-15 확인).
 export const MAIN_LINKS = {
-  about: { label: "쏘웰라 자세한 소개", href: `${MAIN_SITE}/about.html` },
-  faq: { label: "쏘웰라·웰니스 테스트·1:1 세션 자주 묻는 질문 모음", href: `${MAIN_SITE}/faq.html` },
-  safety: { label: "쏘웰라 안전 장치와 품질 점검", href: `${MAIN_SITE}/safety.html` },
+  about: { label: "쏘웰라AI 자세한 소개", href: `${MAIN_SITE}/about.html` },
+  faq: { label: "쏘웰라AI·웰니스 테스트·1:1 세션 자주 묻는 질문 모음", href: `${MAIN_SITE}/faq.html` },
+  safety: { label: "쏘웰라AI 안전 장치와 품질 점검", href: `${MAIN_SITE}/safety.html` },
   team: { label: "쏠 웰니스 하우스를 만드는 사람들", href: `${MAIN_SITE}/team.html` },
   session: { label: "1:1 웰니스 세션 안내", href: `${MAIN_SITE}/session.html` },
-  privacyGuide: { label: "쏘웰라 대화 내용과 개인정보 보호", href: `${MAIN_SITE}/privacy-guide.html` },
+  privacyGuide: { label: "쏘웰라AI 대화 내용과 개인정보 보호", href: `${MAIN_SITE}/privacy-guide.html` },
 } as const;
 
 export const LEGAL_LINKS = [
@@ -29,7 +29,7 @@ export type PageKey = "about" | "dessert" | "astro" | "tarot" | FeatureKey;
 // "더 알아보기" 블록에 들어갈 링크 묶음. 지금 보는 페이지 자신은 뺀다.
 export function moreLinkGroups(current: PageKey): LinkGroup[] {
   const appPages: LinkItem[] = [
-    ...(current === "about" ? [] : [{ label: "쏘웰라 소개", href: "/about" }]),
+    ...(current === "about" ? [] : [{ label: "쏘웰라AI 소개", href: "/about" }]),
     ...TEST_PAGE_LIST.filter((p) => p.slug !== current).map((p) => ({ label: `${p.name} 소개`, href: `/about/${p.slug}` })),
   ];
   const original = TEST_PAGE_LIST.find((p) => p.slug === current);
@@ -38,7 +38,7 @@ export function moreLinkGroups(current: PageKey): LinkGroup[] {
     ...featurePages().filter((f) => f.key !== current).map((f) => ({ label: `${f.name} 소개`, href: f.path })),
     { label: "고민 타파 게시판", href: "/board" },
   ];
-  const groups: LinkGroup[] = [{ title: "쏘웰라와 테스트 소개", items: appPages }, { title: "쏘웰라 안에서 할 수 있는 것", items: featureItems }];
+  const groups: LinkGroup[] = [{ title: "쏘웰라AI와 테스트 소개", items: appPages }, { title: "쏘웰라AI 안에서 할 수 있는 것", items: featureItems }];
   if (original)
     groups.push({
       title: "이 테스트의 원본 페이지",

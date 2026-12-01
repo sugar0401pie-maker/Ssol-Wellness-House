@@ -282,7 +282,7 @@ export default function LoginScreen({
 
           {mode === "signin" && (
             <>
-              <p className="mb-4 font-serif text-[17px] font-bold text-foreground">로그인하고 쏘웰라와 이야기해요</p>
+              <p className="mb-4 font-serif text-[17px] font-bold text-foreground">로그인하고 쏘웰라AI와 이야기해요</p>
 
               <form onSubmit={handleSignin} className="flex flex-col gap-2.5">
                 <input

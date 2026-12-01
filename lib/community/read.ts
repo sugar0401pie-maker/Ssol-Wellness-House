@@ -2,13 +2,14 @@ import "server-only";
 import { aliasLabel, type Star } from "./characters.ts";
 import { db, publicImageUrl, readSettings } from "./server.ts";
 import { displayLikes, isPinned, periodRange } from "./rules.ts";
-import { TOPICS } from "./topics.ts";
+import { DISPLAY_TOPICS, topicsForDisplay } from "./topics.ts";
 
 // 화면에 나가는 쏠마을 자료(서버). 작성자 id·IP·이메일은 절대 넣지 않는다 — 캐릭터 이름만.
 
 export type PostSummary = { n: number; head: string; topic: string; title: string; createdAt: string; hasImage: boolean; likes: number; comments: number; pinned: boolean; tags: string[] };
 
-export type ListQuery = { head?: string | null; topic?: string | null; tag?: string | null; range?: string | null; from?: string | null; to?: string | null; page: number; size: number };
+// heads·topics는 여러 개 고를 수 있다(겹치는 것 모두, 대표님 12-01). topics는 화면 말머리 키(#연애 = 세 주제).
+export type ListQuery = { heads?: string[]; topics?: string[]; tag?: string | null; range?: string | null; from?: string | null; to?: string | null; page: number; size: number };
 
 const SUMMARY_COLS = "n, head, topic, title, created_at, image_count, like_count, like_adjust, comment_count, pinned_until, tags";
 type SummaryRow = { n: number; head: string; topic: string; title: string; created_at: string; image_count: number; like_count: number; like_adjust: number; comment_count: number; pinned_until: string | null; tags: string[] };
@@ -31,8 +32,8 @@ export async function listPosts(q: ListQuery): Promise<{ pinned: PostSummary[]; 
   const { captureMode } = await readSettings();
   const nowIso = now.toISOString();
   let query = db().from("community_posts").select(SUMMARY_COLS, { count: "exact" }).eq("status", "public").or(`pinned_until.is.null,pinned_until.lte.${nowIso}`);
-  if (q.head) query = query.eq("head", q.head);
-  if (q.topic) query = query.eq("topic", q.topic);
+  if (q.heads?.length) query = query.in("head", q.heads);
+  if (q.topics?.length) query = query.in("topic", topicsForDisplay(q.topics));
   if (q.tag) query = query.contains("tags", [q.tag]);
   const per = periodRange({ range: q.range, from: q.from, to: q.to }, now);
   if (per.from) query = query.gte("created_at", per.from);
@@ -60,7 +61,7 @@ export async function searchPosts(p: { scope: "title" | "topic" | "all"; q: stri
   if (p.scope === "title") query = query.ilike("title", `%${q}%`);
   else if (p.scope === "all") query = query.or(`title.ilike.%${q}%,body.ilike.%${q}%`);
   else {
-    const keys = TOPICS.filter((t) => t.label.includes(q.replace(/^#/, ""))).map((t) => t.key);
+    const keys = topicsForDisplay(DISPLAY_TOPICS.filter((t) => t.label.includes(q.replace(/^#/, ""))).map((t) => t.key));
     const tag = q.replace(/^#/, "");
     query = keys.length ? query.or(`topic.in.(${keys.join(",")}),tags.cs.{${tag}}`) : query.contains("tags", [tag]);
   }

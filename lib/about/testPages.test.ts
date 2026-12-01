@@ -44,7 +44,7 @@ describe("테스트 소개 페이지(디저트·아스트로·타로) 글", () =
     }
   });
 
-  test("쏘웰라의 내부 품질 수치(퍼센트 등)는 테스트 페이지에 쓰지 않는다 — 테스트의 정확도로 오해된다", () => {
+  test("쏘웰라AI의 내부 품질 수치(퍼센트 등)는 테스트 페이지에 쓰지 않는다 — 테스트의 정확도로 오해된다", () => {
     for (const p of TEST_PAGE_LIST) {
       assert.equal(/\d+(\.\d+)?\s*%/.test(textOf(p)), false, p.slug);
       assert.equal(/0\/44|97\.4|98\.3|97\.0/.test(textOf(p)), false, p.slug);
@@ -66,7 +66,7 @@ describe("테스트 소개 페이지(디저트·아스트로·타로) 글", () =
 
   test("가격과 이용권 기간이 문서(2026-11-05)와 같다: 디저트 3,500원·7일, 아스트로 1,900원·3일, 타로 990원·3일", () => {
     assert.ok(textOf(TEST_PAGES.dessert).includes("3,500원"));
-    assert.ok(textOf(TEST_PAGES.dessert).includes("쏘웰라 7일 이용권"));
+    assert.ok(textOf(TEST_PAGES.dessert).includes("쏘웰라AI 7일 이용권"));
     assert.ok(textOf(TEST_PAGES.astro).includes("1,900원") && textOf(TEST_PAGES.astro).includes("가입만 해도 3일"));
     assert.ok(textOf(TEST_PAGES.tarot).includes("990원") && textOf(TEST_PAGES.tarot).includes("처음 이용하면 3일"));
   });
@@ -78,11 +78,11 @@ describe("테스트 소개 페이지(디저트·아스트로·타로) 글", () =
     }
   });
 
-  test("맨 아래 버튼: 타로 테스트 링크는 타로 페이지의 테스트 링크와 같고, 모든 페이지에 쏘웰라 연결 버튼 글자가 있다", () => {
+  test("맨 아래 버튼: 타로 테스트 링크는 타로 페이지의 테스트 링크와 같고, 모든 페이지에 쏘웰라AI 연결 버튼 글자가 있다", () => {
     assert.equal(TAROT_URL, TEST_PAGES.tarot.testUrl);
     assert.equal(TAROT_BUTTON, TEST_PAGES.tarot.testButton);
     assert.equal(TAROT_BUTTON, "타로 테스트 보러 가기");
-    for (const p of TEST_PAGE_LIST) assert.ok(p.sowellaButton.includes("쏘웰라"), p.slug);
+    for (const p of TEST_PAGE_LIST) assert.ok(p.sowellaButton.includes("쏘웰라AI"), p.slug);
   });
 
   test("하단 고지: 기본 문장이 있고, 아스트로는 앞에 '예측 도구가 아니며'가 붙는다", () => {
@@ -91,14 +91,14 @@ describe("테스트 소개 페이지(디저트·아스트로·타로) 글", () =
     assert.ok(TEST_PAGES.astro.disclaimer.startsWith("쏠 아스트로 하우스는 예측 도구가 아니며"));
   });
 
-  test("한눈에 보기 표·이용 순서·쏘웰라 연결·FAQ가 모두 있다", () => {
+  test("한눈에 보기 표·이용 순서·쏘웰라AI 연결·FAQ가 모두 있다", () => {
     for (const p of TEST_PAGE_LIST) {
       const h2s = p.sections.map((s) => s.h2);
       assert.ok(h2s.includes("한눈에 보기") && h2s.includes("이용 순서") && h2s.includes("만든 사람"), p.slug);
       const blocks: Block[] = p.sections.flatMap((s) => s.blocks);
       assert.ok(blocks.some((b) => b.t === "table"), `${p.slug}: table`);
       assert.ok(blocks.some((b) => b.t === "ol"), `${p.slug}: ol`);
-      assert.ok(p.sowella.includes("쏘웰라") && p.sowella.includes("3일") || p.sowella.includes("1주일"), `${p.slug}: 쏘웰라 연결`);
+      assert.ok(p.sowella.includes("쏘웰라AI") && p.sowella.includes("3일") || p.sowella.includes("1주일"), `${p.slug}: 쏘웰라AI 연결`);
       assert.ok(p.faq.flatMap((g) => g.items).length >= 12, `${p.slug}: FAQ ${p.faq.flatMap((g) => g.items).length}개`);
     }
   });
@@ -134,7 +134,7 @@ describe("소개 페이지 링크", () => {
     }
   });
 
-  test("테스트 페이지는 쏘웰라 소개·다른 테스트 두 개·이 테스트의 원본 페이지로 이어진다", () => {
+  test("테스트 페이지는 쏘웰라AI 소개·다른 테스트 두 개·이 테스트의 원본 페이지로 이어진다", () => {
     for (const p of TEST_PAGE_LIST) {
       const hrefs = moreLinkGroups(p.slug).flatMap((g) => g.items.map((i) => i.href));
       assert.ok(hrefs.includes("/about"), p.slug);
@@ -144,7 +144,7 @@ describe("소개 페이지 링크", () => {
     }
   });
 
-  test("쏘웰라 소개는 세 테스트 소개 페이지로 이어진다", () => {
+  test("쏘웰라AI 소개는 세 테스트 소개 페이지로 이어진다", () => {
     const hrefs = moreLinkGroups("about").flatMap((g) => g.items.map((i) => i.href));
     for (const p of TEST_PAGE_LIST) assert.ok(hrefs.includes(`/about/${p.slug}`), p.slug);
   });

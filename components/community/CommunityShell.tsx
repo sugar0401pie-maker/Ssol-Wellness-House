@@ -13,7 +13,7 @@ export default function CommunityShell({ children }: { children: React.ReactNode
             <span className="text-[14px] font-medium text-foreground">쏠마을</span>
           </Link>
           <Link href="/" className="rounded-full bg-night-amber px-3 py-1.5 text-[12.5px] font-bold text-night-on-amber">
-            쏘웰라와 이야기하기
+            쏘웰라AI와 이야기하기
           </Link>
         </header>
         {children}

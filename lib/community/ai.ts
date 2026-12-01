@@ -1,6 +1,6 @@
 import "server-only";
 import { communityJson } from "@/lib/ai/communityModel";
-import { HEADS, TOPICS, isTopicKey } from "./topics.ts";
+import { DISPLAY_TOPICS, HEADS, TOPICS, isTopicKey, topicsForDisplay } from "./topics.ts";
 import { cleanAiComment, isRole, planRoles, ROLE_LABELS, type ModCategory, type Role } from "./aiRules.ts";
 import { normalizeTags, type Level } from "./rules.ts";
 import { TONE_GUIDE_DEFAULT } from "./toneGuide.ts";
@@ -10,18 +10,19 @@ import { assignAlias, db, readSettings, recountComments, signedImageUrls } from 
 const MOD_CATEGORIES: ModCategory[] = ["slander", "hate", "privacy", "sexual", "spam", "expert", "diet", "none"];
 const isModCategory = (v: unknown): v is ModCategory => typeof v === "string" && (MOD_CATEGORIES as string[]).includes(v);
 
-const topicLabel = (key: string) => TOPICS.find((t) => t.key === key)?.label ?? key;
+const topicLabel = (key: string) => TOPICS.find((t) => t.key === key)?.label ?? DISPLAY_TOPICS.find((t) => t.key === key)?.label ?? key;
 const headLabel = (key: string) => HEADS.find((h) => h.key === key)?.label ?? key;
 
 async function intentsForTopic(topic: string): Promise<{ id: string; name: string }[]> {
-  const codes = TOPICS.find((t) => t.key === topic)?.codes ?? [];
+  const keys = isTopicKey(topic) ? [topic] : topicsForDisplay([topic]);
+  const codes = TOPICS.filter((t) => keys.includes(t.key)).flatMap((t) => [...t.codes]);
   if (!codes.length) return [];
   const { data, error } = await db().from("sw_ob_worry_intents").select("intent_id, name").or(codes.map((c) => `intent_id.like.${c}-%`).join(",")).limit(80);
   if (error) console.error("[community] 세부 고민 읽기 실패:", error.code);
   return (data ?? []).map((r) => ({ id: r.intent_id as string, name: r.name as string }));
 }
 
-export type Moderation = { level: Level; categories: ModCategory[]; worryCode: string | null };
+export type Moderation = { level: Level; categories: ModCategory[]; worryCode: string | null; tags: string[] };
 
 // 글·댓글 검사. 사진이 있으면 함께 본다. 실패하면 null(부르는 쪽이 안전한 쪽으로 처리).
 export async function moderate(p: { kind: "post" | "comment"; title?: string; body: string; topic?: string; imageUrls?: string[] }): Promise<Moderation | null> {
@@ -31,14 +32,15 @@ categories(해당하는 것 모두): slander(특정 회원·서비스 비방·�
 level: high = 음란물·불법촬영물 의심, 개인정보 노출, 명백한 비방·혐오 / mid = 욕설·비하, 광고·도배, 전문 조언성 / low = 그 밖에 조금 신경 쓰이는 점 / 문제없으면 low에 categories ["none"].
 일상의 힘든 마음·고민 털어놓기는 문제가 아니야. 자해·위기 여부는 판단하지 마(따로 처리해).
 ${intents.length ? `worry_code: 글의 고민에 가장 가까운 세부 고민 id 하나(없으면 null). 후보: ${intents.map((i) => `${i.id}=${i.name}`).join(" / ")}` : "worry_code: null"}
-형식: {"level":"low|mid|high","categories":["..."],"worry_code":null}`;
+${p.kind === "post" ? "tags: 글의 세부 고민을 나타내는 짧은 한국어 낱말 최대 10개(예: 권태기, 연락, 서운함, 이직, 타이밍). #은 붙이지 말고, 이름·연락처 같은 개인정보는 태그로 만들지 마." : "tags: []"}
+형식(JSON): {"level":"low|mid|high","categories":["..."],"worry_code":null,"tags":["..."]}`;
   const user = p.kind === "post" ? `제목: ${p.title ?? ""}\n본문:\n${p.body}` : `댓글:\n${p.body}`;
-  const r = await communityJson<{ level?: unknown; categories?: unknown; worry_code?: unknown }>({ feature: "community_moderation", system, user, imageUrls: p.imageUrls, maxOutputTokens: 900 });
+  const r = await communityJson<{ level?: unknown; categories?: unknown; worry_code?: unknown; tags?: unknown }>({ feature: "community_moderation", system, user, imageUrls: p.imageUrls, maxOutputTokens: 900 });
   if (!r) return null;
   const level: Level = r.level === "high" || r.level === "mid" ? r.level : "low";
   const categories = (Array.isArray(r.categories) ? r.categories : []).filter(isModCategory).filter((c) => c !== "none");
   const worryCode = typeof r.worry_code === "string" && intents.some((i) => i.id === r.worry_code) ? r.worry_code : null;
-  return { level: categories.length ? level : "low", categories, worryCode };
+  return { level: categories.length ? level : "low", categories, worryCode, tags: p.kind === "post" ? normalizeTags(r.tags) : [] };
 }
 
 // 글쓰기 화면: 고민 주제 미리 고르기 + 태그 추천(최대 10개).

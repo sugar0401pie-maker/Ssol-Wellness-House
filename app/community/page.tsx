@@ -3,9 +3,9 @@ import Link from "next/link";
 import CommunityShell from "@/components/community/CommunityShell";
 import PostList from "@/components/community/PostList";
 import { FilterBar, SearchBar, WriteButton } from "@/components/community/ListToolbar";
-import { listHref, type ListParams } from "@/components/community/links";
+import { hasKey, listHref, toggleKey, type ListParams } from "@/components/community/links";
 import { listPosts } from "@/lib/community/read";
-import { HEADS, TOPICS, isHeadKey, isTopicKey } from "@/lib/community/topics";
+import { DISPLAY_TOPICS, HEADS, isDisplayTopicKey, isHeadKey, splitKeys } from "@/lib/community/topics";
 import { pageNo, pageSize } from "@/lib/community/rules";
 import { COMMUNITY_DESC, COMMUNITY_META_DESC, COMMUNITY_META_TITLE, COMMUNITY_TITLE, STATUS_TEXT, USAGE_NOTICE } from "@/lib/community/copy";
 import { shareMetadata } from "@/lib/seo/share";
@@ -24,11 +24,12 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 export default async function CommunityPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const head = one(sp.head);
-  const topic = one(sp.topic);
+  // 말머리(topic)·소주제(head)는 여러 개 고를 수 있다(겹치는 것 모두, 대표님 12-01)
+  const heads = splitKeys(one(sp.head), isHeadKey);
+  const topics = splitKeys(one(sp.topic), isDisplayTopicKey);
   const params: ListParams = {
-    head: isHeadKey(head) ? head : null,
-    topic: isTopicKey(topic) ? topic : null,
+    head: heads.join(",") || null,
+    topic: topics.join(",") || null,
     tag: one(sp.tag)?.slice(0, 20) || null,
     range: one(sp.range),
     from: one(sp.from),
@@ -36,10 +37,10 @@ export default async function CommunityPage({ searchParams }: { searchParams: SP
     page: pageNo(one(sp.page)),
     size: pageSize(one(sp.size)),
   };
-  const { pinned, items, total } = await listPosts({ ...params, page: params.page!, size: params.size! });
+  const { pinned, items, total } = await listPosts({ heads, topics, tag: params.tag, range: params.range, from: params.from, to: params.to, page: params.page!, size: params.size! });
   const pages = Math.max(1, Math.ceil(total / params.size!));
   const pageList = Array.from({ length: Math.min(5, pages) }, (_, i) => Math.max(1, Math.min(pages - 4, params.page! - 2)) + i).filter((n) => n >= 1 && n <= pages);
-  const chip = (active: boolean) => `shrink-0 rounded-full border px-3 py-1 text-[12.5px] ${active ? "border-night-amber bg-night-amber font-bold text-night-on-amber" : "border-night-border text-night-sub"}`;
+  const chip = (active: boolean) => `rounded-full border px-2.5 py-1 text-[12px] ${active ? "border-night-amber bg-night-amber font-bold text-night-on-amber" : "border-night-border text-night-sub"}`;
 
   return (
     <CommunityShell>
@@ -52,21 +53,28 @@ export default async function CommunityPage({ searchParams }: { searchParams: SP
         </p>
       </div>
 
-      <nav aria-label="말머리" className="mt-4 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <Link href={listHref(params, { head: null })} className={chip(!params.head)}>#전체</Link>
-        {HEADS.map((h) => (
-          <Link key={h.key} href={listHref(params, { head: h.key })} className={chip(params.head === h.key)}>
-            {h.label}
-          </Link>
-        ))}
+      {/* 대표님 12-01: 화면에 다 보이게 줄바꿈(가로 스크롤 대신), 여러 개 골라 겹치는 글 모두 보기. #전체는 고른 것을 모두 풀기 */}
+      <nav aria-label="말머리" className="mt-4 px-5">
+        <p className="mb-1.5 text-[11.5px] text-night-dim">말머리 · 여러 개 고를 수 있어요</p>
+        <div className="flex flex-wrap gap-1.5">
+          <Link href={listHref(params, { topic: null })} className={chip(!params.topic)}>#전체</Link>
+          {DISPLAY_TOPICS.map((t) => (
+            <Link key={t.key} href={listHref(params, { topic: toggleKey(params.topic, t.key) })} aria-pressed={hasKey(params.topic, t.key)} className={chip(hasKey(params.topic, t.key))}>
+              {t.label}
+            </Link>
+          ))}
+        </div>
       </nav>
-      <nav aria-label="고민 주제" className="mt-2 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <Link href={listHref(params, { topic: null })} className={chip(!params.topic)}>#전체</Link>
-        {TOPICS.map((t) => (
-          <Link key={t.key} href={listHref(params, { topic: t.key })} className={chip(params.topic === t.key)}>
-            {t.label}
-          </Link>
-        ))}
+      <nav aria-label="소주제" className="mt-3 px-5">
+        <p className="mb-1.5 text-[11.5px] text-night-dim">소주제</p>
+        <div className="flex flex-wrap gap-1.5">
+          <Link href={listHref(params, { head: null })} className={chip(!params.head)}>#전체</Link>
+          {HEADS.map((h) => (
+            <Link key={h.key} href={listHref(params, { head: toggleKey(params.head, h.key) })} aria-pressed={hasKey(params.head, h.key)} className={chip(hasKey(params.head, h.key))}>
+              {h.label}
+            </Link>
+          ))}
+        </div>
       </nav>
       {params.tag && (
         <p className="mt-2 px-5 text-[13px] text-night-sub">

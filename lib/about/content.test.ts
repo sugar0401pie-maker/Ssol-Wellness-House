@@ -20,7 +20,7 @@ describe("/about 글", () => {
     assert.ok(exportedTexts.length > 200, `문구 ${exportedTexts.length}개`);
     assert.ok(allText.includes("109(24시간)"));
     assert.ok(allText.includes("설명을 위해 만든 가상의 사례예요. 실제 이용자 후기가 아니에요."));
-    assert.ok(allText.includes("실제 사용자의 사례를 쏘웰라의 안전 기준에 맞춰 각색한 대화 예시예요."));
+    assert.ok(allText.includes("실제 사용자의 사례를 쏘웰라AI의 안전 기준에 맞춰 각색한 대화 예시예요."));
     assert.equal(C.MAKERS.length, 4);
     assert.equal(C.FAQ.length, 18); // 메인 about.html과 같은 18개
   });
@@ -46,7 +46,7 @@ describe("/about 글", () => {
     assert.equal(/0\/44|44개|자체 내부 평가/.test(allText), false);
   });
 
-  test("쏘웰라 이용권 기간은 디저트 7일·타로 아스트로 3일로 구분해 쓴다(메인 사이트 최신)", () => {
+  test("쏘웰라AI 이용권 기간은 디저트 7일·타로 아스트로 3일로 구분해 쓴다(메인 사이트 최신)", () => {
     assert.ok(C.HOW_TO_USE.some((s) => s.includes("디저트 테스트 심층 보고서") && s.includes("7일") && s.includes("타로·아스트로 리포트는 3일")));
     const free = C.FAQ.find((f) => f.q.includes("무료로 써볼 수 있나요"))!;
     assert.ok(free.a.includes("디저트 테스트의 심층 보고서") && free.a.includes("타로·아스트로 리포트는 3일 이용권"));
@@ -85,8 +85,8 @@ describe("/about 글", () => {
     ]);
   });
 
-  test("대화 예시는 쏘웰라가 먼저 말하고 이용자가 답한다(메인과 같은 순서)", () => {
-    assert.deepEqual(C.EXAMPLE_DIALOGUE.map(([who]) => who), ["쏘웰라", "이용자"]);
+  test("대화 예시는 쏘웰라AI가 먼저 말하고 이용자가 답한다(메인과 같은 순서)", () => {
+    assert.deepEqual(C.EXAMPLE_DIALOGUE.map(([who]) => who), ["쏘웰라AI", "이용자"]);
   });
 
   test("요금은 실제 결제와 같은 값(pricing.ts)에서 만든다", () => {

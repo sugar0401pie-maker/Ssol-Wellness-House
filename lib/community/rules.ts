@@ -1,5 +1,5 @@
 // 쏠마을 규칙 — 순수 함수(시험: community.test.ts). 기획서 v1.1.19 4.2(따봉·신고), 4.4(글쓰기), 6.1·6.2(걸러내기).
-import { isHeadKey, isTopicKey, type HeadKey } from "./topics.ts";
+import { isDisplayTopicKey, isHeadKey, isTopicKey, type HeadKey } from "./topics.ts";
 
 export const TITLE_MAX = 50;
 export const BODY_MAX = 5000;
@@ -86,8 +86,9 @@ export type PostInput = { head: HeadKey; topic: string; title: string; body: str
 export function parsePostInput(raw: unknown, opts: { staff: boolean }): { ok: true; value: PostInput } | { ok: false; error: string } {
   const r = (raw ?? {}) as Record<string, unknown>;
   const head = r.head;
-  if (!isHeadKey(head) || (head === "today" && !opts.staff)) return { ok: false, error: "말머리를 골라 주세요." };
-  if (!isTopicKey(r.topic)) return { ok: false, error: "고민 주제를 골라 주세요." };
+  // 화면 이름(12-01): topic = "말머리", head = "소주제"
+  if (!isTopicKey(r.topic) && !isDisplayTopicKey(r.topic)) return { ok: false, error: "말머리를 골라 주세요." };
+  if (!isHeadKey(head) || (head === "today" && !opts.staff)) return { ok: false, error: "소주제를 골라 주세요." };
   const title = typeof r.title === "string" ? r.title.trim() : "";
   if (!title) return { ok: false, error: "제목을 적어 주세요." };
   if ([...title].length > TITLE_MAX) return { ok: false, error: `제목은 ${TITLE_MAX}자까지 적을 수 있어요.` };

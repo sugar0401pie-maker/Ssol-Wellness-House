@@ -90,7 +90,7 @@ export default function LandingScreen({ onStart, extra }: { onStart: () => void;
         <p className="mt-4 text-[14px] leading-6 text-muted">
           당신의 고민과 걱정, 언제든 들어드릴게요.
           <br />
-          전문 상담사가 개발한 웰니스 상담 &apos;쏘웰라&apos;에게 물어보세요.
+          전문 상담사가 개발한 웰니스 상담 &apos;쏘웰라AI&apos;에게 물어보세요.
         </p>
       </div>
 

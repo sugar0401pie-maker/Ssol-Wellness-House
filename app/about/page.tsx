@@ -49,7 +49,7 @@ export default function AboutPage() {
       />
       <div className="mx-auto max-w-2xl">
         <Link href="/" className="text-[13px] text-slate-500">
-          ← 쏘웰라 홈
+          ← 쏘웰라AI 홈
         </Link>
 
         <p className="mt-4 text-[12px] font-medium text-navy">Ssowella · AI 웰니스 상담</p>
@@ -113,14 +113,14 @@ export default function AboutPage() {
         <P>{C.SAFETY_INTRO}</P>
         <details className="mt-3">
           <summary className="cursor-pointer text-[14px] font-medium text-navy">{C.SAFETY_TABLE_TOGGLE}</summary>
-          <Table head={["이용자가 이렇게 말하면", "쏘웰라는"]} rows={C.SAFETY_ROWS} />
+          <Table head={["이용자가 이렇게 말하면", "쏘웰라AI는"]} rows={C.SAFETY_ROWS} />
         </details>
         <p className="mt-4 rounded-xl border border-navy bg-navy-soft p-4 text-[14px] leading-6 text-foreground">{C.SAFETY_HOTLINE}</p>
         <P>
-          안전 장치가 어떻게 일하는지는 메인 사이트의 <TextLink href={MAIN_LINKS.safety.href}>쏘웰라 안전 장치와 품질 점검</TextLink>에서 자세히 볼 수 있어요.
+          안전 장치가 어떻게 일하는지는 메인 사이트의 <TextLink href={MAIN_LINKS.safety.href}>쏘웰라AI 안전 장치와 품질 점검</TextLink>에서 자세히 볼 수 있어요.
         </P>
 
-        <H2>쏘웰라가 하지 않는 일</H2>
+        <H2>쏘웰라AI가 하지 않는 일</H2>
         <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[14px] leading-6 text-slate-600">
           {C.NOT_DOING.map((t) => (
             <li key={t}>{t}</li>
@@ -184,7 +184,7 @@ export default function AboutPage() {
         <H3>쏘웰라 AI 웰니스 상담은 이렇게 풀어요</H3>
         <LabeledList rows={C.SOLUTIONS} />
 
-        <H2>쏘웰라와 심리치료, 사주·타로는 무엇이 다른가요</H2>
+        <H2>쏘웰라AI와 심리치료, 사주·타로는 무엇이 다른가요</H2>
         <P>{C.COMPARE_INTRO}</P>
         <Table head={C.COMPARE_HEAD} rows={C.COMPARE_ROWS} />
         <p className="mt-2 text-[12px] text-slate-500">{C.TABLE_SCROLL_HINT}</p>
@@ -199,7 +199,7 @@ export default function AboutPage() {
           ))}
         </div>
         <p className="mt-3 text-[14px]">
-          <TextLink href={MAIN_LINKS.faq.href}>쏘웰라·웰니스 테스트·1:1 세션 자주 묻는 질문 모음 보기</TextLink>
+          <TextLink href={MAIN_LINKS.faq.href}>쏘웰라AI·웰니스 테스트·1:1 세션 자주 묻는 질문 모음 보기</TextLink>
         </p>
 
         <MoreLinks current="about" />

@@ -28,7 +28,14 @@ export type Ctx = {
 
 const arr = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 const str = (v: unknown) => (typeof v === "string" ? v : "");
-const W = (c: Ctx, k: string) => arr<string>(c.page.weave?.[k]);
+const W = (c: Ctx, k: string) => arr<string>(c.page.weave?.[k]).map((l) => (k === "p7" ? fixMoneyType(c, l) : l));
+// 예전 결과(2026-12-01 전)의 재물운 고민 맞춤은 돈 방식을 점수와 상관없이 늘 ‘월급형’으로 적었다 → 점수 1위 방식으로 바꿔 보여 준다(엔진은 고침)
+function fixMoneyType(c: Ctx, l: string): string {
+  const types = arr<{ name: string; score: number }>(c.page.p4?.types);
+  if (!types.length || !l.includes("점이 가장 많은 ‘")) return l;
+  const top = [...types].sort((a, b) => b.score - a.score)[0];
+  return l.replace(/점이 가장 많은 ‘[^’]+’/, `점이 가장 많은 ‘${top.name}’`);
+}
 const sowellaBase = () => (process.env.NEXT_PUBLIC_SOWELLA_URL || "https://app.ssolwellnesshouse.com").replace(/\/+$/, "");
 
 /** "라벨: 내용" 한 줄 → <b>라벨:</b> 내용 */

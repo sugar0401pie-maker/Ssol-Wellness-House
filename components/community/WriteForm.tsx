@@ -127,7 +127,7 @@ export default function WriteForm() {
         </select>
         <select aria-label="소주제" value={head} onChange={(e) => setHead(e.target.value)} className="min-w-0 flex-1 rounded-xl border border-night-border bg-night-input px-2 py-2 text-[13px]">
           <option value="">소주제</option>
-          {HEADS.filter((h) => !h.staffOnly).map((h) => (
+          {HEADS.map((h) => (
             <option key={h.key} value={h.key}>{h.label}</option>
           ))}
         </select>

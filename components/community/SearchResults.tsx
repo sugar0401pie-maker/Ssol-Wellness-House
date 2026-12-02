@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { communityFetch } from "./api";
 import type { PostSummary } from "@/lib/community/read";
-import { HEADS, displayTopicLabel } from "@/lib/community/topics";
+import { postCategoryLabel } from "@/lib/community/topics";
 import { kstDate } from "@/lib/community/rules";
 import { STATUS_TEXT } from "@/lib/community/copy";
 import { SearchBar } from "./ListToolbar";
@@ -43,7 +43,7 @@ export default function SearchResults() {
           {data.items.map((p) => (
             <li key={p.n}>
               <Link href={`/community/${p.n}`} className="block px-5 py-3">
-                <span className="block text-[11.5px] text-night-sub">[{displayTopicLabel(p.topic)}·{HEADS.find((h) => h.key === p.head)?.label}]</span>
+                <span className="block text-[11.5px] text-night-sub">{[postCategoryLabel(p), p.crowned ? "#오늘의쏠톡" : ""].filter(Boolean).map((x) => `[${x}]`).join(" ")}</span>
                 <span className="block truncate text-[14.5px]">{p.title}</span>
                 <span className="text-[11.5px] text-night-dim">{kstDate(p.createdAt)} · 👍{p.likes} · 💬{p.comments}</span>
               </Link>

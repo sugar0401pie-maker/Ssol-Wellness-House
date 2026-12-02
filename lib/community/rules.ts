@@ -82,13 +82,13 @@ export function normalizeTags(raw: unknown): string[] {
 
 export type PostInput = { head: HeadKey; topic: string; title: string; body: string; tags: string[] };
 
-// 글 입력 검사. 회원은 #오늘의쏠톡(today)을 쓸 수 없다(운영진 전용).
+// 글 입력 검사.
 export function parsePostInput(raw: unknown, opts: { staff: boolean }): { ok: true; value: PostInput } | { ok: false; error: string } {
   const r = (raw ?? {}) as Record<string, unknown>;
   const head = r.head;
   // 화면 이름(12-01): topic = "말머리", head = "소주제"
   if (!isTopicKey(r.topic) && !isDisplayTopicKey(r.topic)) return { ok: false, error: "말머리를 골라 주세요." };
-  if (!isHeadKey(head) || (head === "today" && !opts.staff)) return { ok: false, error: "소주제를 골라 주세요." };
+  if (!isHeadKey(head)) return { ok: false, error: "소주제를 골라 주세요." };
   const title = typeof r.title === "string" ? r.title.trim() : "";
   if (!title) return { ok: false, error: "제목을 적어 주세요." };
   if ([...title].length > TITLE_MAX) return { ok: false, error: `제목은 ${TITLE_MAX}자까지 적을 수 있어요.` };
@@ -108,6 +108,29 @@ export function parseCommentBody(raw: unknown): { ok: true; value: string } | { 
 
 // 글쓰기 제한(관리자): until 없으면 무기한
 export const isBanned = (ban: { until_at: string | null } | null | undefined, now: Date): boolean => !!ban && (!ban.until_at || new Date(ban.until_at) > now);
+
+// #오늘의쏠톡 등극(대표님 12-02): 따봉 5개 이상 또는 댓글 10개 이상. 회원에게는 따로 안내하지 않는다.
+export const CROWN_LIKES = 5;
+export const CROWN_COMMENTS = 10;
+export const crownReached = (p: { likes: number; comments: number }): boolean => p.likes >= CROWN_LIKES || p.comments >= CROWN_COMMENTS;
+// 목록 맨 위(공지 아래)에 먼저 보이는 #오늘의쏠톡 수
+export const CROWN_SHOWN = 3;
+
+// 따봉·댓글이 생긴 시각들로 등극 시각 계산 — 따봉 5번째가 된 때와 댓글 10번째가 된 때 중 빠른 쪽. 안 되면 null.
+// likeEvents: [시각, 더해진 수](운영 조절은 여러 개가 한 번에 더해질 수 있음), commentTimes: 댓글 시각.
+export function crownTime(likeEvents: readonly (readonly [string, number])[], commentTimes: readonly string[]): string | null {
+  const t = (x: string) => new Date(x).getTime();
+  let byLikes: number | null = null;
+  let sum = 0;
+  for (const [at, d] of [...likeEvents].sort((a, b) => t(a[0]) - t(b[0]))) {
+    sum += d;
+    if (sum >= CROWN_LIKES) { byLikes = t(at); break; }
+  }
+  const cs = [...commentTimes].map(t).sort((a, b) => a - b);
+  const byComments = cs.length >= CROWN_COMMENTS ? cs[CROWN_COMMENTS - 1] : null;
+  const best = [byLikes, byComments].filter((x): x is number => x !== null);
+  return best.length ? new Date(Math.min(...best)).toISOString() : null;
+}
 
 // 고정: 이 시각까지 맨 위
 export const isPinned = (pinnedUntil: string | null | undefined, now: Date): boolean => !!pinnedUntil && new Date(pinnedUntil) > now;

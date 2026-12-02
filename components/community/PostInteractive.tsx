@@ -40,6 +40,8 @@ export default function PostInteractive({ postId, n, isPublic, likes, comments, 
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [editing, setEditing] = useState<{ id: string; body: string } | null>(null);
+  const [replyTo, setReplyTo] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState("");
 
   const loadMe = useCallback(async () => {
     const res = await communityFetch(`/api/community/posts/${postId}/me`);
@@ -63,17 +65,19 @@ export default function PostInteractive({ postId, n, isPublic, likes, comments, 
     }
   }
 
-  async function sendComment() {
+  // 댓글·답글 올리기. parentId가 있으면 그 댓글의 답글(대댓글, 대표님 12-02)
+  async function sendComment(parentId: string | null = null) {
     if (!me?.loggedIn) { setPrompt("comment"); return; }
-    if (!text.trim() || busy) return;
+    const body = parentId ? replyText : text;
+    if (!body.trim() || busy) return;
     setBusy(true);
     setErr("");
-    const res = await communityFetch(`/api/community/posts/${postId}/comments`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body: text }) });
+    const res = await communityFetch(`/api/community/posts/${postId}/comments`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body, parentId }) });
     setBusy(false);
     if (res.status === 401) { setPrompt("comment"); return; }
     const b = (await res.json().catch(() => ({}))) as { error?: string; status?: string };
-    if (!res.ok) { setErr(b.error ?? "댓글을 올리지 못했어요."); return; }
-    setText("");
+    if (!res.ok) { (parentId ? flash : setErr)(b.error ?? "댓글을 올리지 못했어요."); return; }
+    if (parentId) { setReplyText(""); setReplyTo(null); } else setText("");
     if (b.status === "held") flash("운영진이 확인한 뒤에 보여요.");
     await loadMe();
     router.refresh();
@@ -158,12 +162,17 @@ export default function PostInteractive({ postId, n, isPublic, likes, comments, 
           <section aria-label="댓글" className="mt-6 border-t border-night-line">
             <h2 className="px-5 pt-4 text-[15px] font-bold">댓글 {comments.length}</h2>
             <ul className="mt-2 divide-y divide-night-line">
-              {comments.map((c) => {
+              {comments.filter((c) => !c.parentId).map((top) => {
+                const thread = [top, ...comments.filter((c) => c.parentId === top.id)];
+                return thread.map((c) => {
                 const reported = me?.reportedComments.includes(c.id) && !showReported[c.id];
                 const mine = myIds.has(c.id);
+                const isReply = !!c.parentId;
+                const last = c.id === thread[thread.length - 1].id;
                 return (
-                  <li key={c.id} className="px-5 py-3">
+                  <li key={c.id} className={`py-3 pr-5 ${isReply ? "border-t-0 pl-10" : "pl-5"}`}>
                     <p className="text-[12.5px] text-night-sub">
+                      {isReply && <span aria-hidden className="mr-1 text-night-dim">ㄴ</span>}
                       <span className="font-bold text-night-text">{c.label}</span>
                       {c.isPostAuthor && <span className="ml-1 rounded bg-night-panel px-1.5 py-0.5 text-[11px]">글쓴이</span>}
                       <span className="ml-2">{kstDate(c.createdAt)}</span>
@@ -189,6 +198,9 @@ export default function PostInteractive({ postId, n, isPublic, likes, comments, 
                       <button type="button" onClick={() => like("comment", c.id)} aria-pressed={me?.likedComments.includes(c.id)} className={me?.likedComments.includes(c.id) ? "font-bold text-night-amber" : ""}>
                         👍 {commentLikes[c.id] ?? c.likes}
                       </button>
+                      {!isReply && (
+                        <button type="button" onClick={() => (me?.loggedIn ? setReplyTo((r) => (r === top.id ? null : top.id)) : setPrompt("comment"))} className="underline">답글</button>
+                      )}
                       {mine ? (
                         <>
                           <button type="button" onClick={() => setEditing({ id: c.id, body: c.body })} className="underline">수정</button>
@@ -198,8 +210,18 @@ export default function PostInteractive({ postId, n, isPublic, likes, comments, 
                         <button type="button" onClick={() => (me?.loggedIn ? setReport({ kind: "comment", id: c.id }) : setPrompt("report"))} className="underline">신고</button>
                       )}
                     </div>
+                    {last && replyTo === top.id && (
+                      <div className={`mt-2 ${isReply ? "" : "pl-5"}`}>
+                        <textarea value={replyText} onChange={(e) => setReplyText(e.target.value.slice(0, COMMENT_MAX))} placeholder="답글을 남겨 주세요" rows={2} autoFocus className="w-full rounded-lg border border-night-border bg-night-input p-2 text-[14px]" />
+                        <div className="mt-1 flex justify-end gap-2 text-[13px]">
+                          <button type="button" onClick={() => { setReplyTo(null); setReplyText(""); }} className="text-night-sub">취소</button>
+                          <button type="button" onClick={() => void sendComment(top.id)} disabled={busy || !replyText.trim()} className="font-bold text-night-amber disabled:opacity-50">답글 등록</button>
+                        </div>
+                      </div>
+                    )}
                   </li>
                 );
+                });
               })}
               {heldMine.map((c) => (
                 <li key={c.id} className="px-5 py-3 text-[13px] text-night-dim">
@@ -220,7 +242,7 @@ export default function PostInteractive({ postId, n, isPublic, likes, comments, 
               />
               {err && <p className="mt-1 text-[13px] text-night-error">{err}</p>}
               <div className="mt-2 flex justify-end">
-                <button type="button" onClick={sendComment} disabled={busy || !text.trim()} className="rounded-xl bg-night-amber px-4 py-2 text-[14px] font-bold text-night-on-amber disabled:opacity-50">
+                <button type="button" onClick={() => void sendComment()} disabled={busy || !text.trim()} className="rounded-xl bg-night-amber px-4 py-2 text-[14px] font-bold text-night-on-amber disabled:opacity-50">
                   댓글 등록
                 </button>
               </div>

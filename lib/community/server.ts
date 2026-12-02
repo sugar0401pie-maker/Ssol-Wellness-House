@@ -9,7 +9,7 @@ import { SITE_URL } from "@/lib/seo/paths";
 import { pickAlias } from "./alias.ts";
 import { decideStar, type Star } from "./characters.ts";
 import { alertChannels, alertText } from "./alerts.ts";
-import type { Level } from "./rules.ts";
+import { crownReached, type Level } from "./rules.ts";
 
 // 쏠마을 서버 공통(서버만). 표는 모두 service_role로 읽고 쓴다 — 작성자 id·IP가 브라우저로 나가지 않게, 화면으로 보내는 값은 각 API가 골라서 만든다.
 export const db = () => createAdminClient();
@@ -203,12 +203,29 @@ export async function recountLikes(kind: "post" | "comment", id: string): Promis
   const { count } = await a.from("community_likes").select("user_id", { count: "exact", head: true }).eq("target_kind", kind).eq("target_id", id);
   const n = count ?? 0;
   await a.from(kind === "post" ? "community_posts" : "community_comments").update({ like_count: n }).eq("id", id);
+  if (kind === "post") await maybeCrown(id);
   return n;
 }
 export async function recountComments(postId: string): Promise<void> {
   const a = db();
   const { count } = await a.from("community_comments").select("id", { count: "exact", head: true }).eq("post_id", postId).eq("status", "public");
   await a.from("community_posts").update({ comment_count: count ?? 0 }).eq("id", postId);
+  await maybeCrown(postId);
+}
+
+// #오늘의쏠톡 등극(대표님 12-02): 따봉(회원 + 지금까지의 운영 조절) 5개 이상 또는 지금 보이는 댓글 10개 이상이 되면 그 시각을 남긴다.
+// 한 번 등극하면 그대로(댓글이 숨겨져도 내리지 않음). 예약해 둔 운영 글은 넣을 때 등극 시각을 미리 계산해 둔다.
+export async function maybeCrown(postId: string): Promise<void> {
+  const a = db();
+  const nowIso = new Date().toISOString();
+  const { data: p } = await a.from("community_posts").select("crowned_at, like_count, is_notice, status").eq("id", postId).maybeSingle();
+  if (!p || p.is_notice || p.status !== "public" || (p.crowned_at && p.crowned_at <= nowIso)) return;
+  const [adj, cs] = await Promise.all([
+    a.from("community_like_adjusts").select("delta").eq("target_kind", "post").eq("target_id", postId).lte("created_at", nowIso),
+    a.from("community_comments").select("id", { count: "exact", head: true }).eq("post_id", postId).eq("status", "public").lte("created_at", nowIso),
+  ]);
+  const likes = (p.like_count as number) + (adj.data ?? []).reduce((t, x) => t + (x.delta as number), 0);
+  if (crownReached({ likes, comments: cs.count ?? 0 })) await a.from("community_posts").update({ crowned_at: nowIso }).eq("id", postId).or(`crowned_at.is.null,crowned_at.gt.${nowIso}`);
 }
 
 // ───── 글쓰기 제한·연속 등록 ─────

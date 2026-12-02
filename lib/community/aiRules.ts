@@ -19,15 +19,14 @@ export type ModCategory = "slander" | "hate" | "privacy" | "sexual" | "spam" | "
 export type RolePlan = { skip: true; reason: string } | { skip: false; roles: Role[] };
 
 export function planRoles(p: {
-  head: string;
-  topic: string;
+  head: string | null;
+  topic: string | null;
   bodyLength: number;
   safetyFlag: string | null;
   categories: readonly ModCategory[];
   hasReadingMaterial: boolean; // #사주·#별자리·#타로 글에 글쓴이가 결과 문장이나 사진을 올렸는지
 }): RolePlan {
   if (p.safetyFlag === "crisis" || p.categories.includes("crisis")) return { skip: true, reason: "위기 표현 — AI 댓글 없음, 쓴 사람에게만 도움 안내" };
-  if (p.head === "today") return { skip: true, reason: "오늘의 쏠톡 — 운영진 시딩 댓글로 충분" };
   if (p.categories.some((c) => c === "hate" || c === "slander" || c === "sexual" || c === "spam")) return { skip: true, reason: "비하·혐오·비방·광고 의심 — 탐지로 넘김" };
   if (p.categories.includes("diet")) return { skip: true, reason: "식사·체중 주제 — AI 댓글 없음" };
   if (TOPICS.find((t) => t.key === p.topic)?.moneyOnlyEmpathy) return { skip: false, roles: ["empathy"] }; // 돈 고민은 공감만(11/30 확정)

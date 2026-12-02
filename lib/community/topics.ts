@@ -3,10 +3,10 @@
 // 또 #연애시작·#연애중·#이별·재회는 화면에서 "#연애" 하나로 보이고, 안에서는 셋으로 따로 저장한다(DISPLAY_TOPICS).
 // 고민 주제 ↔ 고민 마스터 v1.23 코드 대응표는 2차 AI(주제 미리 고르기·태그 추천)도 같은 표를 쓴다.
 
-export type HeadKey = "today" | "saju" | "astro" | "tarot" | "dopamine" | "challenge" | "godsaeng";
+export type HeadKey = "saju" | "astro" | "tarot" | "dopamine" | "challenge" | "godsaeng";
 
-export const HEADS: readonly { key: HeadKey; label: string; staffOnly?: boolean }[] = [
-  { key: "today", label: "#오늘의쏠톡", staffOnly: true },
+// 대표님 12-02: #오늘의쏠톡은 고르는 소주제가 아니다 — 따봉 5개 이상 또는 댓글 10개 이상이면 시스템이 붙이는 표시(rules.ts crownReached).
+export const HEADS: readonly { key: HeadKey; label: string }[] = [
   { key: "saju", label: "#사주" },
   { key: "astro", label: "#별자리" },
   { key: "tarot", label: "#타로" },
@@ -41,6 +41,9 @@ export const DISPLAY_TOPICS: readonly { key: string; label: string; members: rea
   { key: "love", label: "#연애", members: LOVE_TOPICS },
   ...TOPICS.filter((t) => !(LOVE_TOPICS as readonly string[]).includes(t.key)).map((t) => ({ key: t.key, label: t.label, members: [t.key] })),
 ];
+// 목록 첫 화면에 늘 보이는 칩(대표님 12-02: 한 줄에 들어가게, #취업·시험 대신 #진로·꿈). 나머지는 "더보기".
+export const FEATURED_TOPICS = ["love", "marriage", "work", "career"] as const;
+export const FEATURED_HEADS = ["saju", "astro", "tarot"] as const;
 export const isDisplayTopicKey = (v: unknown): boolean => DISPLAY_TOPICS.some((t) => t.key === v);
 // 저장된 고민 주제 → 화면 말머리
 export const displayTopicOf = (topic: string): string => ((LOVE_TOPICS as readonly string[]).includes(topic) ? "love" : topic);
@@ -61,4 +64,10 @@ export function topicForCode(code: string | null | undefined): string | null {
   if (!code) return null;
   const prefix = code.split("-")[0].toUpperCase();
   return TOPICS.find((t) => t.codes.includes(prefix))?.key ?? null;
+}
+
+// 목록·검색 결과의 분류 표시: [#말머리·#소주제] — 없는 쪽은 빼고, 둘 다 없으면 ""(공지)
+export function postCategoryLabel(p: { topic: string | null; head: string | null }): string {
+  const parts = [p.topic ? displayTopicLabel(p.topic) : "", HEADS.find((h) => h.key === p.head)?.label ?? ""].filter(Boolean);
+  return parts.join("·");
 }

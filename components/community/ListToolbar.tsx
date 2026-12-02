@@ -36,18 +36,11 @@ export function FilterBar({ params, topics = [], heads = [] }: { params: ListPar
       </div>
       {open && (
         <div className="mt-2 rounded-xl border border-night-border bg-night-panel p-3 text-[13px]">
-          {[["말머리", topics, topic, setTopic] as const, ["소주제", heads, head, setHead] as const].map(([title, list, cur, set]) => list.length > 0 && (
-            <div key={title} className="mb-3">
-              <p className="mb-2 font-medium text-night-text">{title}</p>
-              <div className="flex flex-wrap gap-1.5">
-                {list.map((t) => (
-                  <button key={t.key} type="button" aria-pressed={hasKey(cur, t.key)} onClick={() => set(toggleKey(cur, t.key))} className={`rounded-full border px-2.5 py-1 text-[12px] ${hasKey(cur, t.key) ? "border-night-amber bg-night-amber text-night-on-amber" : "border-night-border text-night-sub"}`}>
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
+          {/* 대표님 12-02: 필터 안의 말머리·소주제는 펼쳐 고르는 목록(드롭다운), 여러 개 고를 수 있음 */}
+          <div className="mb-3 grid grid-cols-2 gap-2">
+            <MultiDropdown title="말머리" items={topics} cur={topic} onChange={setTopic} />
+            <MultiDropdown title="소주제" items={heads} cur={head} onChange={setHead} />
+          </div>
           <p className="mb-2 font-medium text-night-text">작성일자</p>
           <div className="flex flex-wrap gap-2">
             {[
@@ -83,6 +76,39 @@ export function FilterBar({ params, topics = [], heads = [] }: { params: ListPar
   );
 }
 
+// 여러 개 고르는 드롭다운: 누르면 아래로 목록이 펼쳐지고, 칸마다 체크. 고른 게 없으면 "전체".
+function MultiDropdown({ title, items, cur, onChange }: { title: string; items: { key: string; label: string }[]; cur: string | null; onChange: (v: string | null) => void }) {
+  const [open, setOpen] = useState(false);
+  const picked = items.filter((t) => hasKey(cur, t.key));
+  const summary = picked.length === 0 ? "전체" : picked.length === 1 ? picked[0].label : `${picked[0].label} 외 ${picked.length - 1}`;
+  return (
+    <div className="relative">
+      <p className="mb-1 text-[12px] font-medium text-night-text">{title}</p>
+      <button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={`flex w-full items-center justify-between rounded-lg border bg-night-input px-2.5 py-1.5 text-left text-[12.5px] ${picked.length ? "border-night-amber text-night-amber" : "border-night-border text-night-sub"}`}>
+        <span className="truncate">{summary}</span>
+        <span aria-hidden>{open ? "▴" : "▾"}</span>
+      </button>
+      {open && (
+        <ul role="listbox" aria-multiselectable aria-label={title} className="absolute inset-x-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-lg border border-night-border bg-night-banner py-1 shadow-lg">
+          <li>
+            <button type="button" role="option" aria-selected={!picked.length} onClick={() => onChange(null)} className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-[12.5px] text-night-sub">
+              <span aria-hidden className="w-3">{picked.length ? "" : "✓"}</span>#전체
+            </button>
+          </li>
+          {items.map((t) => (
+            <li key={t.key}>
+              <button type="button" role="option" aria-selected={hasKey(cur, t.key)} onClick={() => onChange(toggleKey(cur, t.key))} className={`flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-[12.5px] ${hasKey(cur, t.key) ? "font-bold text-night-amber" : "text-night-text"}`}>
+                <span aria-hidden className="w-3">{hasKey(cur, t.key) ? "✓" : ""}</span>
+                {t.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 // 글쓰기 버튼(로그인 회원만) + 아래 검색(로그인 회원만)
 export function WriteButton() {
   const router = useRouter();
@@ -111,7 +137,7 @@ export function SearchBar() {
     <div className="flex gap-2 px-5">
       <select aria-label="검색 범위" value={scope} onChange={(e) => setScope(e.target.value)} className="rounded-lg border border-night-border bg-night-input px-2 text-[13px]">
         <option value="title">제목</option>
-        <option value="topic">고민 주제</option>
+        <option value="topic">말머리</option>
         <option value="all">제목+내용</option>
       </select>
       <input

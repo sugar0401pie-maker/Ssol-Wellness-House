@@ -5,11 +5,12 @@ import PostList from "@/components/community/PostList";
 import { FilterBar, SearchBar, WriteButton } from "@/components/community/ListToolbar";
 import { hasKey, listHref, toggleKey, type ListParams } from "@/components/community/links";
 import { listPosts } from "@/lib/community/read";
-import { DISPLAY_TOPICS, HEADS, isDisplayTopicKey, isHeadKey, splitKeys } from "@/lib/community/topics";
+import { DISPLAY_TOPICS, FEATURED_HEADS, FEATURED_TOPICS, HEADS, isDisplayTopicKey, isHeadKey, splitKeys } from "@/lib/community/topics";
 import { pageNo, pageSize } from "@/lib/community/rules";
 import { COMMUNITY_DESC, COMMUNITY_META_DESC, COMMUNITY_META_TITLE, COMMUNITY_TITLE, STATUS_TEXT, USAGE_NOTICE } from "@/lib/community/copy";
 import { shareMetadata } from "@/lib/seo/share";
 import { forumJsonLd, ldString } from "@/lib/community/jsonLd";
+import ChipFold from "@/components/community/ChipFold";
 import RotatingBanners, { type BannerItem } from "@/components/community/RotatingBanners";
 import { isLanternOpen, lanternPeriod } from "@/lib/lantern/config";
 
@@ -22,35 +23,36 @@ export const metadata: Metadata = {
   ...shareMetadata("friends", { title: COMMUNITY_META_TITLE, description: COMMUNITY_META_DESC }),
 };
 
-// 목록 맨 위 돌아가는 배너(대표님 12-02): 풍등(이벤트 기간에만) · 사운드 배스 · 쏘웰라 AI. 로그인 안 했으면 각 화면에서 로그인 뒤 그곳으로 돌아간다.
+// 목록 맨 위 돌아가는 배너(대표님 12-02): 풍등(이벤트 기간에만) · 사운드 배스 · 쏘웰라 AI(누르면 바로 채팅). 로그인 안 했으면 각 화면에서 로그인 뒤 그곳으로 돌아간다.
 function bottomBanners(): BannerItem[] {
   const k = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
   const lanternOn = isLanternOpen(k, lanternPeriod(process.env as { SW_LANTERN_START?: string; SW_LANTERN_END?: string }));
   return [
     ...(lanternOn ? [{ key: "lantern", href: "/lantern", src: "/community/banner-lantern.webp", alt: "2027 소원 담아 풍등 날리기" }] : []),
     { key: "soundbath", href: "/soundbath", src: "/community/banner-soundbath.webp", alt: "소근소근 사운드배스 해보실래요? 마음이 편해지는 해달의 사운드배스" },
-    { key: "ssowella", href: "/", src: "/community/banner-ssowella.jpg", alt: "프로 갓생러들의 비밀, 쏘웰라 AI" },
+    { key: "ssowella", href: "/chat", src: "/community/banner-ssowella.jpg", alt: "프로 갓생러들의 비밀, 쏘웰라 AI" },
   ];
 }
 
-function ChipRow({ label, param, cur, items, shown, params, chip }: { label: string; param: "topic" | "head"; cur: string | null; items: { key: string; label: string }[]; shown: number; params: ListParams; chip: (active: boolean) => string }) {
+// 대표님 12-02: 처음 화면 한 줄에 들어가게 말머리는 #연애·#결혼·#직장·#진로·꿈, 소주제는 #사주·#별자리·#타로만 보이고 나머지는 "더보기"(접기 있음).
+function ChipRow({ label, param, cur, items, featured, params, chip }: { label: string; param: "topic" | "head"; cur: string | null; items: { key: string; label: string }[]; featured: readonly string[]; params: ListParams; chip: (active: boolean) => string }) {
   const one = (it: { key: string; label: string }) => (
     <Link key={it.key} href={listHref(params, { [param]: toggleKey(cur, it.key) })} aria-pressed={hasKey(cur, it.key)} className={chip(hasKey(cur, it.key))}>
       {it.label}
     </Link>
   );
-  const rest = items.slice(shown);
+  const shown = featured.map((k) => items.find((i) => i.key === k)).filter((x): x is { key: string; label: string } => !!x);
+  const rest = items.filter((i) => !featured.includes(i.key));
   return (
     <nav aria-label={label} className="mt-3 px-5">
       <p className="mb-1.5 text-[11.5px] text-night-dim">{label}</p>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-1">
         <Link href={listHref(params, { [param]: null })} className={chip(!cur)}>#전체</Link>
-        {items.slice(0, shown).map(one)}
+        {shown.map(one)}
         {rest.length > 0 && (
-          <details className="group contents" open={rest.some((r) => hasKey(cur, r.key))}>
-            <summary className="cursor-pointer list-none rounded-full border border-dashed border-night-border px-2.5 py-1 text-[12px] text-night-sub group-open:hidden [&::-webkit-details-marker]:hidden">더보기 ▾</summary>
+          <ChipFold key={cur ?? ""} initialOpen={rest.some((r) => hasKey(cur, r.key))} moreClass="cursor-pointer whitespace-nowrap rounded-full border border-dashed border-night-border px-2 py-1 text-[12px] text-night-sub max-[370px]:px-1.5 max-[370px]:text-[11.5px]">
             {rest.map(one)}
-          </details>
+          </ChipFold>
         )}
       </div>
     </nav>
@@ -75,10 +77,10 @@ export default async function CommunityPage({ searchParams }: { searchParams: SP
     page: pageNo(one(sp.page)),
     size: pageSize(one(sp.size)),
   };
-  const { pinned, items, total } = await listPosts({ heads, topics, tag: params.tag, range: params.range, from: params.from, to: params.to, page: params.page!, size: params.size! });
+  const { pinned, crowned, items, total } = await listPosts({ heads, topics, tag: params.tag, range: params.range, from: params.from, to: params.to, page: params.page!, size: params.size! });
   const pages = Math.max(1, Math.ceil(total / params.size!));
   const pageList = Array.from({ length: Math.min(5, pages) }, (_, i) => Math.max(1, Math.min(pages - 4, params.page! - 2)) + i).filter((n) => n >= 1 && n <= pages);
-  const chip = (active: boolean) => `rounded-full border px-2.5 py-1 text-[12px] ${active ? "border-night-amber bg-night-amber font-bold text-night-on-amber" : "border-night-border text-night-sub"}`;
+  const chip = (active: boolean) => `whitespace-nowrap rounded-full border px-2 py-1 text-[12px] max-[370px]:px-1.5 max-[370px]:text-[11.5px] ${active ? "border-night-amber bg-night-amber font-bold text-night-on-amber" : "border-night-border text-night-sub"}`;
 
   return (
     <CommunityShell>
@@ -100,8 +102,8 @@ export default async function CommunityPage({ searchParams }: { searchParams: SP
       {/* 대표님 12-01: 화면에 다 보이게 줄바꿈(가로 스크롤 대신), 여러 개 골라 겹치는 글 모두 보기. #전체는 고른 것을 모두 풀기 */}
       {/* 대표님 12-02: 처음 화면에는 말머리 앞 5개·소주제 사주·별자리·타로만, 나머지는 "더보기"로 접어 둔다(고른 칩이 접힌 쪽에 있으면 펼친 채로).
           #오늘의쏠톡은 운영진(시스템)이 올리는 글이라 고르는 칩에 넣지 않는다. 필터 버튼 안에서도 말머리·소주제를 고를 수 있다. */}
-      <ChipRow label="말머리 · 여러 개 고를 수 있어요" param="topic" cur={params.topic ?? null} items={DISPLAY_TOPICS.map((t) => ({ key: t.key, label: t.label }))} shown={5} params={params} chip={chip} />
-      <ChipRow label="소주제" param="head" cur={params.head ?? null} items={HEADS.filter((h) => !h.staffOnly).map((h) => ({ key: h.key, label: h.label }))} shown={3} params={params} chip={chip} />
+      <ChipRow label="말머리 · 여러 개 고를 수 있어요" param="topic" cur={params.topic ?? null} items={DISPLAY_TOPICS.map((t) => ({ key: t.key, label: t.label }))} featured={FEATURED_TOPICS} params={params} chip={chip} />
+      <ChipRow label="소주제" param="head" cur={params.head ?? null} items={HEADS.map((h) => ({ key: h.key, label: h.label }))} featured={FEATURED_HEADS} params={params} chip={chip} />
       {params.tag && (
         <p className="mt-2 px-5 text-[13px] text-night-sub">
           태그 <span className="text-night-yellow">#{params.tag}</span> 글만 보는 중 · <Link href={listHref(params, { tag: null })} className="underline">전체 보기</Link>
@@ -109,10 +111,10 @@ export default async function CommunityPage({ searchParams }: { searchParams: SP
       )}
 
       <div className="mt-3">
-        <FilterBar params={params} topics={DISPLAY_TOPICS.map((t) => ({ key: t.key, label: t.label }))} heads={HEADS.filter((h) => !h.staffOnly).map((h) => ({ key: h.key, label: h.label }))} />
+        <FilterBar params={params} topics={DISPLAY_TOPICS.map((t) => ({ key: t.key, label: t.label }))} heads={HEADS.map((h) => ({ key: h.key, label: h.label }))} />
       </div>
       <div className="mt-2">
-        <PostList items={items} pinned={pinned} empty={STATUS_TEXT.empty} />
+        <PostList items={items} pinned={pinned} crowned={crowned} empty={STATUS_TEXT.empty} />
       </div>
 
       {pages > 1 && (

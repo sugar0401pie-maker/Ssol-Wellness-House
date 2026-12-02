@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import CommunityShell from "@/components/community/CommunityShell";
 import PostInteractive from "@/components/community/PostInteractive";
 import PostImages from "@/components/community/PostImages";
+import LinkedText from "@/components/community/LinkedText";
 import SajuBanner from "@/components/community/SajuBanner";
 import { getPost } from "@/lib/community/read";
 import { HEADS, displayTopicLabel, displayTopicOf } from "@/lib/community/topics";
@@ -44,10 +45,14 @@ export default async function CommunityPostPage({ params }: { params: Params }) 
       {isPublic && !post.crisis && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldString(postJsonLd({ n: post.n, title: post.title, body: post.body, createdAt: post.createdAt, authorLabel: post.authorLabel, likes: post.likes, images: post.images.map((i) => i.url), comments: post.comments.map((c) => ({ label: c.label, body: c.body, createdAt: c.createdAt })) })) }} />
       )}
-      <div className="px-5 pt-4 text-[12.5px]">
-        <Link href={`/community?topic=${displayTopicOf(post.topic)}`} className="text-night-sub underline">{displayTopicLabel(post.topic)}</Link>
-        <span className="mx-1 text-night-dim">·</span>
-        <Link href={`/community?head=${post.head}`} className="text-night-sub underline">{head?.label}</Link>
+      <div className="flex flex-wrap items-center gap-x-1 px-5 pt-4 text-[12.5px]">
+        {post.notice && <span className="font-bold text-night-amber">공지</span>}
+        {post.crowned && <span className="text-night-amber">🔥 #오늘의쏠톡</span>}
+        {post.topic && (
+          <Link href={`/community?topic=${displayTopicOf(post.topic)}`} className="text-night-sub underline">{displayTopicLabel(post.topic)}</Link>
+        )}
+        {post.topic && head && <span className="text-night-dim">·</span>}
+        {head && <Link href={`/community?head=${head.key}`} className="text-night-sub underline">{head.label}</Link>}
       </div>
       <PostInteractive postId={post.id} n={post.n} isPublic={isPublic} likes={post.likes} comments={post.comments}>
         <article className="px-5 pt-2">
@@ -57,7 +62,7 @@ export default async function CommunityPostPage({ params }: { params: Params }) 
             <span className="ml-2">{kstDate(post.createdAt)}</span>
             {post.edited && <span className="ml-1">(수정됨)</span>}
           </p>
-          <p className="mt-4 whitespace-pre-wrap text-[15px] leading-7 text-night-text">{post.body}</p>
+          <p className="mt-4 whitespace-pre-wrap text-[15px] leading-7 text-night-text"><LinkedText text={post.body} /></p>
           <PostImages urls={post.images.map((i) => i.url)} />
           {post.tags.length > 0 && (
             <p className="mt-4 flex flex-wrap gap-2 text-[12.5px]">
@@ -94,7 +99,7 @@ export default async function CommunityPostPage({ params }: { params: Params }) 
           글쓰기
         </Link>
       </div>
-      <SajuBanner topic={post.topic} />
+      <SajuBanner topic={post.topic ?? ""} />
     </CommunityShell>
   );
 }

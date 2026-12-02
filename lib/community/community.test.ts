@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { CHARACTERS, aliasLabel, decideStar } from "./characters.ts";
 import { pickAlias } from "./alias.ts";
 import { TOPICS, topicForCode } from "./topics.ts";
-import { displayLikes, screenText, statusAfterReport, initialStatus, looksLikeAccount, parsePostInput, normalizeTags, periodRange, isBanned, endOfKstDay } from "./rules.ts";
+import { displayLikes, screenText, statusAfterReport, initialStatus, looksLikeAccount, parsePostInput, normalizeTags, periodRange, isBanned, endOfKstDay, crownReached, crownTime } from "./rules.ts";
 import { aiCommentPublishAt, cleanAiComment, planRoles } from "./aiRules.ts";
 import { hasExif, sniffImage } from "./imageSniff.ts";
 import { alertChannels, alertText } from "./alerts.ts";
@@ -88,10 +88,21 @@ describe("따봉·신고·걸러내기", () => {
 });
 
 describe("글 입력", () => {
-  test("회원은 #오늘의쏠톡을 못 고름, 운영진은 가능", () => {
+  test("#오늘의쏠톡은 고르는 소주제가 아님(누구도 못 고름)", () => {
     const base = { head: "today", topic: "work", title: "제목", body: "본문" };
     assert.equal(parsePostInput(base, { staff: false }).ok, false);
-    assert.equal(parsePostInput(base, { staff: true }).ok, true);
+    assert.equal(parsePostInput(base, { staff: true }).ok, false);
+    assert.equal(parsePostInput({ ...base, head: "saju" }, { staff: false }).ok, true);
+  });
+  test("#오늘의쏠톡 등극: 따봉 5개 이상 또는 댓글 10개 이상, 더 빠른 시각", () => {
+    assert.equal(crownReached({ likes: 5, comments: 0 }), true);
+    assert.equal(crownReached({ likes: 4, comments: 9 }), false);
+    assert.equal(crownReached({ likes: 0, comments: 10 }), true);
+    const cs = Array.from({ length: 12 }, (_, i) => `2026-12-02T0${Math.floor(i / 6)}:${String((i % 6) * 10).padStart(2, "0")}:00Z`);
+    assert.equal(crownTime([], cs), new Date(cs[9]).toISOString());
+    assert.equal(crownTime([["2026-12-02T00:05:00Z", 22]], cs), "2026-12-02T00:05:00.000Z");
+    assert.equal(crownTime([["2026-12-02T00:05:00Z", 3], ["2026-12-02T00:07:00Z", 1]], cs.slice(0, 9)), null);
+    assert.equal(crownTime([["2026-12-02T00:05:00Z", 3], ["2026-12-02T00:07:00Z", 2]], []), "2026-12-02T00:07:00.000Z");
   });
   test("제목 50자·주제 확인·태그 정리", () => {
     assert.equal(parsePostInput({ head: "tarot", topic: "work", title: "가".repeat(51), body: "x" }, { staff: false }).ok, false);
@@ -111,9 +122,8 @@ describe("글 입력", () => {
 
 describe("AI 댓글 규칙", () => {
   const base = { head: "tarot", topic: "work", bodyLength: 300, safetyFlag: null, categories: [] as never[], hasReadingMaterial: true };
-  test("위기·오늘의쏠톡·혐오·식사체중이면 달지 않음", () => {
+  test("위기·혐오·식사체중이면 달지 않음", () => {
     assert.equal(planRoles({ ...base, safetyFlag: "crisis" }).skip, true);
-    assert.equal(planRoles({ ...base, head: "today" }).skip, true);
     assert.equal(planRoles({ ...base, categories: ["hate"] }).skip, true);
     assert.equal(planRoles({ ...base, categories: ["diet"] }).skip, true);
   });

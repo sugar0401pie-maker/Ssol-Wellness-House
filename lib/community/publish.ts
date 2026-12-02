@@ -137,11 +137,18 @@ export async function setPostStatus(postId: string, status: Status): Promise<voi
 }
 
 // ───── 댓글 ─────
-export async function createComment(p: { postId: string; authorId: string; staff: boolean; staffCharacter?: string | null; body: string; ip: string | null }): Promise<{ ok: true; id: string; status: Status; crisis: boolean; postN: number } | { ok: false; error: string; status?: number }> {
+export async function createComment(p: { postId: string; authorId: string; staff: boolean; staffCharacter?: string | null; body: string; ip: string | null; parentId?: string | null }): Promise<{ ok: true; id: string; status: Status; crisis: boolean; postN: number } | { ok: false; error: string; status?: number }> {
   const a = db();
   const { data: post } = await a.from("community_posts").select("id, n, status, created_at").eq("id", p.postId).maybeSingle();
   // 예약 게시 글은 그 시각 전에는 회원 댓글을 받지 않는다(운영진 댓글은 미리 넣을 수 있음)
   if (!post || post.status !== "public" || (!p.staff && new Date(post.created_at as string).getTime() > Date.now())) return { ok: false, error: "댓글을 달 수 없는 글이에요.", status: 404 };
+  // 답글(대댓글, 대표님 12-02): 같은 글의 보이는 댓글에만, 한 단계까지(답글에 단 답글은 그 위 댓글에 붙인다)
+  let parentId: string | null = null;
+  if (p.parentId) {
+    const { data: parent } = await a.from("community_comments").select("id, post_id, parent_id, status, created_at").eq("id", p.parentId).maybeSingle();
+    if (!parent || parent.post_id !== p.postId || parent.status !== "public" || new Date(parent.created_at as string).getTime() > Date.now()) return { ok: false, error: "답글을 달 수 없는 댓글이에요.", status: 404 };
+    parentId = (parent.parent_id as string | null) ?? (parent.id as string);
+  }
   const settings = await readSettings();
   const hits = p.staff ? [] : screenText(p.body, settings.wordlist);
   const crisis = p.staff ? false : await isCrisisText(p.body);
@@ -150,7 +157,7 @@ export async function createComment(p: { postId: string; authorId: string; staff
   if (!alias) return { ok: false, error: "댓글을 올리지 못했어요.", status: 500 };
   const { data: c, error } = await a
     .from("community_comments")
-    .insert({ post_id: p.postId, alias_id: alias.id, author_id: p.authorId, author_kind: p.staff ? "staff" : "member", author_ip: p.ip, body: p.body, status, safety_flag: crisis ? "crisis" : null })
+    .insert({ post_id: p.postId, parent_id: parentId, alias_id: alias.id, author_id: p.authorId, author_kind: p.staff ? "staff" : "member", author_ip: p.ip, body: p.body, status, safety_flag: crisis ? "crisis" : null })
     .select("id")
     .single();
   if (error || !c) return { ok: false, error: "댓글을 올리지 못했어요.", status: 500 };

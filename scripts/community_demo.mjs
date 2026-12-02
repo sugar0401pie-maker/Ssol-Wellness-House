@@ -98,7 +98,7 @@ console.log(`AI 댓글 ${drafts?.length ?? 0}개 게재`);
 // 오늘의 쏠톡(운영진 글 · 오늘 하루 고정) — 패키지 5번 글 모양
 const k = new Date(Date.now() + 9 * 3600_000);
 const pin = new Date(Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate() + 1) - 9 * 3600_000).toISOString();
-const { data: sp } = await admin.from("community_posts").insert({ head: "today", topic: "work", title: STAFF_TITLE, body: "이런 상황이라면? (예시 사연)\n\n퇴근하고 집에 왔는데 팀장님한테 카톡이 옴. 급한 건 아닌 것 같은데 안 읽으면 신경 쓰이고, 읽으면 답해야 할 것 같고\n\n너라면 어떻게 할 거야? 내 편이든 저쪽 편이든 댓글로 알려 줘", author_kind: "staff", status: "public", pinned_until: pin, worry_code: "WK-LOAD" }).select("id, n").single();
+const { data: sp } = await admin.from("community_posts").insert({ head: "saju", topic: "work", title: STAFF_TITLE, body: "이런 상황이라면? (예시 사연)\n\n퇴근하고 집에 왔는데 팀장님한테 카톡이 옴. 급한 건 아닌 것 같은데 안 읽으면 신경 쓰이고, 읽으면 답해야 할 것 같고\n\n너라면 어떻게 할 거야? 내 편이든 저쪽 편이든 댓글로 알려 줘", author_kind: "staff", status: "public", pinned_until: pin, worry_code: "WK-LOAD" }).select("id, n").single();
 await admin.from("community_aliases").insert({ post_id: sp.id, actor_kind: "staff", character_key: "dolphin", dup_no: 1, star: "", is_author: true });
 for (const [key, body] of [["beaver", "급한 거 아니면 아침에 답해도 됨"], ["jellyfish", "팀장님도 생각났을 때 보내 두는 거일 수도"], ["pufferfish", "일이랑 쉬는 시간 사이에 선 긋는 게 제일 어려워"], ["otter", "지금이 중요한 시기면 바로 답하는 것도 이해됨"]]) {
   const { data: al } = await admin.from("community_aliases").insert({ post_id: sp.id, actor_kind: "staff", character_key: key, dup_no: 1, star: "" }).select("id").single();

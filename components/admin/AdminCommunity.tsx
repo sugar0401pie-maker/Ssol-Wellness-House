@@ -214,7 +214,7 @@ function ExampleAdd({ onAdd }: { onAdd: (b: Record<string, unknown>) => void }) 
 
 function StaffWrite({ onSubmit }: { onSubmit: (b: Record<string, unknown>) => Promise<unknown> }) {
   const [mode, setMode] = useState<"post" | "comment">("post");
-  const [head, setHead] = useState("today");
+  const [head, setHead] = useState("saju");
   const [topic, setTopic] = useState(TOPICS[0].key);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");

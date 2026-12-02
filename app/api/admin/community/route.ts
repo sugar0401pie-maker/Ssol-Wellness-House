@@ -5,7 +5,7 @@ import { adminSecretForCodes, auditOrBlock, clientIp, requireAdmin } from "@/lib
 import { pseudonymCode } from "@/lib/admin/privacy";
 import { publishAiComment } from "@/lib/community/ai";
 import { createComment, createPost, setPostStatus } from "@/lib/community/publish";
-import { db, forgetSettings, readSettings, recountComments } from "@/lib/community/server";
+import { db, forgetSettings, maybeCrown, readSettings, recountComments } from "@/lib/community/server";
 import { endOfKstDay, normalizeTags, parseCommentBody, parsePostInput, type Status } from "@/lib/community/rules";
 import { characterByKey } from "@/lib/community/characters";
 import { TONE_GUIDE_DEFAULT } from "@/lib/community/toneGuide";
@@ -125,6 +125,7 @@ async function handlePOST(req: Request) {
       const { data: sums } = await a.from("community_like_adjusts").select("delta").eq("target_kind", kind).eq("target_id", id);
       const total = (sums ?? []).reduce((s, r) => s + (r.delta as number), 0);
       await a.from(kind === "post" ? "community_posts" : "community_comments").update({ like_adjust: total }).eq("id", id);
+      if (kind === "post") await maybeCrown(id);
       return done({ likeAdjust: total });
     }
     case "settings": {
@@ -194,7 +195,7 @@ async function handlePOST(req: Request) {
       return done();
     }
     case "staff_post": {
-      // 운영진 글(🌟). 말머리에 #오늘의쏠톡 가능. 캐릭터는 고르거나 자동.
+      // 운영진 글(🌟). 캐릭터는 고르거나 자동. #오늘의쏠톡은 고르는 값이 아니라 따봉·댓글 수로 자동(대표님 12-02).
       const parsed = parsePostInput({ ...b, tags: normalizeTags(b.tags) }, { staff: true });
       if (!parsed.ok) return bad(parsed.error);
       const ch = typeof b.character === "string" && characterByKey(b.character) ? b.character : null;

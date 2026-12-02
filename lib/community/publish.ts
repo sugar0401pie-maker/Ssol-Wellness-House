@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { moderate, draftAiComments } from "./ai.ts";
 import type { ModCategory } from "./aiRules.ts";
 import { assignAlias, db, isCrisisText, PRIVATE_BUCKET, readSettings, recordFlag, recountComments, syncImagesForStatus, signedImageUrls } from "./server.ts";
-import { IMAGE_MAX, initialStatus, normalizeTags, screenText, type Level, type PostInput, type Status } from "./rules.ts";
+import { bannedWordsMessage, findBannedWords, IMAGE_MAX, initialStatus, normalizeTags, screenText, type Level, type PostInput, type Status } from "./rules.ts";
 import { resolveTopic } from "./topics.ts";
 
 // 글·댓글 올리기 흐름(서버). 순서: 걸러내기(연락처·금지어) → 위기 표현(채팅과 같은 기준) → 저장(보류 상태로) → 사진 붙이기 → AI 검사(사진 포함) → 최종 상태 → 알림.
@@ -24,7 +24,9 @@ export async function createPost(p: {
   const a = db();
   const settings = await readSettings();
   const text = `${p.input.title}\n${p.input.body}`;
-  const hits = p.staff ? [] : screenText(text, settings.wordlist);
+  const banned = p.staff ? [] : findBannedWords(text, settings.wordlist);
+  if (banned.length) return { ok: false, error: bannedWordsMessage(banned), status: 400 };
+  const hits = p.staff ? [] : screenText(text);
   const crisis = p.staff ? false : await isCrisisText(text);
 
   const paths = p.imagePaths.filter((x) => typeof x === "string" && x.startsWith(TMP_PREFIX(p.authorId))).slice(0, IMAGE_MAX);
@@ -112,7 +114,9 @@ export async function updatePost(p: { postId: string; authorId: string; input: P
   const { data: post } = await a.from("community_posts").select("id, n, status, author_id, image_count").eq("id", p.postId).maybeSingle();
   if (!post || post.author_id !== p.authorId || post.status === "deleted" || post.status === "hidden") return { ok: false, error: "수정할 수 없는 글이에요." };
   const text = `${p.input.title}\n${p.input.body}`;
-  const hits = screenText(text, settings.wordlist);
+  const banned = findBannedWords(text, settings.wordlist);
+  if (banned.length) return { ok: false, error: bannedWordsMessage(banned) };
+  const hits = screenText(text);
   const crisis = await isCrisisText(text);
   const levels: Level[] = hits.map((h) => h.level);
   const { data: imgs } = await a.from("community_images").select("path, bucket").eq("post_id", p.postId);
@@ -150,7 +154,9 @@ export async function createComment(p: { postId: string; authorId: string; staff
     parentId = (parent.parent_id as string | null) ?? (parent.id as string);
   }
   const settings = await readSettings();
-  const hits = p.staff ? [] : screenText(p.body, settings.wordlist);
+  const banned = p.staff ? [] : findBannedWords(p.body, settings.wordlist);
+  if (banned.length) return { ok: false, error: bannedWordsMessage(banned), status: 400 };
+  const hits = p.staff ? [] : screenText(p.body);
   const crisis = p.staff ? false : await isCrisisText(p.body);
   const status: Status = initialStatus(hits.map((h) => h.level));
   const alias = await assignAlias({ postId: p.postId, actor: p.staff ? "staff" : "member", userId: p.authorId, characterKey: p.staff ? p.staffCharacter ?? null : null });

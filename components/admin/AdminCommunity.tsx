@@ -165,7 +165,7 @@ export default function AdminCommunity({ onNeedPassword }: { onNeedPassword: () 
         </ul>
       </div>
 
-      <TextSetting title="금지어(한 줄에 하나)" initial={data.settings.wordlist.join("\n")} onSave={(v) => act({ action: "settings", wordlist: v.split("\n") }, "저장했어요.")} rows={4} />
+      <TextSetting title="금지어(한 줄에 하나) — 있으면 글·댓글을 올릴 수 없고 걸린 낱말을 알려 줘요. 띄어쓰기·특수문자는 빼고 비교해요" initial={data.settings.wordlist.join("\n")} onSave={(v) => act({ action: "settings", wordlist: v.split("\n") }, "저장했어요.")} rows={4} />
       <TextSetting title="AI 댓글 톤 가이드" initial={data.settings.toneGuide} onSave={(v) => act({ action: "settings", toneGuide: v }, "저장했어요.")} rows={12} />
 
       <div className={box}>

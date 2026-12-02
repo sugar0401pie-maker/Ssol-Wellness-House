@@ -52,14 +52,35 @@ export function looksLikeAccount(text: string): boolean {
   return false;
 }
 
-export type Hit = { category: "contact" | "wordlist"; level: "mid" | "high" };
+export type Hit = { category: "contact"; level: "high" };
 
-export function screenText(text: string, wordlist: readonly string[]): Hit[] {
+// 연락처·계좌 걸러내기(보류로). 금지어는 아래 findBannedWords가 따로 — 걸리면 아예 올리지 않는다.
+export function screenText(text: string): Hit[] {
   const hits: Hit[] = [];
   if (PHONE.test(text) || looksLikeAccount(text)) hits.push({ category: "contact", level: "high" });
-  const lower = text.toLowerCase();
-  if (wordlist.some((w) => w && lower.includes(w.toLowerCase()))) hits.push({ category: "wordlist", level: "mid" });
   return hits;
+}
+
+// 금지어(대표님 2026-12-02): 관리자가 정한 낱말이 있으면 글·댓글을 올리지 않고 걸린 낱말을 알려 준다.
+// 띄어쓰기·특수문자를 지우고 비교한다 — "씨 발", "씨.발", "씨_발"도 걸린다. 글자(한글·자모·영문)와 숫자만 남긴다.
+// 그만큼 낱말 사이 경계도 사라지므로, 일상 말과 겹치는 낱말(예: 보지 → "보지 마세요")은 금지어로 넣지 않는다.
+export function squashForWords(s: string): string {
+  return s.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+}
+
+export function findBannedWords(text: string, wordlist: readonly string[]): string[] {
+  const t = squashForWords(text);
+  const out: string[] = [];
+  for (const w of wordlist) {
+    const k = squashForWords(w ?? "");
+    const label = (w ?? "").trim();
+    if (k && t.includes(k) && !out.includes(label)) out.push(label);
+  }
+  return out;
+}
+
+export function bannedWordsMessage(words: readonly string[]): string {
+  return `금지어(${words.slice(0, 5).map((w) => `‘${w}’`).join(", ")})가 있어서 올리실 수 없어요. 고쳐서 다시 올려 주세요.`;
 }
 
 // 처음 게재 상태: 높음이면 보류(글쓴이에겐 "검토 중"), 아니면 공개. 위기 표현은 게재를 막지 않는다(11_위기글처리).

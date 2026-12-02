@@ -1,6 +1,6 @@
 import { fail, json, requireMember, UUID } from "@/lib/community/http";
 import { db, isCrisisText, readSettings, recordFlag, recountComments } from "@/lib/community/server";
-import { initialStatus, parseCommentBody, screenText } from "@/lib/community/rules";
+import { bannedWordsMessage, findBannedWords, initialStatus, parseCommentBody, screenText } from "@/lib/community/rules";
 
 // 내 댓글 수정·삭제(쓴 사람만). 수정도 같은 걸러내기를 다시 한다.
 export const runtime = "nodejs";
@@ -21,7 +21,9 @@ export async function PATCH(req: Request, ctx: Ctx) {
   if (!c) return fail("수정할 수 없는 댓글이에요.", 403);
   const body = parseCommentBody(((await req.json().catch(() => null)) as { body?: unknown } | null)?.body);
   if (!body.ok) return fail(body.error, 400);
-  const hits = screenText(body.value, (await readSettings()).wordlist);
+  const banned = findBannedWords(body.value, (await readSettings()).wordlist);
+  if (banned.length) return fail(bannedWordsMessage(banned), 400);
+  const hits = screenText(body.value);
   const crisis = await isCrisisText(body.value);
   const status = initialStatus(hits.map((h) => h.level));
   await db().from("community_comments").update({ body: body.value, status, safety_flag: crisis ? "crisis" : null, updated_at: new Date().toISOString() }).eq("id", id);

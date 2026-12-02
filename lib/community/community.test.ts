@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { CHARACTERS, aliasLabel, decideStar } from "./characters.ts";
 import { pickAlias } from "./alias.ts";
 import { TOPICS, topicForCode } from "./topics.ts";
-import { displayLikes, screenText, statusAfterReport, initialStatus, looksLikeAccount, parsePostInput, normalizeTags, periodRange, isBanned, endOfKstDay, crownReached, crownTime } from "./rules.ts";
+import { bannedWordsMessage, displayLikes, findBannedWords, screenText, statusAfterReport, initialStatus, looksLikeAccount, parsePostInput, normalizeTags, periodRange, isBanned, endOfKstDay, crownReached, crownTime } from "./rules.ts";
 import { aiCommentPublishAt, cleanAiComment, planRoles } from "./aiRules.ts";
 import { hasExif, sniffImage } from "./imageSniff.ts";
 import { alertChannels, alertText } from "./alerts.ts";
@@ -73,17 +73,35 @@ describe("따봉·신고·걸러내기", () => {
     assert.deepEqual(statusAfterReport({ current: "public", reason: "abuse", reportCount: 3 }), { status: "hidden", notify: true });
     assert.deepEqual(statusAfterReport({ current: "hidden", reason: "spam", reportCount: 9 }), { status: "hidden", notify: false });
   });
-  test("전화번호·계좌는 높음 → 보류, 금지어는 중간 → 게재, 날짜·시간은 안 걸림", () => {
-    const lv = (t: string, w: string[] = []) => initialStatus(screenText(t, w).map((h) => h.level));
+  test("전화번호·계좌는 높음 → 보류, 날짜·시간은 안 걸림", () => {
+    const lv = (t: string) => initialStatus(screenText(t).map((h) => h.level));
     assert.equal(lv("연락 주세요 010-1234-5678"), "held");
     assert.equal(lv("입금 110-123-456789"), "held");
-    assert.equal(lv("이건 바보같은 말", ["바보"]), "public");
-    assert.deepEqual(screenText("이건 바보같은 말", ["바보"]), [{ category: "wordlist", level: "mid" }]);
-    assert.deepEqual(screenText("오늘 새벽 기상 3일째", []), []);
-    assert.deepEqual(screenText("2026-11-30에 면접 봤어", []), []);
-    assert.deepEqual(screenText("10:30-11:30 회의", []), []);
+    assert.equal(lv("이건 바보같은 말"), "public");
+    assert.deepEqual(screenText("오늘 새벽 기상 3일째"), []);
+    assert.deepEqual(screenText("2026-11-30에 면접 봤어"), []);
+    assert.deepEqual(screenText("10:30-11:30 회의"), []);
     assert.equal(looksLikeAccount("1002-123-456789"), true);
     assert.equal(looksLikeAccount("2026-12-01"), false);
+  });
+});
+
+describe("금지어(대표님 12-02: 걸리면 못 올림, 걸린 낱말을 알려 줌)", () => {
+  const W = ["씨발", "병신", "ㅅㅂ", "Sex"];
+  test("띄어쓰기·특수문자·대소문자를 빼고 비교", () => {
+    assert.deepEqual(findBannedWords("아 씨 발 진짜", W), ["씨발"]);
+    assert.deepEqual(findBannedWords("씨.발", W), ["씨발"]);
+    assert.deepEqual(findBannedWords("씨_발!! 병-신", W), ["씨발", "병신"]);
+    assert.deepEqual(findBannedWords("ㅅ ㅂ", W), ["ㅅㅂ"]);
+    assert.deepEqual(findBannedWords("s e x", W), ["Sex"]);
+  });
+  test("금지어가 없으면 빈 목록, 빈 낱말은 무시", () => {
+    assert.deepEqual(findBannedWords("오늘 회사에서 힘들었어요", W), []);
+    assert.deepEqual(findBannedWords("아무 말", ["", "  ", "."]), []);
+    assert.deepEqual(findBannedWords("씨발 씨발", W), ["씨발"]);
+  });
+  test("거절 문구에 걸린 낱말", () => {
+    assert.equal(bannedWordsMessage(["씨발", "병신"]), "금지어(‘씨발’, ‘병신’)가 있어서 올리실 수 없어요. 고쳐서 다시 올려 주세요.");
   });
 });
 

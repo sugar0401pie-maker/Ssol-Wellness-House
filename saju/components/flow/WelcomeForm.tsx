@@ -23,9 +23,9 @@ export default function WelcomeForm({ slug, copy }: { slug: TestSlug; copy: Copy
 
   useEffect(() => {
     const d = readDraft();
-    // 다른 테스트를 이미 본 사람은 닉네임·'사주를 본 적이 있나요?'를 건너뛰고 바로 생년월일로(대표님 2026-11-30).
-    // 같은 탭이면 이 탭에 남은 값으로, 아니면 이 계정의 지난 사주 결과로 판단한다. 생년월일 칸은 그 값으로 미리 채워진다.
-    if (d.nickname && d.birth) return router.replace(flowPath(slug, "birth"));
+    // 다른 테스트를 이미 본 사람은 닉네임·'사주를 본 적이 있나요?'를 건너뛰고 환영 화면(/again)으로(대표님 2026-11-30 · 2026-12-02):
+    // 거기서 내 사주인지 다른 분 사주인지 고른다. 같은 탭이면 이 탭에 남은 값으로, 아니면 이 계정의 지난 사주 결과로 판단한다.
+    if (d.nickname && d.birth) return router.replace(flowPath(slug, "again"));
     // 브라우저 저장값을 처음 한 번 화면에 채운다(서버 렌더에는 없는 값이라 effect에서)
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (d.nickname) return setNick(d.nickname);
@@ -34,7 +34,7 @@ export default function WelcomeForm({ slug, copy }: { slug: TestSlug; copy: Copy
       .then((j: { nickname: string | null; last: unknown } | null) => {
         if (!j?.nickname || !j.last) return;
         saveDraft({ nickname: [...j.nickname].slice(0, copy.max_len).join(""), firstTimer: "본 적 있어요" });
-        router.replace(flowPath(slug, "birth"));
+        router.replace(flowPath(slug, "again"));
       })
       .catch(() => {});
     // 카카오로 로그인했으면 카카오 닉네임을 미리 채운다(owner 2026-11-29). 고쳐 쓸 수 있고, 10자를 넘으면 앞부분만.

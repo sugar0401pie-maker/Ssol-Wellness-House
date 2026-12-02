@@ -29,8 +29,8 @@ const nextConfig: NextConfig = {
     return {
       beforeFiles: [{ source: "/", destination: "/total" }],
       afterFiles: [
-        { source: "/:step(welcome|experience|birth|worry|calc|loading)", destination: "/total/:step" },
-        { source: "/:step(welcome|experience|birth|worry|calc|loading)/:rest*", destination: "/total/:step/:rest*" },
+        { source: "/:step(welcome|again|experience|birth|worry|calc|loading)", destination: "/total/:step" },
+        { source: "/:step(welcome|again|experience|birth|worry|calc|loading)/:rest*", destination: "/total/:step/:rest*" },
       ],
       fallback: [],
     };

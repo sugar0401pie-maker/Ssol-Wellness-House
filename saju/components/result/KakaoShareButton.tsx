@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { loadKakao } from "@/components/common/ShareActions";
+import { loadKakao } from "@/lib/kakaoSdk";
 
 // 결과 공유하기(대표님 2026-11-30): 누르면 공유 화면을 거치지 않고 바로 카카오톡 공유 창. 카카오톡 말풍선 표시 + 카카오 노란색.
 // 함께 가는 그림은 테스트마다 정해진 공유 배너(대표님 2026-12-02, lib/tests KAKAO_SHARE_FILE). 여러 장을 넘기면 누를 때마다 무작위 하나. 닉네임·고민·생년월일은 넣지 않는다(살 이름만).

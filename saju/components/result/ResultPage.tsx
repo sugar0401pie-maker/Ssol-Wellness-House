@@ -151,7 +151,7 @@ export default async function ResultPage({ id, n, opened }: { id: string; n: num
             n={n}
             save={ui.save?.button ?? ""}
             kakao={{
-              url: `${SITE}/share/${id}`,
+              url: `${SITE}/`, // 공유받은 사람은 바로 종합사주 첫 화면으로(대표님 2026-12-02)
               ...shareMessage(priceNow(), {
                 title: shareSal ? fill(ui.share?.kakao_title ?? "", { sal: shareSal }) : (ui.tests?.[test]?.title ?? ""),
                 description: ui.share?.kakao_desc ?? "",

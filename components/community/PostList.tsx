@@ -13,8 +13,8 @@ function Row({ p, mark }: { p: PostSummary; mark: "notice" | "pin" | "crown" | n
   const crowned = mark !== "crown" && p.crowned;
   return (
     <li>
-      <Link href={`/community/${p.n}`} className={`flex items-center gap-2 px-4 py-2.5 text-[13.5px] ${mark ? "bg-night-panel" : ""}`}>
-        <span className={`w-8 shrink-0 text-center text-[11.5px] ${mark === "notice" ? "font-bold text-night-amber" : "text-night-dim"}`}>{mark === "notice" ? "공지" : mark === "pin" ? "📌" : mark === "crown" ? "🔥" : p.n}</span>
+      <Link href={`/community/${p.n}`} className={`flex items-center gap-1.5 py-2.5 pl-2 pr-4 text-[13.5px] ${mark ? "bg-night-panel" : ""}`}>
+        <span className={`w-7 shrink-0 text-left text-[11.5px] ${mark === "notice" ? "font-bold text-night-amber" : "text-night-dim"}`}>{mark === "notice" ? "공지" : mark === "pin" ? "📌" : mark === "crown" ? "🔥" : p.n}</span>
         <span className="flex min-w-0 flex-1 items-center gap-1">
           {crowned && <span className="shrink-0 text-[11.5px] text-night-amber">[#오늘의쏠톡]</span>}
           {cat && mark !== "notice" && <span className="shrink-0 text-[11.5px] text-night-sub">[{cat}]</span>}

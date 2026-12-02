@@ -175,10 +175,11 @@ export async function createComment(p: { postId: string; authorId: string; staff
 }
 
 // 댓글 AI 검사(응답 뒤). 높음이면 보류로 바꾼다.
-export async function moderateCommentAfter(commentId: string, postId: string, postN: number, body: string): Promise<void> {
+// 돌려주는 값: 잡힌 문제 종류(없으면 빈 목록). 검사가 실패하면 null — 그때는 답글 초안도 만들지 않는다(안전한 쪽).
+export async function moderateCommentAfter(commentId: string, postId: string, postN: number, body: string): Promise<ModCategory[] | null> {
   const mod = await moderate({ kind: "comment", body });
-  if (!mod) return;
-  if (!mod.categories.length) return;
+  if (!mod) return null;
+  if (!mod.categories.length) return [];
   let status: Status = "public";
   if (mod.level === "high") {
     status = "held";
@@ -186,4 +187,5 @@ export async function moderateCommentAfter(commentId: string, postId: string, po
     await recountComments(postId);
   }
   for (const c of mod.categories) await recordFlag({ targetKind: "comment", targetId: commentId, postId, postN, source: "ai", category: c, level: mod.level, status });
+  return mod.categories;
 }

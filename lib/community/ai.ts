@@ -111,19 +111,58 @@ JSON으로만 답해. 형식: {"comments":[{"role":"empathy","body":"...","branc
   return rows.length;
 }
 
-// 초안 게재(운영진 승인·수정 또는 자동). 캐릭터 + 🌟로 표시된다.
+// ───── 회원 댓글에 다는 답글 초안(대표님 2026-12-02) ─────
+// 회원이 댓글을 달면 그 댓글에 답할 쏘웰라 AI 답글 초안 한 개를 만들어 검토함에 넣는다(승인하면 그 댓글 아래 답글로).
+// 글 쪽 규칙(planRoles)이 AI 댓글을 막는 글(위기 표현·혐오·식사/체중·#오늘의쏠톡 등)이거나, 댓글 자체에 문제가 잡히면 만들지 않는다.
+export async function draftCommentReply(commentId: string, categories: ModCategory[]): Promise<number> {
+  if (categories.length) return 0;
+  const a = db();
+  const { data: c } = await a.from("community_comments").select("id, post_id, parent_id, body, status, safety_flag, author_kind, created_at").eq("id", commentId).maybeSingle();
+  if (!c || c.author_kind !== "member" || c.status !== "public" || c.safety_flag) return 0;
+  const { data: post } = await a.from("community_posts").select("id, head, topic, title, body, safety_flag, status, is_notice").eq("id", c.post_id).maybeSingle();
+  if (!post || post.status !== "public") return 0;
+  const plan = planRoles({ head: post.head as string, topic: post.topic as string, bodyLength: [...(post.body as string)].length, safetyFlag: post.safety_flag as string | null, categories: [], hasReadingMaterial: false });
+  if (plan.skip) return 0;
+  // 같은 줄의 앞 댓글(맥락)
+  const top = (c.parent_id as string | null) ?? (c.id as string);
+  const { data: thread } = await a.from("community_comments").select("body, author_kind, created_at").or(`id.eq.${top},parent_id.eq.${top}`).eq("status", "public").order("created_at").limit(8);
+  const settings = await readSettings();
+  const system = `너는 익명 커뮤니티 "쏠마을"에서 쏘웰라 AI로 다른 회원의 댓글에 답글을 다는 역할이야. 아래 톤 가이드를 꼭 지켜.
+${settings.toneGuide || TONE_GUIDE_DEFAULT}
+
+이번엔 글이 아니라 [답할 댓글]에 답하는 짧은 답글 하나만 써. 그 댓글의 마음에 먼저 반응하고, 필요하면 가벼운 질문이나 관점 하나를 덧붙여.
+JSON으로만 답해. 형식: {"body":"..."}`;
+  const ctx = (thread ?? []).filter((t) => t.created_at <= c.created_at).map((t) => `- ${t.author_kind === "member" ? "회원" : "쏘웰라"}: ${(t.body as string).slice(0, 200)}`).join("\n");
+  const user = `글 제목: ${post.title}\n글 본문:\n${(post.body as string).slice(0, 1500)}\n\n댓글 줄:\n${ctx}\n\n[답할 댓글]\n${c.body}`.slice(0, 5000);
+  const r = await communityJson<{ body?: unknown }>({ feature: "community_comment_reply", system, user, maxOutputTokens: 700, timeoutMs: 25000 });
+  const body = r ? cleanAiComment(r.body) : null;
+  if (!body) return 0;
+  const { data: saved, error } = await a.from("community_ai_comments").insert({ post_id: c.post_id, reply_to_comment_id: c.id, role: "empathy", branch_code: null, draft_body: body, model: process.env.COMMUNITY_MODEL || process.env.CHAT_MODEL || "gpt-5.6-luna" }).select("id").single();
+  if (error || !saved) { console.error("[community] 답글 초안 저장 실패:", error?.code); return 0; }
+  if (settings.aiAutoPublish) await publishAiComment(saved.id as string, null, null);
+  return 1;
+}
+
+// 초안 게재(운영진 승인·수정 또는 자동). 캐릭터로만 표시된다(대표님 12-02: 🌟 없앰).
 export async function publishAiComment(aiId: string, finalBody: string | null, adminId: string | null): Promise<{ ok: boolean; error?: string }> {
   const a = db();
-  const { data: ai } = await a.from("community_ai_comments").select("id, post_id, draft_body, status, role").eq("id", aiId).maybeSingle();
+  const { data: ai } = await a.from("community_ai_comments").select("id, post_id, draft_body, status, role, reply_to_comment_id").eq("id", aiId).maybeSingle();
   if (!ai) return { ok: false, error: "없는 초안이에요." };
   if (ai.status !== "pending") return { ok: false, error: "이미 처리한 초안이에요." };
   const body = finalBody ? cleanAiComment(finalBody) ?? finalBody.trim().slice(0, 300) : (ai.draft_body as string);
+  // 답글 초안이면 그 댓글 줄(맨 위 댓글) 아래로, 바로 게시. 답할 댓글이 지워졌거나 숨겨졌으면 올리지 않는다.
+  let parentId: string | null = null;
+  if (ai.reply_to_comment_id) {
+    const { data: target } = await a.from("community_comments").select("id, parent_id, status").eq("id", ai.reply_to_comment_id).maybeSingle();
+    if (!target || target.status !== "public") return { ok: false, error: "답할 댓글이 지금 보이지 않아요." };
+    parentId = (target.parent_id as string | null) ?? (target.id as string);
+  }
   const alias = await assignAlias({ postId: ai.post_id as string, actor: "ai", userId: null });
   if (!alias) return { ok: false, error: "캐릭터를 배정하지 못했어요." };
   // 시간차: 이 글에 이미 달린(또는 예약된) AI 댓글 수와 가장 늦은 시각을 보고 정한다
   const { data: prevAi } = await a.from("community_comments").select("created_at").eq("post_id", ai.post_id).eq("author_kind", "ai").order("created_at", { ascending: false });
-  const at = aiCommentPublishAt({ existing: prevAi?.length ?? 0, latestMs: prevAi?.[0] ? new Date(prevAi[0].created_at as string).getTime() : null, nowMs: Date.now() });
-  const { data: c, error } = await a.from("community_comments").insert({ post_id: ai.post_id, alias_id: alias.id, author_id: null, author_kind: "ai", body, created_at: new Date(at).toISOString() }).select("id").single();
+  const at = parentId ? Date.now() : aiCommentPublishAt({ existing: prevAi?.length ?? 0, latestMs: prevAi?.[0] ? new Date(prevAi[0].created_at as string).getTime() : null, nowMs: Date.now() });
+  const { data: c, error } = await a.from("community_comments").insert({ post_id: ai.post_id, parent_id: parentId, alias_id: alias.id, author_id: null, author_kind: "ai", body, created_at: new Date(at).toISOString() }).select("id").single();
   if (error || !c) return { ok: false, error: "댓글을 올리지 못했어요." };
   await a.from("community_ai_comments").update({ status: finalBody ? "edited" : "approved", final_body: body, comment_id: c.id, reviewed_by: adminId, reviewed_at: new Date().toISOString() }).eq("id", aiId);
   await recountComments(ai.post_id as string);

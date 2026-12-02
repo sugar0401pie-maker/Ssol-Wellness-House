@@ -6,7 +6,7 @@ import { recordUsage } from "./usage";
 // 모델은 COMMUNITY_MODEL → CHAT_MODEL → 기본값. 사진은 비전 입력(서명된 임시 주소)으로 함께 보낸다.
 const MODEL = process.env.COMMUNITY_MODEL || process.env.CHAT_MODEL || "gpt-5.6-luna";
 
-export type CommunityFeature = "community_moderation" | "community_suggest" | "community_comments";
+export type CommunityFeature = "community_moderation" | "community_suggest" | "community_comments" | "community_comment_reply";
 
 // JSON 하나를 돌려받는다. 실패·형식 오류면 null(부르는 쪽이 안전한 쪽으로 처리).
 export async function communityJson<T>(p: {

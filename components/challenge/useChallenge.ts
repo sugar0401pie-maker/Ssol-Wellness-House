@@ -24,6 +24,7 @@ export type Payload = {
   current: Challenge | null;
   history: Challenge[];
   rewarded: boolean;
+  checkedInToday?: boolean; // 오늘 어느 챌린지로든 이미 인증했는지(새 챌린지는 내일부터)
   reward?: { granted: boolean; expiresAt: string | null } | null; // 쏘웰라 7일권(3일 완료 리워드)
   suggest?: "tarot" | "me" | "questions" | null; // 시작 전 첫 화면에서 먼저 보여 줄 길(2026-11-26)
   view: View;

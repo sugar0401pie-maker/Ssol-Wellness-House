@@ -13,7 +13,7 @@ import { loadAccessStatus } from "@/lib/billing/loadAccess";
 import { REWARD_DAYS, rewardMinStart } from "@/lib/challenge/reward";
 
 // 작심삼일 챌린지(갓생러모임, 요청문 v1.9.4 3·9·13장). 날짜는 서버의 한국 날짜만 믿는다(기기 시계 무시).
-// GET: 지금 챌린지·기록·리워드를 받았는지 · POST {op}: start(시작) · checkin(오늘 저장 — 메모·행동·방식, 사진은 서버에 안 올림) · restart(또심삼일·다시 시작 → 기록으로).
+// GET: 지금 챌린지·기록·리워드를 받았는지 · POST {op}: start(시작) · checkin(오늘 저장 — 메모·행동·방식, 사진은 서버에 안 올림) · restart(또심삼일·다시 시작 → 기록으로) · switch(하던 챌린지를 그만두고 다른 챌린지 고르기).
 // 리워드: 처음 3번을 채운 순간 challenge_rewards에 계정당 한 줄(기본 키) → 쏘웰라 7일권 지급(2026-11-26, grantReward).
 // 오늘 전에 이미 3번을 채운 계정도 챌린지 화면을 열 때(GET) 아직 안 받았으면 같은 함수로 받는다.
 export const runtime = "nodejs";
@@ -193,6 +193,21 @@ export async function POST(req: NextRequest) {
       const { error } = await admin
         .from("challenges")
         .update({ closed_at: new Date().toISOString(), status: expired ? "expired" : "done", ended_day: c.endedDay ?? today, end_reason: expired ? "expired" : "done" })
+        .eq("id", c.id)
+        .is("closed_at", null);
+      if (error) throw new Error(error.code);
+      return NextResponse.json({ ok: true, ...(await loadState(admin, a.userId, today)) });
+    }
+
+    // 다른 챌린지 하기(대표님 2026-12-02): 하던 챌린지를 그만두고 새로 고르기 — 지금까지 한 날은 기록에 남고, 새 챌린지는 1일차부터.
+    // 이미 3일을 채운 챌린지면 완료(done)로, 아니면 그만둠(status expired · end_reason quit)으로 닫는다. 리워드에는 영향 없음.
+    if (body?.op === "switch") {
+      const c = s.current;
+      if (!c) return NextResponse.json({ ok: true, ...s });
+      const done = s.view.kind === "complete";
+      const { error } = await admin
+        .from("challenges")
+        .update({ closed_at: new Date().toISOString(), status: done ? "done" : "expired", ended_day: c.endedDay ?? today, end_reason: done ? "done" : s.view.kind === "expired" ? "expired" : "quit" })
         .eq("id", c.id)
         .is("closed_at", null);
       if (error) throw new Error(error.code);

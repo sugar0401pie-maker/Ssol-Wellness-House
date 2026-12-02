@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import Modal from "@/components/community/Modal";
 import { CHALLENGE_THEMES } from "@/lib/challenge/themes";
 import { entryFromLocation } from "@/lib/challenge/pending";
 import { isStartKey, planOf } from "@/lib/challenge/planView";
@@ -36,11 +37,19 @@ const dateWithDay = (d: string) =>
 
 export { notifyChallengeChanged };
 
+// 하던 챌린지가 있는데 테스트에서 새 챌린지를 받아 시작 화면에 왔을 때, 시작 화면이 여기로 보내며 붙이는 주소(?offer=).
+// 이 사이트 안의 챌린지 시작 주소만 받는다.
+const OFFER = /^\/challenge\/start\/[a-z]+(\?[a-z]+=[0-9a-z-]+(&[a-z]+=[0-9a-z-]+)*)?$/i;
+
 export default function ChallengePage() {
   const router = useRouter();
   const { data, setData, error } = useChallenge();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [confirmSwitch, setConfirmSwitch] = useState(false);
+  const params = useSearchParams();
+  const offerRaw = params.get("offer");
+  const offer = offerRaw && OFFER.test(offerRaw) ? offerRaw : null;
 
   // 테스트에서 온 주소는 그 챌린지 화면으로 옮긴다 — 쏠 타로 /challenge?from=tarot&result=… → /challenge/start/tarot?result=…(2026-11-26),
   // 예전 /challenge?theme=<마음> → 그 마음의 시작 화면.
@@ -65,6 +74,23 @@ export default function ChallengePage() {
         );
     } catch {
       setNotice("지금은 저장하지 못했어요. 잠시 후 다시 해 주세요.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // 다른 챌린지 하기(대표님 2026-12-02): 하던 챌린지를 그만두고 새로 고른다. 새로 받은 챌린지(offer)가 있으면 그 화면으로.
+  async function switchChallenge() {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const d = await callChallenge({ op: "switch" });
+      setData(d);
+      notifyChallengeChanged();
+      setConfirmSwitch(false);
+      router.replace(offer ?? challengePaths.hub);
+    } catch {
+      setNotice("지금은 바꾸지 못했어요. 잠시 후 다시 해 주세요.");
     } finally {
       setBusy(false);
     }
@@ -109,6 +135,23 @@ export default function ChallengePage() {
               >
                 {v.msg}
               </p>
+            )}
+
+            {offer && v.kind !== "pre" && (
+              <div className="mt-4 rounded-2xl border border-night-amber bg-night-panel p-4 text-left">
+                <p className="text-[15px] font-bold">새로 받은 챌린지가 있어요</p>
+                <p className="mt-1 break-keep text-[13.5px] leading-snug text-night-sub">
+                  지금 하던 챌린지를 계속할지, 새 챌린지로 바꿀지 골라 주세요.
+                </p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <button type="button" onClick={() => router.replace(challengePaths.hub)} className="min-h-11 rounded-full border border-night-border text-[14px]">
+                    지금 챌린지 계속
+                  </button>
+                  <button type="button" onClick={() => setConfirmSwitch(true)} className="min-h-11 rounded-full bg-night-amber text-[14px] font-bold text-night-on-amber">
+                    새 챌린지로 바꾸기
+                  </button>
+                </div>
+              </div>
             )}
 
             {/* 시작 전: 마음 고르기 — 고르면 그 마음의 시작 화면(3일 계획)으로 */}
@@ -233,6 +276,11 @@ export default function ChallengePage() {
                 ` · 시작 후 ${dayDiff(data.today, c.startedDay) + 1}일째`}
             </p>
           )}
+          {c && (v.kind === "todo" || v.kind === "doneToday" || v.kind === "wait") && (
+            <button type="button" onClick={() => setConfirmSwitch(true)} className="mt-3 block w-full text-center text-[13px] text-night-sub underline underline-offset-4">
+              다른 챌린지 하기
+            </button>
+          )}
           <Link
             href={challengePaths.history}
             className="mt-6 flex min-h-12 items-center justify-between border-t border-night-line text-[17px] font-bold"
@@ -243,6 +291,24 @@ export default function ChallengePage() {
             </span>
           </Link>
         </div>
+      )}
+      {confirmSwitch && v && (
+        <Modal title="지금 챌린지를 그만둘까요?" onClose={() => setConfirmSwitch(false)}>
+          <p className="whitespace-pre-line break-keep text-[14px] leading-6 text-night-soft">
+            {v.kind === "complete"
+              ? "3일을 모두 채운 챌린지는 완료로 남아요."
+              : "지금까지 한 기록은 그동안의 갓생 챌린지 기록에 남아요.\n새 챌린지는 1일차부터 다시 시작해요."}
+            {data?.checkedInToday ? "\n오늘은 이미 인증해서 새 챌린지는 내일이 1일차예요." : ""}
+          </p>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => setConfirmSwitch(false)} className="min-h-11 rounded-full border border-night-border text-[14px]">
+              계속할게요
+            </button>
+            <button type="button" onClick={() => void switchChallenge()} disabled={busy} className="min-h-11 rounded-full bg-night-amber text-[14px] font-bold text-night-on-amber disabled:opacity-50">
+              {offer ? "새 챌린지로 바꾸기" : "다른 챌린지 고르기"}
+            </button>
+          </div>
+        </Modal>
       )}
     </ChallengeShell>
   );

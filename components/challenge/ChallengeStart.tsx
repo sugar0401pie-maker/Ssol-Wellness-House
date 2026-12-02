@@ -31,7 +31,7 @@ import {
 // 챌린지 시작 화면(/challenge/start/<키>) — 마음을 바꾸면 주소도 바뀐다(대표님 2026-11-25 "화면 바꾸면 무조건 링크 나눠").
 // 키: 세 가지 마음(worry · delay · energy) · me(질문 3개 답으로 엔진이 고른 챌린지, ?s=셔플 번째) · tarot(타로가 준 챌린지 그대로).
 // 2026-11-26 대표님: 안 맞으면 셔플 — 세 가지 마음은 순서대로 다음 마음, me는 엔진이 다른 활동으로 다시 고름. 타로 챌린지는 그대로(위 세 가지로 바꿀 수는 있음).
-// 테스트 결과 화면에서 오면 주소 끝에 ?from=test가 붙어 한 줄로 알려 준다. 이미 시작한 챌린지가 있으면 첫 화면으로 돌려보낸다.
+// 테스트 결과 화면에서 오면 주소 끝에 ?from=test가 붙어 한 줄로 알려 준다. 이미 시작한 챌린지가 있으면 첫 화면으로 돌려보내고, 거기서 새 챌린지로 바꿀지 고르게 한다.
 export default function ChallengeStart({ theme }: { theme: string }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -57,7 +57,8 @@ export default function ChallengeStart({ theme }: { theme: string }) {
   const v = data?.view;
 
   useEffect(() => {
-    if (v && v.kind !== "pre") router.replace(challengePaths.hub);
+    // 하던 챌린지가 있으면 첫 화면으로 — 이 시작 화면 주소를 함께 넘겨 "새 챌린지로 바꾸기"를 고를 수 있게(대표님 2026-12-02)
+    if (v && v.kind !== "pre") router.replace(`${challengePaths.hub}?offer=${encodeURIComponent(window.location.pathname + window.location.search)}`);
   }, [v, router]);
 
   // 엔진·타로 계획은 서버에서 받아 온다(질문 3개 답이 없으면 질문으로, 타로 계획이 없으면 첫 화면으로).

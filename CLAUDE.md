@@ -331,6 +331,8 @@ Non-negotiable rules (source: `system_prompt` and `safety_rules` tables, SAFE-00
 
 - **2026-12-02 — 쏠마을에 쏘웰라 AI 정보·배너(대표님).** 목록 `/community`에 `CollectionPage`(쏘웰라 AI 커뮤니티, about = 앱 SoftwareApplication), 공개 글마다 `DiscussionForumPosting`(제목·본문·캐릭터 이름·따봉·댓글, 위기 표현 글 제외) 구조화 데이터(`lib/community/jsonLd.ts`). 모든 쏠마을 화면 맨 아래에 첫 화면과 같은 접힌 "쏘웰라 AI 알아보기"(`HomeIntro`). 글 아래 사주 배너는 말머리별 네 장(연애·결혼 → 연애운 `/love`, 직장·취업·진로·사업 → 직장운 `/career`, 돈·집 → 재물운 `/money`, 나머지 → 종합 `/total`, 쏠 사주 하우스로). 목록 아래에는 풍등(이벤트 기간에만)·사운드 배스·쏘웰라 AI 배너가 4.5초마다 돌아감(`RotatingBanners`, 움직임 줄이기 기기에서는 멈춤, 그림 `public/community/banner-*`).
 
+- **2026-12-02 — 쏠마을 목록 칩 정리(대표님).** #오늘의쏠톡은 운영진(시스템)이 올리는 글이라 고르는 칩·필터에서 뺌(글에 표시는 그대로). 처음 화면에는 말머리 앞 5개(연애·결혼·직장·취업시험·진로꿈), 소주제는 사주·별자리·타로만 보이고 나머지는 "더보기"로 접힘(고른 칩이 접힌 쪽이면 펼친 채로). 필터 버튼 안에서도 말머리·소주제를 여러 개 고를 수 있음. 돌아가는 배너는 "쏠마을에 어서오세요!" 위로.
+
 ## 7. Coding conventions
 
 - TypeScript, Next.js App Router. **This Next.js version differs from older versions: read the relevant guide in `node_modules/next/dist/docs/` before using an API.**

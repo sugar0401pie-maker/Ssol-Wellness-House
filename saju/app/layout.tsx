@@ -8,10 +8,15 @@ import "./legal.css";
 const noto = Noto_Sans_KR({ variable: "--font-noto", subsets: ["latin"], weight: ["400", "500", "700"] });
 const gowun = Gowun_Batang({ variable: "--font-gowun", subsets: ["latin"], weight: ["400", "700"] });
 
+import { KAKAO_SHARE_FILE, KAKAO_SHARE_SIZE } from "@/lib/tests";
+
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://saju.ssolwellnesshouse.com"),
   title: "살로 풀어보는 2027년 사주 | 쏠 웰니스 하우스",
   description: "내가 가진 살로 읽는 2027년 — 연애운, 직장운, 재물운, 종합사주.",
+  // 링크를 밖에 공유할 때 미리보기 그림(대표님 2026-12-02): 기본은 종합사주 배너, 테스트 화면은 각자 배너([type]/page.tsx)
+  openGraph: { images: [{ url: KAKAO_SHARE_FILE.total, ...KAKAO_SHARE_SIZE }] },
+  twitter: { card: "summary_large_image", images: [KAKAO_SHARE_FILE.total] },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#FBF6EC" };

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { uiCopy, fill } from "@/lib/engine";
 import { countResults } from "@/lib/store";
 import { slugFrom } from "@/lib/route";
-import { flowPath } from "@/lib/tests";
+import { flowPath, KAKAO_SHARE_FILE, KAKAO_SHARE_SIZE } from "@/lib/tests";
 import { STORY_ART, HERO_ROTATE, HERO_TALL } from "@/lib/story";
 import HeroRotator from "@/components/flow/HeroRotator";
 import IntroButtons from "@/components/flow/IntroButtons";
@@ -13,7 +13,15 @@ type P = { params: Promise<{ type: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { slug, name } = await slugFrom(params);
   const t = uiCopy().tests[name];
-  return { title: `${t.title} | 쏠 웰니스 하우스`, description: t.sub, alternates: { canonical: flowPath(slug) } };
+  const img = KAKAO_SHARE_FILE[slug];
+  return {
+    title: `${t.title} | 쏠 웰니스 하우스`,
+    description: t.sub,
+    alternates: { canonical: flowPath(slug) },
+    // 링크 미리보기 그림 = 이 테스트의 공유 배너(대표님 2026-12-02)
+    openGraph: { title: `${t.title} | 쏠 웰니스 하우스`, description: t.sub, url: flowPath(slug), images: [{ url: img, ...KAKAO_SHARE_SIZE }] },
+    twitter: { card: "summary_large_image", images: [img] },
+  };
 }
 
 // 테스트 첫 화면(owner 2026-11-28): / = 종합사주, /love · /career · /money = 각 테스트. 네 곳 모두 같은 모양.

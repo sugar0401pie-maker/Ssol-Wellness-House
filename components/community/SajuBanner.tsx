@@ -1,25 +1,19 @@
-// 글 아래 쏠 사주 하우스 배너(대표님 12-01·12-02). 그림은 public/community/saju-*.webp.
-import Image from "next/image";
+// 글 아래 쏠 사주 하우스 배너(대표님 12-02): 네 장(2027 신년운세·연애운·직장운·재물운)이 돌아가며 보이고, 누르면 그 사주 테스트로.
+// 글의 말머리에 맞는 배너가 먼저 나온다(연애·결혼 → 연애운, 직장·취업·진로·사업 → 직장운, 돈·집 → 재물운, 나머지 → 신년운세).
+import RotatingBanners, { type BannerItem } from "./RotatingBanners";
 import { displayTopicOf } from "@/lib/community/topics";
 
-// 대표님 12-02: 말머리에 맞춰 네 장(2027 신년운세·연애·직장운·재물), 누르면 그 사주 테스트 첫 화면 — 쏠 사주 하우스는 / = 종합사주(신년운세), /love · /career · /money.
-const SAJU_URL = "https://saju.ssolwellnesshouse.com";
-const BY_TOPIC: Record<string, { file: string; slug: string; alt: string }> = {
-  love: { file: "love", slug: "love", alt: "쏠 사주 하우스 — 27년 사주로 알아보는 연애 보러 가기" },
-  marriage: { file: "love", slug: "love", alt: "쏠 사주 하우스 — 27년 사주로 알아보는 연애 보러 가기" },
-  work: { file: "career", slug: "career", alt: "쏠 사주 하우스 — 27년 사주로 알아보는 직장운 보러 가기" },
-  "job-exam": { file: "career", slug: "career", alt: "쏠 사주 하우스 — 27년 사주로 알아보는 직장운 보러 가기" },
-  career: { file: "career", slug: "career", alt: "쏠 사주 하우스 — 27년 사주로 알아보는 직장운 보러 가기" },
-  business: { file: "career", slug: "career", alt: "쏠 사주 하우스 — 27년 사주로 알아보는 직장운 보러 가기" },
-  "money-home": { file: "money", slug: "money", alt: "쏠 사주 하우스 — 27년 사주로 알아보는 재물 보러 가기" },
+const SAJU: Record<"general" | "love" | "career" | "money", BannerItem> = {
+  general: { key: "saju-general", href: "https://saju.ssolwellnesshouse.com/", src: "/community/saju-general.webp", alt: "2027 신년운세 — 쏠 사주 하우스 종합사주 보러 가기", external: true },
+  love: { key: "saju-love", href: "https://saju.ssolwellnesshouse.com/love", src: "/community/saju-love.webp", alt: "27년 사주로 알아보는 연애 — 쏠 사주 하우스 연애운 보러 가기", external: true },
+  career: { key: "saju-career", href: "https://saju.ssolwellnesshouse.com/career", src: "/community/saju-career.webp", alt: "27년 사주로 알아보는 직장운 — 쏠 사주 하우스 직장운 보러 가기", external: true },
+  money: { key: "saju-money", href: "https://saju.ssolwellnesshouse.com/money", src: "/community/saju-money.webp", alt: "27년 사주로 알아보는 재물 — 쏠 사주 하우스 재물운 보러 가기", external: true },
 };
-const TOTAL = { file: "general", slug: "", alt: "쏠 사주 하우스 — 2027 신년운세 보러 가기" };
+const BY_TOPIC: Record<string, keyof typeof SAJU> = { love: "love", marriage: "love", work: "career", "job-exam": "career", career: "career", business: "career", "money-home": "money" };
+const ORDER = ["general", "love", "career", "money"] as const;
 
-export default function SajuBanner({ topic }: { topic: string }) {
-  const b = BY_TOPIC[displayTopicOf(topic)] ?? TOTAL;
-  return (
-    <a href={b.slug ? `${SAJU_URL}/${b.slug}` : `${SAJU_URL}/`} target="_blank" rel="noreferrer" className="mx-5 mt-4 block overflow-hidden rounded-2xl">
-      <Image src={`/community/saju-${b.file}.webp`} alt={b.alt} width={1200} height={600} unoptimized className="h-auto w-full" />
-    </a>
-  );
+export default function SajuBanner({ topic }: { topic: string | null }) {
+  const first = (topic && BY_TOPIC[displayTopicOf(topic)]) || "general";
+  const items = [first, ...ORDER.filter((k) => k !== first)].map((k) => SAJU[k]);
+  return <RotatingBanners items={items} label="쏠 사주 하우스" aspect="2 / 1" />;
 }

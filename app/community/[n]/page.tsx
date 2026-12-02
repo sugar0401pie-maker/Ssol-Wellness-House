@@ -74,6 +74,16 @@ export default async function CommunityPostPage({ params }: { params: Params }) 
             </p>
           )}
         </article>
+        {/* 대표님 12-02: #작심삼일챌린지 글(공지 포함)에서는 갓생러모임 챌린지 화면으로 바로 갈 수 있게. 로그인 전이면 로그인 뒤 챌린지로 이어진다. */}
+        {post.head === "challenge" && (
+          <div className="px-5 pt-4">
+            <Link href="/challenge" className="block rounded-xl bg-night-amber py-3 text-center text-[14px] font-bold text-night-on-amber">
+              작심삼일 챌린지 하러 가기 →
+            </Link>
+          </div>
+        )}
+        {/* 대표님 12-02: 글 바로 아래에 사주 배너(네 장이 돌아감) */}
+        <SajuBanner topic={post.topic} />
       </PostInteractive>
 
       <nav aria-label="이전글 다음글" className="mt-6 border-t border-night-line px-5 py-3 text-[13px]">
@@ -99,7 +109,6 @@ export default async function CommunityPostPage({ params }: { params: Params }) 
           글쓰기
         </Link>
       </div>
-      <SajuBanner topic={post.topic ?? ""} />
     </CommunityShell>
   );
 }

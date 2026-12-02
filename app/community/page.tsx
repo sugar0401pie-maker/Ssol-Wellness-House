@@ -7,7 +7,7 @@ import { hasKey, listHref, toggleKey, type ListParams } from "@/components/commu
 import { listPosts } from "@/lib/community/read";
 import { DISPLAY_TOPICS, FEATURED_HEADS, FEATURED_TOPICS, HEADS, isDisplayTopicKey, isHeadKey, splitKeys } from "@/lib/community/topics";
 import { pageNo, pageSize } from "@/lib/community/rules";
-import { COMMUNITY_DESC, COMMUNITY_META_DESC, COMMUNITY_META_TITLE, COMMUNITY_TITLE, STATUS_TEXT, USAGE_NOTICE } from "@/lib/community/copy";
+import { COMMUNITY_DESC, COMMUNITY_META_DESC, COMMUNITY_META_TITLE, COMMUNITY_TITLE, STATUS_TEXT } from "@/lib/community/copy";
 import { shareMetadata } from "@/lib/seo/share";
 import { forumJsonLd, ldString } from "@/lib/community/jsonLd";
 import ChipFold from "@/components/community/ChipFold";
@@ -136,14 +136,6 @@ export default async function CommunityPage({ searchParams }: { searchParams: SP
         <SearchBar />
       </div>
 
-      <section aria-label="쏠마을 이용 안내" className="mx-5 mt-6 rounded-xl border border-night-line p-3 text-[11.5px] leading-5 text-night-dim">
-        <p className="font-bold text-night-sub">쏠마을 이용 안내</p>
-        <ul className="mt-1 space-y-0.5">
-          {USAGE_NOTICE.map((t) => (
-            <li key={t}>· {t}</li>
-          ))}
-        </ul>
-      </section>
     </CommunityShell>
   );
 }

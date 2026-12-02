@@ -9,10 +9,7 @@ export const COMMUNITY_DESC = ["주변에 쉽게 말하기 어려운 일상 고�
 export const COMMUNITY_META_TITLE = "쏠마을 - 쏘웰라 AI";
 export const COMMUNITY_META_DESC = "사주, 별자리, 타로, 일상 고민을 익명으로 나누는 쏘웰라 AI 커뮤니티 쏠마을이에요.";
 
-export const USAGE_NOTICE = [
-  "모든 글·댓글은 랜덤 캐릭터 이름으로 익명 게재되지만, 운영진은 운영정책 위반 확인을 위해 작성자를 확인할 수 있어요.",
-  "쏠마을 글은 구글·네이버 등 외부 검색에 노출될 수 있어요.",
-];
+// 대표님 12-02: 목록 아래 "쏠마을 이용 안내"는 없앰(익명·운영진 확인·검색 노출은 약관 예고문에 있음).
 
 // 대표님 12-01: 글쓰기 안내는 이 두 문장만
 export const WRITE_PLACEHOLDER = [

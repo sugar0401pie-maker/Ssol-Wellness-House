@@ -8,7 +8,7 @@
 // - 공지(구분=공지)는 is_notice — 목록 맨 위에 늘 고정, 글쓴이는 "쏠마을 운영진".
 // - 운영진 글·댓글에도 별 표시(🌟)는 붙이지 않는다(양식 안내). 글쓴이 댓글 앞 "ㅈ. "은 글쓴이 표시가 있으니 뺀다.
 // - 따봉 조정은 운영 조절 기록으로 넣는다. 시각은 "오늘의쏠톡 등극 시각"이 있으면 그 시각, 없으면 글 시각(그때부터 보임).
-// - #오늘의쏠톡 등극 시각은 대표님 규칙(따봉 5개 이상 또는 댓글 10개 이상)으로 계산해 둔다(rules.ts crownTime과 같은 계산).
+// - #오늘의쏠톡 등극 시각은 rules.ts crownTime과 같은 규칙(따봉 11개 이상 그리고 댓글 11개 이상)으로 계산해 둔다.
 // - 후기 글 본문의 〔… 글 링크〕 자리는 "전글 글 번호" 글의 주소로 바꾼다.
 // - 같은 묶음을 다시 돌려도 seed_ref(내부 ID)로 이미 넣은 글·댓글은 건너뛴다.
 import { readFileSync, existsSync } from "node:fs";
@@ -43,15 +43,14 @@ const kst = (s) => {
   if (!m) throw new Error(`게시일시 형식이 이상해요: ${s}`);
   return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 9, +m[5], +(m[6] ?? 0))).toISOString();
 };
-const CROWN_LIKES = 5, CROWN_COMMENTS = 10;
+const CROWN_LIKES = 11, CROWN_COMMENTS = 11; // rules.ts와 같게(대표님 12-02: 따봉 11개 이상 그리고 댓글 11개 이상)
 function crownTime(likeEvents, commentTimes) {
   const t = (x) => new Date(x).getTime();
   let byLikes = null, sum = 0;
   for (const [at, d] of [...likeEvents].sort((a, b) => t(a[0]) - t(b[0]))) { sum += d; if (sum >= CROWN_LIKES) { byLikes = t(at); break; } }
   const cs = commentTimes.map(t).sort((a, b) => a - b);
   const byComments = cs.length >= CROWN_COMMENTS ? cs[CROWN_COMMENTS - 1] : null;
-  const best = [byLikes, byComments].filter((x) => x !== null);
-  return best.length ? new Date(Math.min(...best)).toISOString() : null;
+  return byLikes === null || byComments === null ? null : new Date(Math.max(byLikes, byComments)).toISOString();
 }
 
 // ───── 태그 붙이기(--tags) ─────

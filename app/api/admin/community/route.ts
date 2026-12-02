@@ -26,7 +26,7 @@ export async function GET(req: Request) {
   const secret = adminSecretForCodes();
   const u = new URL(req.url);
   const status = u.searchParams.get("status");
-  let postsQ = a.from("community_posts").select("id, n, head, topic, title, status, safety_flag, author_id, author_kind, author_ip, report_count, like_count, like_adjust, comment_count, image_count, pinned_until, created_at").order("n", { ascending: false }).limit(60);
+  let postsQ = a.from("community_posts").select("id, n, head, topic, title, status, safety_flag, author_id, author_kind, author_ip, report_count, like_count, like_adjust, comment_count, image_count, pinned_until, crowned_at, crown_locked, created_at").order("n", { ascending: false }).limit(200);
   if (status === "public" || status === "held" || status === "hidden" || status === "deleted") postsQ = postsQ.eq("status", status);
   const [flags, drafts, posts, bans, examples, ai, settings] = await Promise.all([
     a.from("community_flags").select("id, target_kind, target_id, post_id, source, category, level, status, notified_at, created_at").eq("status", "open").order("created_at", { ascending: false }).limit(100),
@@ -115,6 +115,12 @@ async function handlePOST(req: Request) {
       if (!id) return bad("잘못된 요청이에요.");
       await a.from("community_posts").update({ pinned_until: b.on ? endOfKstDay(new Date()) : null }).eq("id", id);
       return done();
+    }
+    case "crown": {
+      // #오늘의쏠톡 직접 올리기·내리기(대표님 12-02). 한 번 손대면 자동 판단이 다시 바꾸지 않는다(crown_locked).
+      if (!id) return bad("잘못된 요청이에요.");
+      const { error } = await a.from("community_posts").update({ crowned_at: b.on ? new Date().toISOString() : null, crown_locked: true }).eq("id", id);
+      return error ? bad("바꾸지 못했어요.", 500) : done();
     }
     case "like_adjust": {
       const delta = Math.trunc(Number(b.delta));

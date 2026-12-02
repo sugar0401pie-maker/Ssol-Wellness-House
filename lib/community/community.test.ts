@@ -94,15 +94,15 @@ describe("글 입력", () => {
     assert.equal(parsePostInput(base, { staff: true }).ok, false);
     assert.equal(parsePostInput({ ...base, head: "saju" }, { staff: false }).ok, true);
   });
-  test("#오늘의쏠톡 등극: 따봉 5개 이상 또는 댓글 10개 이상, 더 빠른 시각", () => {
-    assert.equal(crownReached({ likes: 5, comments: 0 }), true);
-    assert.equal(crownReached({ likes: 4, comments: 9 }), false);
-    assert.equal(crownReached({ likes: 0, comments: 10 }), true);
-    const cs = Array.from({ length: 12 }, (_, i) => `2026-12-02T0${Math.floor(i / 6)}:${String((i % 6) * 10).padStart(2, "0")}:00Z`);
-    assert.equal(crownTime([], cs), new Date(cs[9]).toISOString());
-    assert.equal(crownTime([["2026-12-02T00:05:00Z", 22]], cs), "2026-12-02T00:05:00.000Z");
-    assert.equal(crownTime([["2026-12-02T00:05:00Z", 3], ["2026-12-02T00:07:00Z", 1]], cs.slice(0, 9)), null);
-    assert.equal(crownTime([["2026-12-02T00:05:00Z", 3], ["2026-12-02T00:07:00Z", 2]], []), "2026-12-02T00:07:00.000Z");
+  test("#오늘의쏠톡 등극: 따봉 11개 이상 그리고 댓글 11개 이상, 둘 다 채운 시각", () => {
+    assert.equal(crownReached({ likes: 11, comments: 11 }), true);
+    assert.equal(crownReached({ likes: 30, comments: 10 }), false);
+    assert.equal(crownReached({ likes: 5, comments: 40 }), false);
+    const cs = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(2026, 11, 2, 0, i * 10)).toISOString());
+    assert.equal(crownTime([["2026-12-02T00:05:00Z", 22]], cs), cs[10]); // 따봉은 먼저, 11번째 댓글 때 등극
+    assert.equal(crownTime([["2026-12-02T03:00:00Z", 22]], cs), "2026-12-02T03:00:00.000Z"); // 댓글이 먼저면 따봉이 찬 때
+    assert.equal(crownTime([["2026-12-02T00:05:00Z", 10]], cs), null); // 따봉 10개는 부족
+    assert.equal(crownTime([["2026-12-02T00:05:00Z", 22]], cs.slice(0, 10)), null); // 댓글 10개는 부족
   });
   test("제목 50자·주제 확인·태그 정리", () => {
     assert.equal(parsePostInput({ head: "tarot", topic: "work", title: "가".repeat(51), body: "x" }, { staff: false }).ok, false);

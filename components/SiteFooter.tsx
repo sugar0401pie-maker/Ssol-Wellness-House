@@ -7,7 +7,8 @@ export default function SiteFooter({ extra }: { extra?: React.ReactNode } = {}) 
   return (
     <footer className="mt-8 text-center text-[11px] leading-5 text-slate-400">
       <p>
-        <a href="https://ssolwellness.com" target="_blank" rel="noreferrer" className="text-navy underline">
+        {/* 대표님 2026-12-02: 메인 사이트(www.ssolwellnesshouse.com)로 */}
+        <a href="https://www.ssolwellnesshouse.com" target="_blank" rel="noreferrer" className="text-navy underline">
           by 쏠 웰니스 하우스
         </a>
       </p>

@@ -15,7 +15,7 @@ async function api(init?: RequestInit, query = ""): Promise<Response> {
 
 type Flag = { id: string; target_kind: string; target_id: string; post_id: string; source: string; category: string; level: "low" | "mid" | "high" | "crisis"; created_at: string; postN: number | null; postTitle: string; postStatus: string | null; excerpt: string };
 type Draft = { id: string; post_id: string; role: Role; branch_code: string | null; draft_body: string; postN: number | null; postTitle: string; postBody: string };
-type PostRow = { id: string; n: number; head: string; topic: string; title: string; status: string; safety_flag: string | null; author_kind: string; author_ip: string | null; authorCode: string | null; report_count: number; like_count: number; like_adjust: number; comment_count: number; pinned_until: string | null; created_at: string };
+type PostRow = { id: string; n: number; head: string; topic: string; title: string; status: string; safety_flag: string | null; author_kind: string; author_ip: string | null; authorCode: string | null; report_count: number; like_count: number; like_adjust: number; comment_count: number; pinned_until: string | null; crowned_at: string | null; crown_locked: boolean; created_at: string };
 type Data = {
   flags: Flag[];
   drafts: Draft[];
@@ -133,7 +133,7 @@ export default function AdminCommunity({ onNeedPassword }: { onNeedPassword: () 
             <li key={p.id} className="py-2.5 text-[13px]">
               <p><a href={`/community/${p.n}`} target="_blank" rel="noreferrer" className="underline">#{p.n} {p.title}</a></p>
               <p className="text-[12px] text-slate-500">
-                {headLabel(p.head)} · {STATUS_KO[p.status]}{p.safety_flag ? " · 위기 표현(검색 제외)" : ""} · {p.author_kind === "staff" ? "운영진" : p.authorCode ?? "-"} · 신고 {p.report_count} · 따봉 {p.like_count}{p.like_adjust ? `(+조정 ${p.like_adjust})` : ""} · 댓글 {p.comment_count}{p.pinned_until && new Date(p.pinned_until) > new Date() ? " · 📌고정" : ""}
+                {headLabel(p.head)} · {STATUS_KO[p.status]}{p.safety_flag ? " · 위기 표현(검색 제외)" : ""} · {p.author_kind === "staff" ? "운영진" : p.authorCode ?? "-"} · 신고 {p.report_count} · 따봉 {p.like_count}{p.like_adjust ? `(+조정 ${p.like_adjust})` : ""} · 댓글 {p.comment_count}{p.pinned_until && new Date(p.pinned_until) > new Date() ? " · 📌고정" : ""}{p.crowned_at ? (new Date(p.crowned_at) > new Date() ? ` · 🔥오늘의쏠톡 예정(${new Date(p.crowned_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })})` : " · 🔥오늘의쏠톡") : ""}{p.crown_locked ? "(직접)" : ""}{new Date(p.created_at) > new Date() ? " · ⏰예약 글" : ""}
               </p>
               {revealed[p.id] && <p className="text-[12px] text-slate-700">작성자: {revealed[p.id]}</p>}
               <div className="mt-1 flex flex-wrap gap-1.5">
@@ -141,6 +141,7 @@ export default function AdminCommunity({ onNeedPassword }: { onNeedPassword: () 
                 {p.status !== "hidden" && <button className={btn} onClick={() => act({ action: "post_status", id: p.id, status: "hidden" })}>숨김</button>}
                 {p.status !== "deleted" && <button className={btn} onClick={() => act({ action: "post_status", id: p.id, status: "deleted" })}>삭제</button>}
                 <button className={btn} onClick={() => act({ action: "pin", id: p.id, on: !(p.pinned_until && new Date(p.pinned_until) > new Date()) })}>{p.pinned_until && new Date(p.pinned_until) > new Date() ? "고정 해제" : "오늘 하루 고정"}</button>
+                <button className={btn} onClick={() => act({ action: "crown", id: p.id, on: !p.crowned_at }, p.crowned_at ? "#오늘의쏠톡에서 내렸어요." : "#오늘의쏠톡으로 올렸어요.")}>{p.crowned_at ? "오늘의쏠톡 내리기" : "오늘의쏠톡 올리기"}</button>
                 <button className={btn} onClick={() => { const d = window.prompt("따봉 조절 수(예: 5 또는 -2)"); if (!d) return; const reason = window.prompt("사유(선택)") ?? ""; void act({ action: "like_adjust", id: p.id, kind: "post", delta: Number(d), reason }, "조절했어요(기록에 남아요)."); }}>따봉 조절</button>
                 {p.author_kind === "member" && <button className={btn} onClick={async () => { const r = await act({ action: "reveal_author", id: p.id, kind: "post" }, "작성자를 확인했어요(열람 기록에 남아요)."); if (r) setRevealed((s) => ({ ...s, [p.id]: `${r.email ?? "(이메일 없음)"} · IP ${r.ip ?? "-"}` })); }}>작성자 확인</button>}
                 {p.author_kind === "member" && <button className={btn} onClick={() => { const d = window.prompt("글쓰기 제한 일수(0 = 무기한)", "7"); if (d === null) return; void act({ action: "ban_post_author", id: p.id, kind: "post", days: Number(d) }, "글쓰기 제한을 걸었어요."); }}>글쓰기 제한</button>}

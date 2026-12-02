@@ -24,7 +24,20 @@ type Data = {
   examples: { id: string; kind: string; role: string | null; body: string; note: string | null; source: string }[];
   metrics: { pending: number; approved: number; edited: number; deleted: number; approvalRate: number | null; editRate: number | null };
   settings: { captureMode: boolean; aiAutoPublish: boolean; wordlist: string[]; toneGuide: string };
+  schedule: Schedule;
 };
+type Schedule = {
+  now: string;
+  posted: number;
+  scheduled: number;
+  commentsPosted: number;
+  commentsScheduled: number;
+  notShown: { id: string; n: number; title: string; status: string; at: string }[];
+  upcoming: { id: string; n: number; title: string; status: string; at: string; comments: number }[];
+  byDay: { day: string; posted: number; scheduled: number }[];
+};
+type EditPost = { id: string; n: number; head: string | null; topic: string | null; title: string; body: string; tags: string[]; status: string; is_notice: boolean; created_at: string };
+const kstTime = (iso: string) => new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" });
 
 const box = "rounded-2xl border border-line bg-white p-5";
 const btn = "rounded-lg border border-line px-2.5 py-1 text-[12.5px] text-slate-700";
@@ -39,6 +52,13 @@ export default function AdminCommunity({ onNeedPassword }: { onNeedPassword: () 
   const [statusFilter, setStatusFilter] = useState("");
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [revealed, setRevealed] = useState<Record<string, string>>({});
+  // 글 수정(대표님 12-02: 관리자는 어떤 글이든). 글 화면의 "관리자 수정"은 /admin/community?edit=<번호>로 온다.
+  const [editN, setEditN] = useState<number | null>(() => {
+    if (typeof window === "undefined") return null;
+    const n = Number(new URLSearchParams(window.location.search).get("edit"));
+    return Number.isInteger(n) && n > 0 ? n : null;
+  });
+  const openEdit = (n: number) => { setEditN(n); setTimeout(() => document.getElementById("post-edit")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); };
 
   const load = useCallback(async () => {
     setErr("");
@@ -76,6 +96,10 @@ export default function AdminCommunity({ onNeedPassword }: { onNeedPassword: () 
           <label className="flex items-center gap-2"><input type="checkbox" checked={data.settings.aiAutoPublish} onChange={(e) => act({ action: "settings", aiAutoPublish: e.target.checked })} />AI 댓글 자동 게재(문제 없는 글만)</label>
         </div>
       </div>
+
+      <ScheduleView s={data.schedule} onShow={(id) => act({ action: "post_status", id, status: "public" }, "게재했어요.")} onEdit={openEdit} />
+
+      <PostEditor n={editN} onPick={openEdit} onClose={() => setEditN(null)} onSave={(b) => act(b, "수정했어요.")} onNeedPassword={onNeedPassword} />
 
       <div className={box}>
         <h3 className="text-[14px] font-medium text-slate-800">알림함 ({data.flags.length})</h3>
@@ -137,6 +161,7 @@ export default function AdminCommunity({ onNeedPassword }: { onNeedPassword: () 
               </p>
               {revealed[p.id] && <p className="text-[12px] text-slate-700">작성자: {revealed[p.id]}</p>}
               <div className="mt-1 flex flex-wrap gap-1.5">
+                <button className={btn} onClick={() => openEdit(p.n)}>수정</button>
                 {p.status !== "public" && <button className={btn} onClick={() => act({ action: "post_status", id: p.id, status: "public" })}>게재</button>}
                 {p.status !== "hidden" && <button className={btn} onClick={() => act({ action: "post_status", id: p.id, status: "hidden" })}>숨김</button>}
                 {p.status !== "deleted" && <button className={btn} onClick={() => act({ action: "post_status", id: p.id, status: "deleted" })}>삭제</button>}
@@ -263,6 +288,138 @@ function StaffWrite({ onSubmit }: { onSubmit: (b: Record<string, unknown>) => Pr
           if (ok) { setTitle(""); setBody(""); setTags(""); }
         }}>올리기</button>
       </div>
+    </div>
+  );
+}
+
+// ───── 예약 현황(대표님 12-02) ─────
+// 글·댓글은 게시 시각이 되면 저절로 보인다(따로 도는 작업이 없어 "올리다 실패"가 생기지 않는다).
+// 시각이 지났는데 공개가 아닌 글(보류·숨김·삭제)만 따로 모아 "게재"로 다시 올릴 수 있게 한다.
+function ScheduleView({ s, onShow, onEdit }: { s: Schedule; onShow: (id: string) => void; onEdit: (n: number) => void }) {
+  const next = s.upcoming[0];
+  return (
+    <div className={box}>
+      <h3 className="text-[14px] font-medium text-slate-800">예약 현황</h3>
+      <p className="mt-1 text-[12px] text-slate-500">게시 시각이 되면 저절로 보여요. 따로 돌아가는 작업이 없어서 “올리다 실패”는 생기지 않아요. 시각이 지났는데 안 보이는 글은 아래 빨간 칸에 모여요.</p>
+      <div className="mt-3 grid grid-cols-2 gap-2 text-[13px] sm:grid-cols-4">
+        <Stat label="올라간 글" value={s.posted} />
+        <Stat label="예약된 글" value={s.scheduled} />
+        <Stat label="올라간 댓글" value={s.commentsPosted} />
+        <Stat label="예약된 댓글" value={s.commentsScheduled} />
+      </div>
+      {next && <p className="mt-2 text-[12.5px] text-slate-600">다음 글: <b>#{next.n}</b> {next.title} · {kstTime(next.at)}</p>}
+      {s.notShown.length > 0 && (
+        <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3">
+          <p className="text-[13px] font-medium text-red-700">시각이 지났는데 안 보이는 글 {s.notShown.length}개</p>
+          <ul className="mt-1 space-y-1 text-[12.5px]">
+            {s.notShown.map((p) => (
+              <li key={p.id} className="flex items-center justify-between gap-2">
+                <span className="min-w-0 truncate">#{p.n} {p.title} · {STATUS_KO[p.status] ?? p.status} · {kstTime(p.at)}</span>
+                <span className="flex shrink-0 gap-1">
+                  <button className={btn} onClick={() => onEdit(p.n)}>수정</button>
+                  <button className={btn} onClick={() => onShow(p.id)}>게재(다시 올리기)</button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <table className="mt-3 w-full text-left text-[12.5px]">
+        <thead className="text-slate-500"><tr><th className="py-1 font-normal">날짜</th><th className="py-1 font-normal">올라감</th><th className="py-1 font-normal">예약</th></tr></thead>
+        <tbody>
+          {s.byDay.map((d) => (
+            <tr key={d.day} className="border-t border-line"><td className="py-1">{d.day.slice(5).replace("-", "/")}</td><td className="py-1">{d.posted}</td><td className={`py-1 ${d.scheduled ? "font-medium text-navy" : "text-slate-400"}`}>{d.scheduled}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <details className="mt-3">
+        <summary className="cursor-pointer text-[13px] text-navy">예약된 글 전체 보기 ({s.upcoming.length})</summary>
+        <ul className="mt-2 max-h-96 divide-y divide-line overflow-y-auto text-[12.5px]">
+          {s.upcoming.map((p) => (
+            <li key={p.id} className="flex items-center justify-between gap-2 py-1.5">
+              <span className="min-w-0 truncate"><span className="text-slate-500">{kstTime(p.at)}</span> · #{p.n} {p.title} · 댓글 {p.comments}{p.status !== "public" ? ` · ${STATUS_KO[p.status] ?? p.status}` : ""}</span>
+              <button className={btn} onClick={() => onEdit(p.n)}>수정</button>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded-xl border border-line p-2.5">
+      <p className="text-[11.5px] text-slate-500">{label}</p>
+      <p className="text-[18px] font-medium text-navy">{value.toLocaleString("ko-KR")}</p>
+    </div>
+  );
+}
+
+// ───── 글 수정(대표님 12-02: 관리자는 어떤 글이든) ─────
+// 제목·본문·말머리·소주제·태그만 바꾼다. 글쓴이·게시 시각·상태·사진은 그대로. 바꾸면 열람 기록에 남는다.
+function PostEditor({ n, onPick, onClose, onSave, onNeedPassword }: { n: number | null; onPick: (n: number) => void; onClose: () => void; onSave: (b: Record<string, unknown>) => Promise<Record<string, unknown> | null>; onNeedPassword: () => void }) {
+  const [input, setInput] = useState("");
+  const [post, setPost] = useState<EditPost | null>(null);
+  const [form, setForm] = useState({ title: "", body: "", topic: "", head: "", tags: "" });
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const field = "w-full rounded-lg border border-line px-2 py-1.5 text-[13px]";
+
+  useEffect(() => {
+    if (!n) return;
+    let live = true;
+    void (async () => {
+      setErr("");
+      const res = await api(undefined, `?edit=${n}`);
+      if (res.status === 401) { onNeedPassword(); return; }
+      const b = await res.json().catch(() => ({}));
+      if (!live) return;
+      if (!res.ok) { setPost(null); setErr((b as { error?: string }).error ?? "불러오지 못했어요."); return; }
+      const p = (b as { post: EditPost }).post;
+      setPost(p);
+      setForm({ title: p.title, body: p.body, topic: p.topic ?? "", head: p.head ?? "", tags: (p.tags ?? []).join(", ") });
+    })();
+    return () => { live = false; };
+  }, [n, onNeedPassword]);
+
+  return (
+    <div className={box} id="post-edit">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-[14px] font-medium text-slate-800">글 수정</h3>
+        {n && <button className={btn} onClick={() => { setPost(null); onClose(); }}>닫기</button>}
+      </div>
+      <form className="mt-2 flex gap-1.5" onSubmit={(e) => { e.preventDefault(); const v = Math.trunc(Number(input)); if (v > 0) onPick(v); }}>
+        <input value={input} onChange={(e) => setInput(e.target.value)} inputMode="numeric" placeholder="글 번호" className="w-28 rounded-lg border border-line px-2 py-1.5 text-[13px]" />
+        <button className={btn}>불러오기</button>
+        <span className="self-center text-[12px] text-slate-500">글 목록·예약 현황의 “수정” 버튼으로도 열려요.</span>
+      </form>
+      {err && <p className="mt-2 text-[13px] text-red-600">{err}</p>}
+      {n && post && post.n === n && (
+        <div className="mt-3 grid gap-1.5">
+          <p className="text-[12.5px] text-slate-500">
+            <a href={`/community/${post.n}`} target="_blank" rel="noreferrer" className="underline">#{post.n}</a> · {STATUS_KO[post.status] ?? post.status}{post.is_notice ? " · 공지" : ""} · 게시 {kstTime(post.created_at)}{new Date(post.created_at) > new Date() ? " (예약)" : ""}
+          </p>
+          <div className="flex gap-1.5">
+            <select value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} className={field}>
+              <option value="">말머리 없음</option>
+              {TOPICS.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
+            </select>
+            <select value={form.head} onChange={(e) => setForm({ ...form, head: e.target.value })} className={field}>
+              <option value="">소주제 없음</option>
+              {HEADS.map((h) => <option key={h.key} value={h.key}>{h.label}</option>)}
+            </select>
+          </div>
+          <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} maxLength={50} placeholder="제목(50자)" className={field} />
+          <textarea value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} rows={12} placeholder="본문" className={field} />
+          <input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="태그(쉼표로 나눔, 10개까지)" className={field} />
+          <button className={primary} disabled={busy} onClick={async () => {
+            setBusy(true);
+            await onSave({ action: "edit_post", id: post.id, title: form.title, body: form.body, topic: form.topic || null, head: form.head || null, tags: form.tags.split(",").map((t) => t.trim()).filter(Boolean) });
+            setBusy(false);
+          }}>저장</button>
+        </div>
+      )}
     </div>
   );
 }

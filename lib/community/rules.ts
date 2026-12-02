@@ -109,14 +109,15 @@ export function parseCommentBody(raw: unknown): { ok: true; value: string } | { 
 // 글쓰기 제한(관리자): until 없으면 무기한
 export const isBanned = (ban: { until_at: string | null } | null | undefined, now: Date): boolean => !!ban && (!ban.until_at || new Date(ban.until_at) > now);
 
-// #오늘의쏠톡 등극(대표님 12-02): 따봉 5개 이상 또는 댓글 10개 이상. 회원에게는 따로 안내하지 않는다.
-export const CROWN_LIKES = 5;
-export const CROWN_COMMENTS = 10;
-export const crownReached = (p: { likes: number; comments: number }): boolean => p.likes >= CROWN_LIKES || p.comments >= CROWN_COMMENTS;
+// #오늘의쏠톡 등극: 따봉 11개 이상 그리고 댓글 11개 이상(첫 게시글 엑셀의 "따봉 10 초과 + 댓글 10 초과", 대표님 12-02 — 같은 날 처음 정한
+// "따봉 5개 이상 또는 댓글 10개 이상"이 너무 쉽게 올라가서 바꿈). 운영진은 관리자 화면에서 직접 올리거나 내릴 수 있다(crown_locked). 회원에게 안내하지 않는다.
+export const CROWN_LIKES = 11;
+export const CROWN_COMMENTS = 11;
+export const crownReached = (p: { likes: number; comments: number }): boolean => p.likes >= CROWN_LIKES && p.comments >= CROWN_COMMENTS;
 // 목록 맨 위(공지 아래)에 먼저 보이는 #오늘의쏠톡 수
 export const CROWN_SHOWN = 3;
 
-// 따봉·댓글이 생긴 시각들로 등극 시각 계산 — 따봉 5번째가 된 때와 댓글 10번째가 된 때 중 빠른 쪽. 안 되면 null.
+// 따봉·댓글이 생긴 시각들로 등극 시각 계산 — 따봉이 기준 수가 된 때와 댓글이 기준 수가 된 때 중 늦은 쪽(둘 다 채워야 함). 안 되면 null.
 // likeEvents: [시각, 더해진 수](운영 조절은 여러 개가 한 번에 더해질 수 있음), commentTimes: 댓글 시각.
 export function crownTime(likeEvents: readonly (readonly [string, number])[], commentTimes: readonly string[]): string | null {
   const t = (x: string) => new Date(x).getTime();
@@ -128,8 +129,8 @@ export function crownTime(likeEvents: readonly (readonly [string, number])[], co
   }
   const cs = [...commentTimes].map(t).sort((a, b) => a - b);
   const byComments = cs.length >= CROWN_COMMENTS ? cs[CROWN_COMMENTS - 1] : null;
-  const best = [byLikes, byComments].filter((x): x is number => x !== null);
-  return best.length ? new Date(Math.min(...best)).toISOString() : null;
+  if (byLikes === null || byComments === null) return null;
+  return new Date(Math.max(byLikes, byComments)).toISOString();
 }
 
 // 고정: 이 시각까지 맨 위

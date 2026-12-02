@@ -6,14 +6,14 @@ import { todayKeyKST } from "@/lib/safety/dailyLimit";
 import { CHALLENGE_DAYS, METHODS, deriveView, keepInHistory, normalizeMemo, startDayFor, type Challenge, type Checkin, type Method } from "@/lib/challenge/state";
 import { DEFAULT_THEME, isThemeKey } from "@/lib/challenge/themes";
 import { ENGINE_KEY, TAROT_KEY, planOf, themePlan, type PlanView } from "@/lib/challenge/planView";
-import { engineChallenge, tarotChallenge } from "@/lib/challenge/enginePlan";
+import { engineChallenge, receivedChallenges, tarotChallenge } from "@/lib/challenge/enginePlan";
 import { safeResultId } from "@/lib/challenge/testEntry";
 import { isLanternOpen, lanternPeriod } from "@/lib/lantern/config";
 import { loadAccessStatus } from "@/lib/billing/loadAccess";
 import { REWARD_DAYS, rewardMinStart } from "@/lib/challenge/reward";
 
 // 작심삼일 챌린지(갓생러모임, 요청문 v1.9.4 3·9·13장). 날짜는 서버의 한국 날짜만 믿는다(기기 시계 무시).
-// GET: 지금 챌린지·기록·리워드를 받았는지 · POST {op}: start(시작) · checkin(오늘 저장 — 메모·행동·방식, 사진은 서버에 안 올림) · restart(또심삼일·다시 시작 → 기록으로).
+// GET: 지금 챌린지·기록·리워드를 받았는지 · POST {op}: start(시작) · checkin(오늘 저장 — 메모·행동·방식, 사진은 서버에 안 올림) · restart(또심삼일·다시 시작 → 기록으로) · switch(하던 챌린지를 그만두고 다른 챌린지 고르기).
 // 리워드: 처음 3번을 채운 순간 challenge_rewards에 계정당 한 줄(기본 키) → 쏘웰라 7일권 지급(2026-11-26, grantReward).
 // 오늘 전에 이미 3번을 채운 계정도 챌린지 화면을 열 때(GET) 아직 안 받았으면 같은 함수로 받는다.
 export const runtime = "nodejs";
@@ -121,8 +121,8 @@ export async function GET(req: NextRequest) {
     }
     const s = await loadState(admin, a.userId, todayKeyKST());
     // 시작 전이면 첫 화면에 어떤 길을 먼저 보여 줄지: 타로 계획이 있으면 tarot · 질문 3개 답이 있으면 me · 없으면 질문 3개 권유
-    const suggest = s.view.kind === "pre" ? await suggestFor(admin, a.userId) : null;
-    return NextResponse.json({ ok: true, ...s, suggest });
+    const [suggest, received] = await Promise.all([s.view.kind === "pre" ? suggestFor(admin, a.userId) : Promise.resolve(null), receivedChallenges(admin, a.userId)]);
+    return NextResponse.json({ ok: true, ...s, suggest, received });
   } catch (e) {
     console.error("챌린지 불러오기 실패:", (e as Error).message);
     return fail("챌린지를 불러오지 못했어요. 잠시 후 다시 열어 주세요.");
@@ -196,7 +196,22 @@ export async function POST(req: NextRequest) {
         .eq("id", c.id)
         .is("closed_at", null);
       if (error) throw new Error(error.code);
-      return NextResponse.json({ ok: true, ...(await loadState(admin, a.userId, today)) });
+      return NextResponse.json({ ok: true, ...(await loadState(admin, a.userId, today)), received: await receivedChallenges(admin, a.userId) });
+    }
+
+    // 다른 챌린지 하기(대표님 2026-12-02): 하던 챌린지를 그만두고 새로 고르기 — 지금까지 한 날은 기록에 남고, 새 챌린지는 1일차부터.
+    // 이미 3일을 채운 챌린지면 완료(done)로, 아니면 그만둠(status expired · end_reason quit)으로 닫는다. 리워드에는 영향 없음.
+    if (body?.op === "switch") {
+      const c = s.current;
+      if (!c) return NextResponse.json({ ok: true, ...s });
+      const done = s.view.kind === "complete";
+      const { error } = await admin
+        .from("challenges")
+        .update({ closed_at: new Date().toISOString(), status: done ? "done" : "expired", ended_day: c.endedDay ?? today, end_reason: done ? "done" : s.view.kind === "expired" ? "expired" : "quit" })
+        .eq("id", c.id)
+        .is("closed_at", null);
+      if (error) throw new Error(error.code);
+      return NextResponse.json({ ok: true, ...(await loadState(admin, a.userId, today)), received: await receivedChallenges(admin, a.userId) });
     }
 
     return fail("알 수 없는 요청이에요.", 400);

@@ -94,3 +94,17 @@ export function interpretationPages(items: Insight[], growth: string[], name: st
   }
   return pages;
 }
+
+// 채팅 첫 화면 카드(대표님 12-02 "한 번이라도 대화가 있는 사람은 나오면 좋겠음"): 최근 대화 기준 마음이 없으면,
+// 대화에서 한 번이라도 비친 마음(점수 기준 없이, 거절·민감 표시는 빼고)을 가장 최근 것부터. 그래도 없으면 null.
+export function chatCardInsight(states: StateLite[], texts: Record<string, RootText>): Insight | null {
+  const strict = latestTalkInsight(states, texts);
+  if (strict) return strict;
+  const loose = states
+    .filter((s) => s.status in RANK && s.score > 0)
+    .filter((s) => { const t = texts[s.root_id]; return !!t && !t.sensitive && t.report.trim().length > 0; })
+    .map((s) => ({ s, at: lastTalkAt(s) }))
+    .filter((x): x is { s: StateLite; at: string } => !!x.at)
+    .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : b.s.score - a.s.score));
+  return loose.length ? toInsight(loose[0].s, texts) : null;
+}

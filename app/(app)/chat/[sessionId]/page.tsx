@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import ChatApp from "@/components/chat/ChatApp";
 
-export const metadata = { title: "쏘웰라 | 쏠 웰니스 하우스" };
+export const metadata = { title: "쏘웰라 AI | 쏠 웰니스 하우스" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

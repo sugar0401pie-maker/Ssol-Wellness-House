@@ -17,7 +17,7 @@ test("만료일은 한국 날짜로(UTC 밤 → 한국 다음 날)", () => {
 });
 
 test("지급 문구", () => {
-  assert.equal(rewardGrantedLine("2026-12-03T05:00:00.000Z"), "리워드로 쏘웰라 7일권을 드렸어요! 12월 3일까지 쏘웰라와 이야기할 수 있어요.");
-  assert.equal(rewardGrantedLine(null), "리워드로 쏘웰라 7일권을 드렸어요!");
+  assert.equal(rewardGrantedLine("2026-12-03T05:00:00.000Z"), "리워드로 쏘웰라 AI 7일권을 드렸어요! 12월 3일까지 쏘웰라 AI와 이야기할 수 있어요.");
+  assert.equal(rewardGrantedLine(null), "리워드로 쏘웰라 AI 7일권을 드렸어요!");
   assert.match(REWARD_PROMISE, /7일권/);
 });

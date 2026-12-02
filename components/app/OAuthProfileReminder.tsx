@@ -22,7 +22,7 @@ export default function OAuthProfileReminder({
           </button>
         </div>
         <p className="text-center text-[15px] leading-7 text-foreground">
-          쏘웰라에게 당신에 대해 조금만 더 알려주세요.
+          쏘웰라 AI에게 당신에 대해 조금만 더 알려주세요.
           <br />
           <br />
           1분만 시간내서 추가 정보를 작성해주시겠어요?

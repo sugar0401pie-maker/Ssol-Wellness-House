@@ -23,12 +23,17 @@ export default function SiteFooter({ extra }: { extra?: React.ReactNode } = {}) 
         {/* 2026-11-05: 검색·AI 크롤러가 소개 페이지를 찾을 수 있게 하는 링크. /legal은 서버가 이 푸터를 글자로 내려보내므로 여기서 /about으로 이어진다(소개 페이지는 사이트맵에 없다).
             2026-11-23 대표님 요청으로 약관 링크와 같은 줄에 둔다. */}
         <a href="/about" className="text-navy underline">
-          쏘웰라 소개
+          쏘웰라 AI 소개
         </a>{" "}
         ·{" "}
         {/* 2026-11-25 대표님 요청: 고민 타파를 쏘웰라 소개처럼 로그인 없이 보이는 게시판으로(/board). */}
         <Link href="/board" className="text-navy underline">
           고민 타파
+        </Link>{" "}
+        ·{" "}
+        {/* 2026-11-30 대표님: 쏘웰라 소개처럼 첫 화면 맨 아래 줄에 쏠마을 입구 */}
+        <Link href="/community" className="text-navy underline">
+          쏠마을
         </Link>
         {extra}
       </p>

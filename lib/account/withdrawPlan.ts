@@ -29,12 +29,12 @@ export const PROFILE_RESET = {
 } as const;
 
 // 팝업 문장(대표님 확인용 초안 — 2026-11-19).
-export const WITHDRAW_DONE_TEXT = "정상적으로 탈퇴 처리 되었습니다. 그동안 쏘웰라AI를 이용해주셔서 감사합니다.";
+export const WITHDRAW_DONE_TEXT = "정상적으로 탈퇴 처리 되었습니다. 그동안 쏘웰라 AI를 이용해주셔서 감사합니다.";
 export function withdrawNotice(nickname: string | null | undefined): string {
-  return `회원 탈퇴 시 쏘웰라AI에 저장된 ${nickname?.trim() ? `${nickname.trim()}님` : "회원님"}의 정보가 삭제됩니다.`;
+  return `회원 탈퇴 시 쏘웰라 AI에 저장된 ${nickname?.trim() ? `${nickname.trim()}님` : "회원님"}의 정보가 삭제됩니다.`;
 }
 export const WITHDRAW_DETAILS: readonly string[] = [
-  "삭제되는 정보: 쏘웰라와 나눈 대화, 대화로 파악한 경향과 해석 기록, 온보딩 답변, 연습 기록, 쏘웰라에 입력한 내 정보(이름·닉네임·연락처·주소 등)",
+  "삭제되는 정보: 쏘웰라 AI와 나눈 대화, 대화로 파악한 경향과 해석 기록, 온보딩 답변, 연습 기록, 쏘웰라 AI에 입력한 내 정보(이름·닉네임·연락처·주소 등)",
   "남는 정보: 결제 기록은 개인정보 처리방침에 따라 전자상거래법상 보존 기간(대금결제 기록 5년) 동안 보관한 뒤 파기됩니다.",
   "같은 계정으로 이용하신 쏠 웰니스 하우스 심리테스트·타로 결과는 그대로 남습니다.",
   "삭제된 정보는 다시 되돌릴 수 없습니다.",

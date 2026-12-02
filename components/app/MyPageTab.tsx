@@ -114,7 +114,7 @@ export default function MyPageTab({ panel = null }: { panel?: MyPagePanel | null
   const [testGroups, setTestGroups] = useState<TestGroup[] | null>(null);
   const [billing, setBilling] = useState<BillingStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [open, setOpen] = useState<"type" | "insights" | "info" | "billing" | "onboarding" | "counselor" | "feedback" | "help" | null>(null);
+  const [open, setOpen] = useState<"type" | "insights" | "info" | "billing" | "onboarding" | "counselor" | "community" | "feedback" | "help" | null>(null);
   const [group, setGroup] = useState<"me" | "tests" | null>(null); // 2026-11-24: '내 정보'·'내 테스트' 묶음
   const helpOpenedRef = useRef(false);
 
@@ -302,7 +302,7 @@ export default function MyPageTab({ panel = null }: { panel?: MyPagePanel | null
                     </p>
                   ) : (
                     <p>
-                      채팅 무료체험 만료일: {formatDateTimeKR(billing.trialEndsAt)} (쏘웰라에 처음 들어온 날로부터 +{billing.trialDays}일,
+                      채팅 무료체험 만료일: {formatDateTimeKR(billing.trialEndsAt)} (쏘웰라 AI에 처음 들어온 날로부터 +{billing.trialDays}일,
                       그날 포함 — 심층보고서가 있으면 7일, 없으면 3일이에요)
                     </p>
                   )}
@@ -408,6 +408,17 @@ export default function MyPageTab({ panel = null }: { panel?: MyPagePanel | null
           </GroupRow>
 
 
+          {/* 2026-11-30 대표님: 쏠마을(익명 커뮤니티) 메뉴 */}
+          <SectionRow
+            title="쏠마을"
+            open={open === "community"}
+            onToggle={() => setOpen(open === "community" ? null : "community")}
+          >
+            <p>사주, 별자리, 타로, 일상 고민을 캐릭터 이름으로 익명으로 나누는 쏘웰라 AI 커뮤니티예요.</p>
+            <Link href="/community" className="mt-3 inline-flex h-10 items-center rounded-xl bg-navy px-4 text-[14px] font-medium text-white">
+              쏠마을 가기
+            </Link>
+          </SectionRow>
           <SectionRow
             title="웰니스 상담 신청하기"
             open={open === "counselor"}
@@ -458,8 +469,8 @@ export default function MyPageTab({ panel = null }: { panel?: MyPagePanel | null
         )}
       </div>
       <p className="px-4 pt-4 text-[12px] leading-5 text-slate-600">
-        쏘웰라는 일상의 고민과 생각을 편하게 털어놓는 공간입니다. 우리 서비스는 진료 또는 진단을 대신할 수 없기 때문에 더 큰 힘듦과 불안을 느끼는 분들께는
-        부족할 수 있어요. 쏘웰라가 해결하기 어려운 고민을 가진 분께는 한국생명존중희망재단에서 운영하는 &lsquo;
+        쏘웰라 AI는 일상의 고민과 생각을 편하게 털어놓는 공간입니다. 우리 서비스는 진료 또는 진단을 대신할 수 없기 때문에 더 큰 힘듦과 불안을 느끼는 분들께는
+        부족할 수 있어요. 쏘웰라 AI가 해결하기 어려운 고민을 가진 분께는 한국생명존중희망재단에서 운영하는 &lsquo;
         <a href={MADLAN_URL} target="_blank" rel="noreferrer" className="underline underline-offset-2">
           마들랜
         </a>

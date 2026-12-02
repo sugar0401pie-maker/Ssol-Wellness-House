@@ -53,7 +53,7 @@ export function sowellaChallengeUrl(resultId: string, base = process.env.NEXT_PU
   return `${base.replace(/\/+$/, "")}/challenge?from=saju&result=${encodeURIComponent(resultId)}`;
 }
 
-/** 쏘웰라AI 풍등 날리기로 넘어가는 주소(대표님 2026-11-30: 14쪽 풍등 배너를 누르면 바로). 쏠 타로와 같은 모양(/lantern?from=…&result=…). */
+/** 쏘웰라 AI 풍등 날리기로 넘어가는 주소(대표님 2026-11-30: 14쪽 풍등 배너를 누르면 바로). 쏠 타로와 같은 모양(/lantern?from=…&result=…). */
 export function sowellaLanternUrl(resultId: string, base = process.env.NEXT_PUBLIC_SOWELLA_URL || "https://app.ssolwellnesshouse.com") {
   return `${base.replace(/\/+$/, "")}/lantern?from=saju&result=${encodeURIComponent(resultId)}`;
 }

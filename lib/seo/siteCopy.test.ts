@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { HOME_CRAWLER_INTRO, OG_DESCRIPTION, OG_TITLE, SITE_DESCRIPTION, SITE_TITLE, homeJsonLd } from "./siteCopy.ts";
+import { HOME_CRAWLER_INTRO, OG_DESCRIPTION, OG_TITLE, SITE_DESCRIPTION, SITE_TITLE, homeJsonLd, orgJsonLd } from "./siteCopy.ts";
 import { currentPrice, isPromoActive } from "../billing/pricing.ts";
 import * as C from "../about/content.ts";
 import { TEST_PAGES } from "../about/testPages.ts";
@@ -41,4 +41,15 @@ test("홈 구조화 데이터: 설명은 검색 설명과 같고, 날짜·가격
   const s = JSON.stringify(ld);
   assert.doesNotMatch(s, /offers|price|date|\d{4}[-.]\d{2}/i);
   assert.doesNotThrow(() => JSON.parse(s));
+});
+
+test("브랜드 구조화 데이터: 이름 쏘웰라 AI, 다른 이름 Ssowella AI, sameAs X·앱 주소, 운영사와 연결(12-02)", () => {
+  const app = homeJsonLd();
+  const org = orgJsonLd();
+  assert.equal(app["@type"], "SoftwareApplication");
+  assert.equal(app.name, "쏘웰라 AI");
+  assert.ok(app.alternateName.includes("Ssowella AI"));
+  assert.deepEqual(app.sameAs, ["https://x.com/ssowella_ai", "https://app.ssolwellnesshouse.com"]);
+  assert.equal(org["@type"], "Organization");
+  assert.equal(app.publisher["@id"], org["@id"]);
 });

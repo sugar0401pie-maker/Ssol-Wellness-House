@@ -619,7 +619,7 @@ export default function ChatApp({ initialSessionId, openHistoryOnMount }: { init
       <header className="flex items-center justify-between border-b border-line px-4 py-3">
         {/* 2026-09-28: owner 확인 후 채팅 헤더를 "쏘웰라"로 변경(첫 화면에서 이 이름으로
             AI를 소개하므로) — 화면 안 대화 로직·API 이름 등은 그대로, 라벨만 바꾼 것. */}
-        <p className="text-[15px] font-medium text-foreground">쏘웰라</p>
+        <p className="text-[15px] font-medium text-foreground">쏘웰라 AI</p>
         <div className="flex gap-2">
           <button
             type="button"
@@ -659,7 +659,7 @@ export default function ChatApp({ initialSessionId, openHistoryOnMount }: { init
 
       <main className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
         {testOpening === "pending" || (!testOpening && latestOpening === "pending") ? (
-          <div className="flex justify-start" aria-label="쏘웰라가 첫 메시지를 쓰고 있어요">
+          <div className="flex justify-start" aria-label="쏘웰라 AI가 첫 메시지를 쓰고 있어요">
             <div className="rounded-2xl bg-navy-soft px-4 py-2.5 text-[20px] leading-6 text-navy" aria-hidden="true">
               <span className="ssol-thinking-dot">·</span>
               <span className="ssol-thinking-dot" style={{ animationDelay: "150ms" }}>·</span>

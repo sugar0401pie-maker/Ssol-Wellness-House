@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { communityDailyCleanup } from "@/lib/community/retention";
 
 // 보관 기간 정리(2026-10-27, CSO 결정 F4 + 방침 예고 4항): 마지막 이용일로부터 12개월이면 쏘웰라 해석 기록을 숨기고(sw_hide_user_records), 24개월이면 해석 기록을 실제 삭제하고(sw_purge_user),
 // **대화 원문(chat_sessions → chat_messages 연쇄 삭제)도 24개월이 지나면 파기**한다 — CSO 함수 sw_purge_inactive는 sw_* 표만 지우므로 대화 원문은 여기서 따로 지운다. 유효 이용권이 있는 사용자는 모두 제외.
@@ -15,6 +16,13 @@ export async function GET(req: NextRequest) {
   const live = process.env.SW_RETENTION_ENABLED === "1";
   const admin = createAdminClient();
   const out: Record<string, unknown> = { mode: live ? "실제 정리" : "드라이런(아무것도 지우지 않음)" };
+
+  // 0) 쏠마을(2026-11-30): 작성 IP 6개월 · 신고 기록 1년 정리 + 낮음 단계 탐지 하루 요약 메일. 방침 개정 예고에 적은 약속이라 드라이런과 상관없이 돈다(지우는 것은 IP 칸과 처리 끝난 신고뿐).
+  try {
+    out.community = await communityDailyCleanup();
+  } catch (e) {
+    out.community = { error: e instanceof Error ? e.message : "unknown" };
+  }
 
   // 1) 쏘웰라 해석 기록: 12개월 숨김 · 24개월 삭제(CSO 함수)
   const sw = await admin.rpc("sw_purge_inactive", { p_hide_months: HIDE_MONTHS, p_delete_months: DELETE_MONTHS, p_dry_run: !live });

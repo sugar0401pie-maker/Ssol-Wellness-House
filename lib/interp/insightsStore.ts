@@ -3,7 +3,7 @@ import type { createAdminClient } from "@/lib/supabase/admin";
 import * as RS from "./vendor/rootState.mjs";
 import { loadData, readStates } from "./hypothesis";
 import * as D from "./vendor/direction.mjs";
-import { buildInsights, latestTalkInsight, type Insight, type InsightAction } from "./insights";
+import { buildInsights, chatCardInsight, latestTalkInsight, type Insight, type InsightAction } from "./insights";
 import { growthReport } from "./growth";
 
 // 마이페이지 "쏘웰라가 파악한 내용"의 읽기·정정·삭제(2026-10-18, 로드맵 10번). 모두 본인 장부(sw_*)에만 적용되고, 장부가 단일 진실 원천이다.
@@ -11,6 +11,12 @@ type Admin = ReturnType<typeof createAdminClient>;
 type State = ReturnType<typeof RS.newRootState>;
 // 엔진 함수 이름(useDirection)이 React 훅 규칙(lint)에 걸려 이름만 바꿔 부른다 — 훅이 아니다.
 const directionOf = D.useDirection;
+
+// 채팅 첫 화면 카드용 한 개(대표님 12-02) — 최근 대화 기준이 없으면 대화에서 한 번이라도 비친 마음, 그래도 없으면 쌓인 것 중 첫째.
+export async function loadChatCardInsight(admin: Admin, userId: string): Promise<string | null> {
+  const [{ texts }, states] = await Promise.all([loadData(admin), readStates(admin, userId)]);
+  return (chatCardInsight(states, texts) ?? buildInsights(states, texts, 1)[0] ?? null)?.text ?? null;
+}
 
 // limit(2026-11-24): "당신에 대한 해석" 화면은 쌓인 내용을 더 많이(10개) 보여 준다. latest: 마이페이지 맨 위 "최근 대화 기준" 한 개.
 export async function loadInsights(admin: Admin, userId: string, limit?: number): Promise<Insight[]> {

@@ -7,7 +7,7 @@ import { loadTarotWelcome } from "@/lib/tarot/loadTarotInsight";
 import { TAROT_CARDS } from "@/lib/tarot/catalog";
 import { loadAstroGreeting } from "@/lib/mypage/loadAstroGreeting";
 import { astroOpeningFromSearch } from "@/lib/persona/astroGreeting";
-import { loadInsightsWithLatest } from "@/lib/interp/insightsStore";
+import { loadChatCardInsight } from "@/lib/interp/insightsStore";
 import { loadLatestTest } from "@/lib/persona/latestTest";
 
 // 채팅 첫 화면이 무엇을 보여 줄지 정하려고 부르는 가벼운 조회(2026-10-22): ① 디저트 유형 테스트 결과가 있는지(없으면 성향 질문 대신 일상 문구) ②
@@ -27,15 +27,20 @@ export async function GET(req: NextRequest) {
   const tarotId = req.nextUrl.searchParams.get("tarot");
   // 2026-11-25 대표님: 지난 대화에서 비친 마음(가장 최근 대화 기준 한 개)을 새 대화 첫 화면에도 알려 준다(고민 타파 카드와 같은 내용).
   // 2026-11-26: 가장 최근에 본 테스트(여러 개 본 사람은 그 테스트 기준으로 첫 메시지 — 화면이 이 기기에 없으면 /api/chat/test-opening으로 만든다)
-  const [persona, astro, profile, astroGreeting, tarotRow, insight, latestTest] = await Promise.all([
+  const [persona, astro, profile, astroGreeting, tarotRow, insightText, latestTestRaw, lastChat] = await Promise.all([
     safe(() => loadQuizPersona(admin, userId, { includeReport: false }), null),
     safe(async () => (await admin.from("astro_results").select("answers, nickname").eq("user_id", userId).order("created_at", { ascending: false }).limit(1).maybeSingle()).data, null),
     safe(async () => (await admin.from("profiles").select("nickname, display_name").eq("user_id", userId).maybeSingle()).data, null),
     opening ? safe(() => loadAstroGreeting(admin, userId, opening.resultId), null) : Promise.resolve(null),
     tarotId ? safe(() => loadTarotWelcome(admin, userId, tarotId), null) : Promise.resolve(null),
-    safe(async () => (await loadInsightsWithLatest(admin, userId, 1)).latest?.text ?? null, null),
+    safe(() => loadChatCardInsight(admin, userId), null),
     safe(() => loadLatestTest(admin, userId), null),
+    safe(async () => (await admin.from("chat_sessions").select("last_message_at").eq("user_id", userId).is("deleted_at", null).not("last_message_at", "is", null).order("last_message_at", { ascending: false }).limit(1).maybeSingle()).data?.last_message_at as string | null, null),
   ]);
+  // 대표님 12-02: 한 번이라도 대화한 사람에게는 "최근 나눈 대화를 보면, 이런 마음이 보여요" 카드. 단 마지막 대화 뒤에 테스트를 또 봤으면 그 테스트 내용으로 시작.
+  const testAfterChat = !!latestTestRaw && (!lastChat || Date.parse(latestTestRaw.at) > Date.parse(lastChat));
+  const latestTest = testAfterChat ? latestTestRaw : null;
+  const insight = lastChat && !testAfterChat ? insightText : null;
   let tarot: { worry: string | null; card: string | null } | null = null;
   if (tarotRow) {
     const picks = Array.isArray(tarotRow.picks) ? (tarotRow.picks as { id?: string; position?: string }[]) : [];

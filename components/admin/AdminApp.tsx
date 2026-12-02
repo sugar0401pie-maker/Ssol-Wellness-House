@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getAccessToken, getBrowserClient } from "@/lib/supabase/browser";
 import AdminBoard from "./AdminBoard";
+import AdminCommunity from "./AdminCommunity";
 import { signInWithOAuth, signOut } from "@/lib/supabase/authClient";
 import type { Dashboard } from "@/lib/admin/dashboard";
 import type { AccountHit } from "@/lib/admin/data";
@@ -210,6 +211,8 @@ function Panels({ onNeedPassword }: { onNeedPassword: () => void }) {
       <Downloads onNeedPassword={onNeedPassword} />
       {/* 2026-11-25: 고민 타파 글 쓰기 */}
       <AdminBoard onNeedPassword={onNeedPassword} />
+      {/* 2026-11-30: 쏠마을(익명 커뮤니티) 관리 */}
+      <AdminCommunity onNeedPassword={onNeedPassword} />
     </div>
   );
 }

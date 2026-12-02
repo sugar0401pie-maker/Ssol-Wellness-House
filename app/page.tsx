@@ -3,7 +3,7 @@ import AuthGate from "@/components/auth/AuthGate";
 import RedirectToHome from "@/components/app/RedirectToHome";
 import HomeIntro from "@/components/about/HomeIntro";
 import { lanternPeriod } from "@/lib/lantern/config";
-import { homeJsonLd } from "@/lib/seo/siteCopy";
+import { homeJsonLd, orgJsonLd } from "@/lib/seo/siteCopy";
 
 // 첫 화면("/"). 2026-11-30 대표님: 로그인 전 첫 화면 아래에 접힌 소개를 두어 검색에 쏘웰라 전반이 잡히게 —
 // 예전에는 app/(app)/page.tsx가 로그인된 사람만 /home으로 보냈고, 서버 HTML에는 로딩 화면뿐이었다.
@@ -14,6 +14,7 @@ export default function RootPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd()).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd()).replace(/</g, "\\u003c") }} />
       {/* 2026-11-30 대표님: 소개는 랜딩의 주소·연락처 바로 밑에 한 줄("쏘웰라 AI 알아보기")로 접어 두고, 눌러야 펼쳐진다.
           로그인 확인이 끝나기 전(서버가 보내는 첫 HTML)에도 같이 그려서 검색엔진이 글자로 읽는다. 로그인된 사람에게는 안 보인다. */}
       <AccessGate loadingExtra={intro}>

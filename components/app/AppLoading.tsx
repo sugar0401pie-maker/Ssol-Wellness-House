@@ -18,7 +18,7 @@ export default function AppLoading({ fullScreen = false }: { fullScreen?: boolea
     >
       <Image src="/logo-mark-white.png" alt="" width={56} height={15} priority className="h-auto w-[56px]" />
       <p className="mt-5 font-serif text-[18px] font-bold leading-7 text-foreground">
-        <span className="ssol-pulse-text">쏘웰라를 불러오고 있어요!</span>
+        <span className="ssol-pulse-text">쏘웰라 AI를 불러오고 있어요!</span>
       </p>
       <p className="mt-2 text-[13px] leading-5 text-slate-500">
         <span className="ssol-pulse-text" style={{ animationDelay: "200ms" }}>
@@ -37,13 +37,13 @@ export default function AppLoading({ fullScreen = false }: { fullScreen?: boolea
         </span>
       </p>
       {fullScreen && (
-        <nav aria-label="쏘웰라 소개" className="mt-10 max-w-[320px] text-[12px] leading-5 text-slate-500">
+        <nav aria-label="쏘웰라 AI 소개" className="mt-10 max-w-[320px] text-[12px] leading-5 text-slate-500">
           <p>
-            쏘웰라는 쏠 웰니스 하우스가 만든 AI 심리상담(비임상 웰니스 상담)이에요. 마음이 쓰이는 고민을 대화로 정리하고, 오늘 할 수 있는 작은 실천까지 이어 줘요. 의학적 진단·치료·처방은 하지 않아요.
+            쏘웰라 AI는 쏠 웰니스 하우스가 만든 AI 심리상담(비임상 웰니스 상담)이에요. 마음이 쓰이는 고민을 대화로 정리하고, 오늘 할 수 있는 작은 실천까지 이어 줘요. 의학적 진단·치료·처방은 하지 않아요.
           </p>
           <p className="mt-2">
             <Link href="/about" className="text-navy underline">
-              쏘웰라 소개
+              쏘웰라 AI 소개
             </Link>
             {" · "}
             <a href="https://www.ssolwellnesshouse.com/faq.html" className="text-navy underline">

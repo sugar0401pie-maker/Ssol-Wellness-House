@@ -18,7 +18,7 @@ test("프로필은 지우지 않고 쏘웰라에서 받은 값만 비운다 — 
 });
 
 test("팝업 문장: 닉네임이 있으면 이름으로, 없으면 회원님 · 결제 기록이 남는다는 안내 포함", () => {
-  assert.equal(withdrawNotice("쏠이"), "회원 탈퇴 시 쏘웰라AI에 저장된 쏠이님의 정보가 삭제됩니다.");
-  assert.equal(withdrawNotice("  "), "회원 탈퇴 시 쏘웰라AI에 저장된 회원님의 정보가 삭제됩니다.");
+  assert.equal(withdrawNotice("쏠이"), "회원 탈퇴 시 쏘웰라 AI에 저장된 쏠이님의 정보가 삭제됩니다.");
+  assert.equal(withdrawNotice("  "), "회원 탈퇴 시 쏘웰라 AI에 저장된 회원님의 정보가 삭제됩니다.");
   assert.ok(WITHDRAW_DETAILS.some((d) => /결제 기록/.test(d) && /5년/.test(d)));
 });

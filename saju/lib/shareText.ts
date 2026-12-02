@@ -7,6 +7,6 @@ export function shareMessage(p: PriceNow, fallback: { title: string; description
   const pct = Math.round(((p.listPrice - p.price) / p.listPrice) * 100);
   return {
     title: `2027 사주풀이 단돈 ${p.priceText}..!`,
-    description: `공유받은 링크로 나도 사주보면\n${pct}% 할인가격 ${p.priceText}에 신년운세 볼 수 있어요!`,
+    description: `공유받은 링크로 나도 사주보면\n${pct}% 할인가에 신년운세 볼 수 있어요.`,
   };
 }

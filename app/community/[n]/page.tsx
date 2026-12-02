@@ -6,6 +6,7 @@ import PostInteractive from "@/components/community/PostInteractive";
 import PostImages from "@/components/community/PostImages";
 import LinkedText from "@/components/community/LinkedText";
 import SajuBanner from "@/components/community/SajuBanner";
+import SlimBanners from "@/components/community/SlimBanners";
 import { getPost } from "@/lib/community/read";
 import { HEADS, displayTopicLabel, displayTopicOf } from "@/lib/community/topics";
 import { kstDate } from "@/lib/community/rules";
@@ -109,6 +110,7 @@ export default async function CommunityPostPage({ params }: { params: Params }) 
           글쓰기
         </Link>
       </div>
+      <SlimBanners />
     </CommunityShell>
   );
 }

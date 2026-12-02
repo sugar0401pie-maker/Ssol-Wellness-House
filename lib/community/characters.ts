@@ -37,7 +37,7 @@ export const CHARACTERS: readonly Character[] = [
 const BY_KEY = new Map(CHARACTERS.map((c) => [c.key, c]));
 export const characterByKey = (key: string): Character | undefined => BY_KEY.get(key as CharacterKey);
 
-// 별 표시: 하나만, 우선순위 🌟 운영진·쏘웰라AI > ✨ 프로 > 💫 테스트 결제 (기획서 4.3.2). 운영진은 ✨를 받지 않음.
+// 별 표시: 하나만, 우선순위 🌟 운영진·쏘웰라 AI > ✨ 프로 > 💫 테스트 결제 (기획서 4.3.2). 운영진은 ✨를 받지 않음.
 // 대표님 12-01: 잠시 별을 없앴다가 같은 날 기획서 4.3.2대로 다시 살림.
 export type Star = "" | "staff" | "pro" | "paid";
 export const STAR_EMOJI: Record<Star, string> = { "": "", staff: "🌟", pro: "✨", paid: "💫" };

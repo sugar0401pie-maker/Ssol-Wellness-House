@@ -152,7 +152,7 @@ export default function PricingPage() {
           <h1 className="text-[19px] font-medium text-foreground">오픈 기념 이용권 할인</h1>
           <p className="mt-1.5 text-[15px] font-medium text-foreground">매일, 마음을 정리하는 가장 가벼운 루틴</p>
           <p className="mt-2 text-[14px] leading-6 text-slate-500">
-            쏘웰라AI와 부담 없이 대화하며 생각을 정리하고, 지금의 나에게 맞는 작은 변화를 만들어보세요.
+            쏘웰라 AI와 부담 없이 대화하며 생각을 정리하고, 지금의 나에게 맞는 작은 변화를 만들어보세요.
           </p>
         </>
       ) : (

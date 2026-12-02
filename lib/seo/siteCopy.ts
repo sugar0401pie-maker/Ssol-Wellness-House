@@ -22,18 +22,37 @@ export const HOME_CRAWLER_INTRO: string[] = [ABOUT_INTRO, `${MADE_BY}해요.`];
 
 // 홈 구조화 데이터(JSON-LD). 날짜·가격은 넣지 않는다 — 화면 문구와 어긋날 일을 만들지 않으려는 것(타로 요청문과 같은 기준).
 // 운영사(@id)는 메인 사이트가 정의한 것과 같은 id를 써서 같은 회사로 묶이게 한다.
+// 대표님 12-02(검색 의견 4·5번): 이름은 '쏘웰라 AI', 다른 이름 'Ssowella AI', 같은 서비스임을 알리는 sameAs = X @ssowella_ai · 앱 주소.
+// Sola·Sowell 같은 비슷한 이름과 검색엔진이 구분하기 쉽게. 운영사(@id)는 메인 사이트가 정의한 것과 같은 id.
+export const BRAND_SAME_AS = ["https://x.com/ssowella_ai", SITE_URL] as const;
+const ORG_ID = "https://www.ssolwellnesshouse.com/#org";
+
 export function homeJsonLd() {
   return {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
+    "@type": "SoftwareApplication",
     "@id": `${SITE_URL}/#app`,
     name: "쏘웰라 AI",
-    alternateName: ["쏘웰라", "Ssowella"],
+    alternateName: ["Ssowella AI", "쏘웰라"],
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     applicationCategory: "LifestyleApplication",
     operatingSystem: "Web",
     inLanguage: "ko-KR",
-    publisher: { "@type": "Organization", "@id": "https://www.ssolwellnesshouse.com/#org", name: "쏠 웰니스 하우스", url: "https://www.ssolwellnesshouse.com" },
+    sameAs: [...BRAND_SAME_AS],
+    publisher: { "@id": ORG_ID },
+  };
+}
+
+export function orgJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": ORG_ID,
+    name: "쏠 웰니스 하우스",
+    url: "https://www.ssolwellnesshouse.com",
+    logo: `${SITE_URL}/icon.png`,
+    email: "contact@ssolwellness.com",
+    brand: { "@id": `${SITE_URL}/#app` },
   };
 }

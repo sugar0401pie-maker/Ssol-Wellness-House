@@ -75,7 +75,7 @@ export default function TestAboutPage({ page }: { page: TestPage }) {
       />
       <div className="mx-auto max-w-2xl">
         <Link href="/about" className="text-[13px] text-slate-500">
-          ← 쏘웰라AI 소개
+          ← 쏘웰라 AI 소개
         </Link>
 
         <p className="mt-4 text-[12px] font-medium text-navy">쏠 웰니스 하우스</p>
@@ -124,7 +124,7 @@ export default function TestAboutPage({ page }: { page: TestPage }) {
         <P>{page.sowella}</P>
         <p className="mt-3">
           <Link href="/about" className="text-[14px] font-medium text-navy underline underline-offset-2">
-            쏘웰라AI 자세히 보기 →
+            쏘웰라 AI 자세히 보기 →
           </Link>
         </p>
 

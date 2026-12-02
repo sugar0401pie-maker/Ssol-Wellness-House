@@ -10,7 +10,7 @@ import { WRITE_PLACEHOLDER } from "@/lib/community/copy";
 
 type Photo = { key: string; preview: string; path: string | null; error?: string };
 
-// 글쓰기·수정(로그인 회원). 본문을 쓰고 나면 쏘웰라AI가 말머리를 미리 고른다(글쓴이가 바꿀 수 있음).
+// 글쓰기·수정(로그인 회원). 본문을 쓰고 나면 쏘웰라 AI가 말머리를 미리 고른다(글쓴이가 바꿀 수 있음).
 // 대표님 12-01: 글쓴이가 태그를 달지 않는다 — 올린 뒤 AI가 글을 보고 태그를 붙인다. 화면 이름은 말머리(고민 주제)·소주제(사주·타로…), 두 칸을 합쳐 제목 칸의 반 너비로.
 // 사진 안내 문구와 아래 이용 안내는 뺐다(안내는 본문 칸 흐린 글씨로 한 번만).
 export default function WriteForm() {

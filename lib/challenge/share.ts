@@ -76,7 +76,7 @@ export async function shareToKakao(b: Blob, fileName: string, info: { title: str
       K.Share.sendDefault({
         objectType: "feed",
         content: { title: info.title, description: info.description, imageUrl: up.infos.original.url, link: { mobileWebUrl: info.url, webUrl: info.url } },
-        buttons: [{ title: "쏘웰라AI에서 함께해요", link: { mobileWebUrl: info.url, webUrl: info.url } }],
+        buttons: [{ title: "쏘웰라 AI에서 함께해요", link: { mobileWebUrl: info.url, webUrl: info.url } }],
       });
       return;
     } catch {

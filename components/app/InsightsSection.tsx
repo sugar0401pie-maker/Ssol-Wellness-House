@@ -96,11 +96,11 @@ export default function InsightsSection() {
     <div className="space-y-5">
       <div>
         <h1 className="font-serif text-[20px] font-bold leading-7 text-foreground">{name ? `${name}님과의 대화에서 읽은 것들` : "대화에서 읽은 것들"}</h1>
-        <p className="mt-1.5 text-[13px] leading-5 text-slate-500">쏘웰라AI와의 이야기와 고르신 답(심리테스트·온보딩·점성술)을 모아 정리했어요. 정확하지 않을 수 있어요.</p>
+        <p className="mt-1.5 text-[13px] leading-5 text-slate-500">쏘웰라 AI와의 이야기와 고르신 답(심리테스트·온보딩·점성술)을 모아 정리했어요. 정확하지 않을 수 있어요.</p>
       </div>
       {error && <p className="text-[13px] text-red-600">{error}</p>}
       {!data && !error && <p className="text-[13px] text-slate-400">불러오는 중…</p>}
-      {data && paragraphs.length === 0 && <p className="text-[13px]">아직 정리된 내용이 없어요. 쏘웰라AI와 더 이야기를 나누면 여기에 쌓여요.</p>}
+      {data && paragraphs.length === 0 && <p className="text-[13px]">아직 정리된 내용이 없어요. 쏘웰라 AI와 더 이야기를 나누면 여기에 쌓여요.</p>}
       {paragraphs.length > 0 && (
         <ul className="list-disc space-y-6 pl-5 marker:text-navy">
           {paragraphs.map((p, i) => {

@@ -17,9 +17,9 @@ const parseN = (s: string) => (/^\d{1,12}$/.test(s) ? Number(s) : null);
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const n = parseN((await params).n);
   const post = n ? await getPost(n) : null;
-  if (!post) return { title: "쏠마을 - 쏘웰라AI", robots: { index: false } };
-  if (post.status !== "public") return { title: "쏠마을 - 쏘웰라AI", robots: { index: false, follow: false } };
-  const title = `${post.title} | 쏠마을 - 쏘웰라AI`;
+  if (!post) return { title: "쏠마을 - 쏘웰라 AI", robots: { index: false } };
+  if (post.status !== "public") return { title: "쏠마을 - 쏘웰라 AI", robots: { index: false, follow: false } };
+  const title = `${post.title} | 쏠마을 - 쏘웰라 AI`;
   const description = post.body.replace(/\s+/g, " ").slice(0, 80);
   return {
     title,

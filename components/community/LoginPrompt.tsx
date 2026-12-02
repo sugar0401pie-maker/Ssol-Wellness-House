@@ -15,9 +15,9 @@ export default function LoginPrompt({ reason, onClose }: { reason: LoginReason; 
   return (
     <Modal title="로그인하고 함께 이야기해요" onClose={onClose}>
       <p className="text-[14px] leading-6 text-night-soft">
-        {FIRST_LINE[reason] ?? "글쓰기, 댓글, 따봉, 신고, 검색은 쏘웰라AI 회원만 할 수 있어요."}
+        {FIRST_LINE[reason] ?? "글쓰기, 댓글, 따봉, 신고, 검색은 쏘웰라 AI 회원만 할 수 있어요."}
         <br />
-        지금 가입하면 3일 동안 무료로 쏘웰라AI와 이야기할 수 있어요.
+        지금 가입하면 3일 동안 무료로 쏘웰라 AI와 이야기할 수 있어요.
       </p>
       <div className="mt-4 grid gap-2">
         <a href={authPathFor("signin", next)} className="rounded-xl bg-night-amber py-3 text-center text-[14px] font-bold text-night-on-amber">

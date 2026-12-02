@@ -54,7 +54,7 @@ export async function suggestTopicTags(p: { title: string; body: string }): Prom
   return { topic: isTopicKey(r.topic) ? (r.topic as string) : null, tags: normalizeTags(r.tags) };
 }
 
-// ───── 쏘웰라AI 댓글 초안 ─────
+// ───── 쏘웰라 AI 댓글 초안 ─────
 type PostForAi = { id: string; n: number; head: string; topic: string; title: string; body: string; worry_code: string | null; safety_flag: string | null; status: string };
 
 export async function draftAiComments(post: PostForAi, categories: ModCategory[]): Promise<number> {
@@ -77,7 +77,7 @@ export async function draftAiComments(post: PostForAi, categories: ModCategory[]
   const reading = plan.roles.includes("reading");
   const imageUrls = reading && imgs?.length ? await signedImageUrls(imgs as { path: string; bucket: string }[]) : [];
 
-  const system = `너는 익명 커뮤니티 "쏠마을"에서 쏘웰라AI로 댓글을 다는 역할이야. 아래 톤 가이드를 꼭 지켜.
+  const system = `너는 익명 커뮤니티 "쏠마을"에서 쏘웰라 AI로 댓글을 다는 역할이야. 아래 톤 가이드를 꼭 지켜.
 ${settings.toneGuide || TONE_GUIDE_DEFAULT}
 
 ${good.length ? `[좋은 댓글 예시]\n${good.map((e) => `- (${e.role ?? ""}) ${e.body}`).join("\n")}` : ""}

@@ -1,4 +1,4 @@
-// 쏘웰라AI 댓글 규칙 — 순수 함수(시험: community.test.ts). 기획서 6.3 + 톤 가이드(패키지 08).
+// 쏘웰라 AI 댓글 규칙 — 순수 함수(시험: community.test.ts). 기획서 6.3 + 톤 가이드(패키지 08).
 // 어떤 글에 몇 개를, 어떤 역할로 달지 정하고(planRoles), AI가 쓴 문장이 금지 규칙을 어기면 버린다(cleanAiComment).
 import { checkOutput, FOREIGN_SCRIPT } from "../safety/outputCheck.ts";
 import { TOPICS } from "./topics.ts";

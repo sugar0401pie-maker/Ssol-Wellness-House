@@ -5,6 +5,7 @@ import { MAIN_SITE_ABOUT_URL, SHARE_IMAGE } from "@/lib/seo/paths";
 import * as C from "@/lib/about/content";
 import { MAIN_LINKS } from "@/lib/about/links";
 import ConcernList from "@/components/about/ConcernList";
+import { homeJsonLd, orgJsonLd } from "@/lib/seo/siteCopy";
 import MoreLinks from "@/components/about/MoreLinks";
 import { FaqItem, H2, H3, Label, LabeledList, P, Table, TextLink } from "@/components/about/ui";
 
@@ -47,9 +48,12 @@ export default function AboutPage() {
         // JSON 안의 "<"가 태그로 읽히지 않게 이스케이프한다
         dangerouslySetInnerHTML={{ __html: JSON.stringify(C.faqJsonLd()).replace(/</g, "\\u003c") }}
       />
+      {/* 대표님 12-02: 소개 페이지에도 서비스(SoftwareApplication)·운영사(Organization) 구조화 데이터 — 이름 쏘웰라 AI · 다른 이름 Ssowella AI · sameAs X·앱 주소 */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd()).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd()).replace(/</g, "\\u003c") }} />
       <div className="mx-auto max-w-2xl">
         <Link href="/" className="text-[13px] text-slate-500">
-          ← 쏘웰라AI 홈
+          ← 쏘웰라 AI 홈
         </Link>
 
         <p className="mt-4 text-[12px] font-medium text-navy">Ssowella · AI 웰니스 상담</p>
@@ -113,14 +117,14 @@ export default function AboutPage() {
         <P>{C.SAFETY_INTRO}</P>
         <details className="mt-3">
           <summary className="cursor-pointer text-[14px] font-medium text-navy">{C.SAFETY_TABLE_TOGGLE}</summary>
-          <Table head={["이용자가 이렇게 말하면", "쏘웰라AI는"]} rows={C.SAFETY_ROWS} />
+          <Table head={["이용자가 이렇게 말하면", "쏘웰라 AI는"]} rows={C.SAFETY_ROWS} />
         </details>
         <p className="mt-4 rounded-xl border border-navy bg-navy-soft p-4 text-[14px] leading-6 text-foreground">{C.SAFETY_HOTLINE}</p>
         <P>
-          안전 장치가 어떻게 일하는지는 메인 사이트의 <TextLink href={MAIN_LINKS.safety.href}>쏘웰라AI 안전 장치와 품질 점검</TextLink>에서 자세히 볼 수 있어요.
+          안전 장치가 어떻게 일하는지는 메인 사이트의 <TextLink href={MAIN_LINKS.safety.href}>쏘웰라 AI 안전 장치와 품질 점검</TextLink>에서 자세히 볼 수 있어요.
         </P>
 
-        <H2>쏘웰라AI가 하지 않는 일</H2>
+        <H2>쏘웰라 AI가 하지 않는 일</H2>
         <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[14px] leading-6 text-slate-600">
           {C.NOT_DOING.map((t) => (
             <li key={t}>{t}</li>
@@ -184,7 +188,7 @@ export default function AboutPage() {
         <H3>쏘웰라 AI 웰니스 상담은 이렇게 풀어요</H3>
         <LabeledList rows={C.SOLUTIONS} />
 
-        <H2>쏘웰라AI와 심리치료, 사주·타로는 무엇이 다른가요</H2>
+        <H2>쏘웰라 AI와 심리치료, 사주·타로는 무엇이 다른가요</H2>
         <P>{C.COMPARE_INTRO}</P>
         <Table head={C.COMPARE_HEAD} rows={C.COMPARE_ROWS} />
         <p className="mt-2 text-[12px] text-slate-500">{C.TABLE_SCROLL_HINT}</p>
@@ -199,7 +203,7 @@ export default function AboutPage() {
           ))}
         </div>
         <p className="mt-3 text-[14px]">
-          <TextLink href={MAIN_LINKS.faq.href}>쏘웰라AI·웰니스 테스트·1:1 세션 자주 묻는 질문 모음 보기</TextLink>
+          <TextLink href={MAIN_LINKS.faq.href}>쏘웰라 AI·웰니스 테스트·1:1 세션 자주 묻는 질문 모음 보기</TextLink>
         </p>
 
         <MoreLinks current="about" />

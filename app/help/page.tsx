@@ -19,7 +19,7 @@ export default function HelpPage() {
       </Link>
       <h1 className="mt-4 text-[19px] font-medium text-foreground">도움받을 곳</h1>
       <p className="mt-2 text-[14px] leading-6 text-slate-600">
-        혼자 감당하기 벅찬 순간에 바로 이야기할 수 있는 곳을 모아 두었어요. 필요하다고 느낄 때 편하게 찾아보세요. 쏘웰라AI와의 대화도 언제든 이어서 할 수 있어요.
+        혼자 감당하기 벅찬 순간에 바로 이야기할 수 있는 곳을 모아 두었어요. 필요하다고 느낄 때 편하게 찾아보세요. 쏘웰라 AI와의 대화도 언제든 이어서 할 수 있어요.
       </p>
       <div className="mt-6">
         <HelpResources />

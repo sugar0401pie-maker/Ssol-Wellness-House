@@ -327,6 +327,8 @@ Non-negotiable rules (source: `system_prompt` and `safety_rules` tables, SAFE-00
 
 - **2026-12-02 — "최근 나눈 대화를 보면, 이런 마음이 보여요" 카드는 채팅(새 대화 첫 화면)에서만(대표님).** 고민 타파 맨 위에서는 뺐다. 한 번이라도 대화한 사람(지우지 않은 대화의 마지막 메시지가 있음)에게 보이고, 최근 대화 기준 마음이 없으면 대화에서 한 번이라도 비친 마음(점수 기준 없이, 거절·민감 표시 제외), 그것도 없으면 쌓인 마음 중 첫째(`loadChatCardInsight`). 단 **마지막 대화 뒤에 테스트를 또 봤으면** 카드 대신 그 테스트 기준 첫 메시지(`persona-status`가 둘 중 더 최근 것 하나만 내려줌, `LatestTest.at` 추가).
 
+- **2026-12-02 — 브랜드 표기 '쏘웰라 AI'(띄어쓰기)로 통일 + 구조화 데이터(대표님, 검색 의견 4·5번).** 웹페이지·앱·사주 앱 화면의 '쏘웰라AI'를 모두 '쏘웰라 AI'로(같은 날 앞서 바꾼 '쏘웰라 → 쏘웰라AI'를 이것으로 대체). 해시태그(`lib/board/tags.ts`의 #쏘웰라AI)만 띄어 쓸 수 없어 그대로. 광고 문구는 대상 아님. 첫 화면과 `/about`에 `SoftwareApplication`(name 쏘웰라 AI, alternateName Ssowella AI·쏘웰라, sameAs https://x.com/ssowella_ai·앱 주소) + `Organization`(쏠 웰니스 하우스, 메인 사이트와 같은 @id) 구조화 데이터(`lib/seo/siteCopy.ts` `homeJsonLd`·`orgJsonLd`, 시험 있음). 가격은 구조화 데이터에 넣지 않음(화면 문구와 어긋나지 않게, 예전 결정 유지).
+
 ## 7. Coding conventions
 
 - TypeScript, Next.js App Router. **This Next.js version differs from older versions: read the relevant guide in `node_modules/next/dist/docs/` before using an API.**

@@ -12,7 +12,7 @@ export default function TrialPaywallOverlay({ trialDays }: { trialDays: number }
     <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-10 text-center">
       <p className="text-[16px] font-medium text-foreground">무료체험 기간이 끝났어요</p>
       <p className="text-[14px] leading-6 text-slate-500">
-        쏘웰라AI를 시작한 날부터 {trialDays}일간 무료로 이용하실 수 있었어요.
+        쏘웰라 AI를 시작한 날부터 {trialDays}일간 무료로 이용하실 수 있었어요.
         <br />
         계속 대화를 나누려면 이용권이 필요해요.
       </p>

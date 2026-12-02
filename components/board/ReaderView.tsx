@@ -180,7 +180,7 @@ export default function ReaderView({
         href={isPublic ? "/" : "/chat"}
         className="mt-5 block rounded-full bg-night-amber py-3 text-center text-[16px] font-bold text-night-on-amber"
       >
-        쏘웰라AI와 이야기하기
+        쏘웰라 AI와 이야기하기
       </Link>
     </>
   );

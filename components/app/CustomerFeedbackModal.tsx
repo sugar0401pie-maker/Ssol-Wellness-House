@@ -118,7 +118,7 @@ export default function CustomerFeedbackModal({ onClose }: { onClose: () => void
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   rows={6}
-                  placeholder="쏘웰라AI 이용에 불편이 있거나 제안사항이 있으실 경우 편하게 알려주세요."
+                  placeholder="쏘웰라 AI 이용에 불편이 있거나 제안사항이 있으실 경우 편하게 알려주세요."
                   className="w-full rounded-xl border border-line bg-background px-3 py-2 outline-none focus:border-navy"
                 />
               </div>

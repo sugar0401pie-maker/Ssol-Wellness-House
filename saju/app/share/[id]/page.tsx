@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { uiCopy, fill, priceNow } from "@/lib/engine";
 import { shareMessage } from "@/lib/shareText";
 import { getResult, isResultId } from "@/lib/store";
-import { testName, BANNER_FILE, flowPath } from "@/lib/tests";
+import { testName, flowPath, KAKAO_SHARE_FILE, KAKAO_SHARE_SIZE } from "@/lib/tests";
 import type { StoredResult } from "@/lib/types";
 import ShareActions from "@/components/common/ShareActions";
 
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const c = uiCopy().share;
   const m = shareMessage(priceNow(), { title: s ? fill(c.kakao_title, { sal: s.name }) : "살로 풀어보는 2027년", description: c.kakao_desc });
   // 링크 미리보기(카카오톡 등)도 공유 문구와 같게(대표님 2026-11-30)
-  return { title: m.title, description: m.description, openGraph: { title: m.title, description: m.description }, robots: { index: false } };
+  return { title: m.title, description: m.description, openGraph: { title: m.title, description: m.description, ...(r ? { images: [{ url: KAKAO_SHARE_FILE[r.slug], ...KAKAO_SHARE_SIZE }] } : {}) }, robots: { index: false } };
 }
 
 export default async function SharePage({ params }: P) {
@@ -53,7 +53,7 @@ export default async function SharePage({ params }: P) {
         <ShareActions
           url={`${site}/share/${r.id}`}
           {...shareMessage(priceNow(), { title: s ? fill(c.share.kakao_title, { sal: s.name }) : c.tests[testName(r.slug)].title, description: c.share.kakao_desc })}
-          imageUrl={`${site}${BANNER_FILE[r.slug]}`}
+          imageUrl={`${site}${KAKAO_SHARE_FILE[r.slug]}`}
           buttonTitle={c.share.kakao_button}
           label={c.share.button}
           note={c.share.sheet_note}

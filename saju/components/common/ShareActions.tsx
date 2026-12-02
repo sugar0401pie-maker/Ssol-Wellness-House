@@ -39,7 +39,7 @@ export default function ShareActions({ url, title, description, imageUrl, button
       try {
         K.Share.sendDefault({
           objectType: "feed",
-          content: { title, description, imageUrl, link: { mobileWebUrl: url, webUrl: url } },
+          content: { title, description, imageUrl, imageWidth: 1200, imageHeight: 600, link: { mobileWebUrl: url, webUrl: url } }, // 공유 배너는 1200×600
           buttons: [{ title: buttonTitle, link: { mobileWebUrl: url, webUrl: url } }],
         });
         return;

@@ -4,12 +4,12 @@ import "./result.css";
 import { getResult, isResultId } from "@/lib/store";
 import { uiCopy, priceNow } from "./copy";
 import { fill } from "@/lib/text";
-import { testName, type TestName } from "@/lib/tests";
+import { testName, type TestName, KAKAO_SHARE_FILE, KAKAO_SHARE_SIZE } from "@/lib/tests";
 import { keyAt, isDecisionAnswer, seededShuffle, hashString } from "@/lib/resultView";
 import { PageHead, PageNav, PageArt, ShareBar, Foot } from "./parts";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://saju.ssolwellnesshouse.com";
-import { artFor, shareImages } from "@/lib/pageArt";
+import { artFor } from "@/lib/pageArt";
 import { shareMessage } from "@/lib/shareText";
 import SwipeNav from "./SwipeNav";
 import PageFoot from "@/components/common/PageFoot";
@@ -156,7 +156,8 @@ export default async function ResultPage({ id, n, opened }: { id: string; n: num
                 title: shareSal ? fill(ui.share?.kakao_title ?? "", { sal: shareSal }) : (ui.tests?.[test]?.title ?? ""),
                 description: ui.share?.kakao_desc ?? "",
               }),
-              images: shareImages(r.slug, SITE),
+              images: [`${SITE}${KAKAO_SHARE_FILE[r.slug]}`], // 테스트마다 정해진 공유 배너(대표님 2026-12-02)
+              imageSize: KAKAO_SHARE_SIZE,
               buttonTitle: ui.share?.kakao_button ?? "",
               label: ui.share?.button ?? "",
             }}

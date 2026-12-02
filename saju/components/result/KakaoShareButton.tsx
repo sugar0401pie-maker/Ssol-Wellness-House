@@ -3,7 +3,7 @@ import { useState } from "react";
 import { loadKakao } from "@/components/common/ShareActions";
 
 // 결과 공유하기(대표님 2026-11-30): 누르면 공유 화면을 거치지 않고 바로 카카오톡 공유 창. 카카오톡 말풍선 표시 + 카카오 노란색.
-// 함께 가는 그림은 이 테스트의 사주 그림 중 누를 때마다 무작위 하나. 닉네임·고민·생년월일은 넣지 않는다(살 이름만).
+// 함께 가는 그림은 테스트마다 정해진 공유 배너(대표님 2026-12-02, lib/tests KAKAO_SHARE_FILE). 여러 장을 넘기면 누를 때마다 무작위 하나. 닉네임·고민·생년월일은 넣지 않는다(살 이름만).
 // 카카오가 안 열리면(키 없음·도메인 미등록) 기기 공유 창, 그것도 안 되면 링크 복사.
 export function KakaoSymbol() {
   return (
@@ -13,9 +13,9 @@ export function KakaoSymbol() {
   );
 }
 
-type Props = { url: string; title: string; description: string; images: string[]; buttonTitle: string; label: string };
+type Props = { url: string; title: string; description: string; images: string[]; buttonTitle: string; label: string; imageSize?: { width: number; height: number } };
 
-export default function KakaoShareButton({ url, title, description, images, buttonTitle, label }: Props) {
+export default function KakaoShareButton({ url, title, description, images, buttonTitle, label, imageSize = { width: 720, height: 720 } }: Props) {
   const [copied, setCopied] = useState(false);
   async function share() {
     const imageUrl = images[Math.floor(Math.random() * images.length)] ?? images[0];
@@ -24,7 +24,7 @@ export default function KakaoShareButton({ url, title, description, images, butt
       try {
         K.Share.sendDefault({
           objectType: "feed",
-          content: { title, description, imageUrl, imageWidth: 720, imageHeight: 720, link: { mobileWebUrl: url, webUrl: url } },
+          content: { title, description, imageUrl, imageWidth: imageSize.width, imageHeight: imageSize.height, link: { mobileWebUrl: url, webUrl: url } },
           buttons: [{ title: buttonTitle, link: { mobileWebUrl: url, webUrl: url } }],
         });
         return;

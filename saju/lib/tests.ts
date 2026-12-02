@@ -30,6 +30,15 @@ export const BANNER_FILE: Record<TestSlug, string> = {
   total: "/banner/saju-ko-general.webp",
 };
 
+// 카카오톡 공유 그림(대표님 2026-12-02): 테스트마다 정해진 배너 한 장(1200×600, 카카오 권장 2:1). 링크 미리보기(og:image)에도 같은 그림.
+export const KAKAO_SHARE_FILE: Record<TestSlug, string> = {
+  total: "/kakao/kakao-total.jpg",
+  love: "/kakao/kakao-love.jpg",
+  career: "/kakao/kakao-career.jpg",
+  money: "/kakao/kakao-money.jpg",
+};
+export const KAKAO_SHARE_SIZE = { width: 1200, height: 600 } as const;
+
 export function isTestSlug(v: string): v is TestSlug {
   return (TEST_SLUGS as readonly string[]).includes(v);
 }

@@ -9,6 +9,7 @@ import { getPost } from "@/lib/community/read";
 import { HEADS, displayTopicLabel, displayTopicOf } from "@/lib/community/topics";
 import { kstDate } from "@/lib/community/rules";
 import { shareMetadata } from "@/lib/seo/share";
+import { ldString, postJsonLd } from "@/lib/community/jsonLd";
 
 // 쏠마을 글 상세(로그인 없이 공개). 공개 글만 검색 노출, 보류·숨김 글과 위기 표현이 있던 글은 noindex(대표님 11-30). 삭제 글은 없는 주소.
 type Params = Promise<{ n: string }>;
@@ -39,6 +40,10 @@ export default async function CommunityPostPage({ params }: { params: Params }) 
 
   return (
     <CommunityShell>
+      {/* 공개 글만(위기 표현 글은 검색 제외라 넣지 않음) — 글·댓글을 쏘웰라 AI 커뮤니티의 토론 글로 알림(대표님 12-02) */}
+      {isPublic && !post.crisis && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldString(postJsonLd({ n: post.n, title: post.title, body: post.body, createdAt: post.createdAt, authorLabel: post.authorLabel, likes: post.likes, images: post.images.map((i) => i.url), comments: post.comments.map((c) => ({ label: c.label, body: c.body, createdAt: c.createdAt })) })) }} />
+      )}
       <div className="px-5 pt-4 text-[12.5px]">
         <Link href={`/community?topic=${displayTopicOf(post.topic)}`} className="text-night-sub underline">{displayTopicLabel(post.topic)}</Link>
         <span className="mx-1 text-night-dim">·</span>

@@ -9,6 +9,9 @@ import { DISPLAY_TOPICS, HEADS, isDisplayTopicKey, isHeadKey, splitKeys } from "
 import { pageNo, pageSize } from "@/lib/community/rules";
 import { COMMUNITY_DESC, COMMUNITY_META_DESC, COMMUNITY_META_TITLE, COMMUNITY_TITLE, STATUS_TEXT, USAGE_NOTICE } from "@/lib/community/copy";
 import { shareMetadata } from "@/lib/seo/share";
+import { forumJsonLd, ldString } from "@/lib/community/jsonLd";
+import RotatingBanners, { type BannerItem } from "@/components/community/RotatingBanners";
+import { isLanternOpen, lanternPeriod } from "@/lib/lantern/config";
 
 // 쏠마을 목록(로그인 없이 공개, 검색 노출). 서버가 글자로 그린다 — 검색엔진·AI가 읽을 수 있게.
 // 분류·필터가 붙은 주소도 대표 주소(canonical)는 /community.
@@ -18,6 +21,17 @@ export const metadata: Metadata = {
   alternates: { canonical: "/community" },
   ...shareMetadata("friends", { title: COMMUNITY_META_TITLE, description: COMMUNITY_META_DESC }),
 };
+
+// 목록 아래 돌아가는 배너(대표님 12-02): 풍등(이벤트 기간에만) · 사운드 배스 · 쏘웰라 AI. 로그인 안 했으면 각 화면에서 로그인 뒤 그곳으로 돌아간다.
+function bottomBanners(): BannerItem[] {
+  const k = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+  const lanternOn = isLanternOpen(k, lanternPeriod(process.env as { SW_LANTERN_START?: string; SW_LANTERN_END?: string }));
+  return [
+    ...(lanternOn ? [{ key: "lantern", href: "/lantern", src: "/community/banner-lantern.webp", alt: "2027 소원 담아 풍등 날리기" }] : []),
+    { key: "soundbath", href: "/soundbath", src: "/community/banner-soundbath.webp", alt: "소근소근 사운드배스 해보실래요? 마음이 편해지는 해달의 사운드배스" },
+    { key: "ssowella", href: "/", src: "/community/banner-ssowella.jpg", alt: "프로 갓생러들의 비밀, 쏘웰라 AI" },
+  ];
+}
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? null;
@@ -44,6 +58,8 @@ export default async function CommunityPage({ searchParams }: { searchParams: SP
 
   return (
     <CommunityShell>
+      {/* 대표님 12-02: 쏠마을이 쏘웰라 AI의 커뮤니티임을 검색엔진에 알림 */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldString(forumJsonLd({ description: COMMUNITY_META_DESC })) }} />
       <div className="px-5 pt-5">
         <h1 className="text-[22px] font-bold">{COMMUNITY_TITLE}</h1>
         <p className="mt-1 text-[13.5px] leading-6 text-night-soft">
@@ -107,6 +123,8 @@ export default async function CommunityPage({ searchParams }: { searchParams: SP
       <div className="mt-4">
         <SearchBar />
       </div>
+
+      <RotatingBanners items={bottomBanners()} />
 
       <section aria-label="쏠마을 이용 안내" className="mx-5 mt-6 rounded-xl border border-night-line p-3 text-[11.5px] leading-5 text-night-dim">
         <p className="font-bold text-night-sub">쏠마을 이용 안내</p>

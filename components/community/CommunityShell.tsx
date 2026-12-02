@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import SiteFooter from "@/components/SiteFooter";
+import HomeIntro from "@/components/about/HomeIntro";
+import { lanternPeriod } from "@/lib/lantern/config";
 
 // 쏠마을 화면 틀(로그인 없이 공개). 고민 타파 공개 게시판과 같은 밤하늘 분위기.
 export default function CommunityShell({ children }: { children: React.ReactNode }) {
@@ -19,6 +21,8 @@ export default function CommunityShell({ children }: { children: React.ReactNode
         {children}
         <div className="px-5 pb-8">
           <SiteFooter />
+          {/* 대표님 12-02: 첫 화면처럼 맨 아래에 접힌 "쏘웰라 AI 알아보기"(소개·자주 묻는 질문, 검색엔진도 글자로 읽음) */}
+          <HomeIntro lanternEnd={lanternPeriod(process.env as { SW_LANTERN_START?: string; SW_LANTERN_END?: string }).end} />
         </div>
       </div>
     </div>

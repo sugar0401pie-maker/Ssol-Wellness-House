@@ -329,6 +329,8 @@ Non-negotiable rules (source: `system_prompt` and `safety_rules` tables, SAFE-00
 
 - **2026-12-02 — 브랜드 표기 '쏘웰라 AI'(띄어쓰기)로 통일 + 구조화 데이터(대표님, 검색 의견 4·5번).** 웹페이지·앱·사주 앱 화면의 '쏘웰라AI'를 모두 '쏘웰라 AI'로(같은 날 앞서 바꾼 '쏘웰라 → 쏘웰라AI'를 이것으로 대체). 해시태그(`lib/board/tags.ts`의 #쏘웰라AI)만 띄어 쓸 수 없어 그대로. 광고 문구는 대상 아님. 첫 화면과 `/about`에 `SoftwareApplication`(name 쏘웰라 AI, alternateName Ssowella AI·쏘웰라, sameAs https://x.com/ssowella_ai·앱 주소) + `Organization`(쏠 웰니스 하우스, 메인 사이트와 같은 @id) 구조화 데이터(`lib/seo/siteCopy.ts` `homeJsonLd`·`orgJsonLd`, 시험 있음). 가격은 구조화 데이터에 넣지 않음(화면 문구와 어긋나지 않게, 예전 결정 유지).
 
+- **2026-12-02 — 쏠마을에 쏘웰라 AI 정보·배너(대표님).** 목록 `/community`에 `CollectionPage`(쏘웰라 AI 커뮤니티, about = 앱 SoftwareApplication), 공개 글마다 `DiscussionForumPosting`(제목·본문·캐릭터 이름·따봉·댓글, 위기 표현 글 제외) 구조화 데이터(`lib/community/jsonLd.ts`). 모든 쏠마을 화면 맨 아래에 첫 화면과 같은 접힌 "쏘웰라 AI 알아보기"(`HomeIntro`). 글 아래 사주 배너는 말머리별 네 장(연애·결혼 → 연애운 `/love`, 직장·취업·진로·사업 → 직장운 `/career`, 돈·집 → 재물운 `/money`, 나머지 → 종합 `/total`, 쏠 사주 하우스로). 목록 아래에는 풍등(이벤트 기간에만)·사운드 배스·쏘웰라 AI 배너가 4.5초마다 돌아감(`RotatingBanners`, 움직임 줄이기 기기에서는 멈춤, 그림 `public/community/banner-*`).
+
 ## 7. Coding conventions
 
 - TypeScript, Next.js App Router. **This Next.js version differs from older versions: read the relevant guide in `node_modules/next/dist/docs/` before using an API.**

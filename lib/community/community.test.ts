@@ -181,3 +181,17 @@ describe("AI 댓글 시간차", () => {
     assert.equal(aiCommentPublishAt({ existing: 2, latestMs: now - 3_600_000, nowMs: now, rand: () => 0 }), now + 5 * 60_000);
   });
 });
+
+describe("구조화 데이터", async () => {
+  const { forumJsonLd, postJsonLd, ldString } = await import("./jsonLd.ts");
+  test("게시판은 쏘웰라 AI의 커뮤니티, 글은 DiscussionForumPosting(회원 정보 없음)", () => {
+    const f = forumJsonLd({ description: "설명" });
+    assert.equal(f.about.name, "쏘웰라 AI");
+    const p = postJsonLd({ n: 3, title: "제목", body: "본문", createdAt: "2026-12-02T00:00:00Z", authorLabel: "수달🦦", likes: 2, images: [], comments: [{ label: "물개👏🌟", body: "응원해", createdAt: "2026-12-02T01:00:00Z" }] });
+    assert.equal(p["@type"], "DiscussionForumPosting");
+    assert.equal(p.url, "https://app.ssolwellnesshouse.com/community/3");
+    assert.equal(p.comment.length, 1);
+    assert.equal(p.interactionStatistic[1].userInteractionCount, 1);
+    assert.doesNotMatch(ldString({ x: "</script>" }), /<\/script>/);
+  });
+});

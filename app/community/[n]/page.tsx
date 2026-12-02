@@ -7,6 +7,7 @@ import PostImages from "@/components/community/PostImages";
 import LinkedText from "@/components/community/LinkedText";
 import SajuBanner from "@/components/community/SajuBanner";
 import SlimBanners from "@/components/community/SlimBanners";
+import AdminEditLink from "@/components/community/AdminEditLink";
 import { getPost } from "@/lib/community/read";
 import { HEADS, displayTopicLabel, displayTopicOf } from "@/lib/community/topics";
 import { kstDate } from "@/lib/community/rules";
@@ -86,6 +87,7 @@ export default async function CommunityPostPage({ params }: { params: Params }) 
         {/* 대표님 12-02: 글 바로 아래에 사주 배너(네 장이 돌아감) */}
         <SajuBanner topic={post.topic} />
       </PostInteractive>
+      <AdminEditLink n={post.n} />
 
       <nav aria-label="이전글 다음글" className="mt-6 border-t border-night-line px-5 py-3 text-[13px]">
         {post.next && (
@@ -98,9 +100,15 @@ export default async function CommunityPostPage({ params }: { params: Params }) 
             이전글 · <span className="text-night-text">{post.prev.title}</span>
           </Link>
         )}
-        <Link href="/community" className="mt-2 inline-block rounded-lg border border-night-border px-3 py-1.5 text-night-text">
-          목록
-        </Link>
+        {/* 대표님 12-02: 목록 줄 오른쪽에 글쓰기 */}
+        <div className="mt-2 flex items-center justify-between">
+          <Link href="/community" className="inline-block rounded-lg border border-night-border px-3 py-1.5 text-night-text">
+            목록
+          </Link>
+          <Link href="/community/write" className="inline-block rounded-lg bg-night-amber px-3 py-1.5 font-bold text-night-on-amber">
+            글쓰기
+          </Link>
+        </div>
       </nav>
 
       <div className="mx-5 mt-4 rounded-2xl border border-night-line p-4 text-center">

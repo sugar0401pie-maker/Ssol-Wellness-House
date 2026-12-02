@@ -6,7 +6,8 @@ import { pseudonymCode } from "@/lib/admin/privacy";
 import { publishAiComment } from "@/lib/community/ai";
 import { createComment, createPost, setPostStatus } from "@/lib/community/publish";
 import { db, forgetSettings, maybeCrown, readSettings, recountComments } from "@/lib/community/server";
-import { endOfKstDay, normalizeTags, parseCommentBody, parsePostInput, type Status } from "@/lib/community/rules";
+import { BODY_MAX, endOfKstDay, normalizeTags, parseCommentBody, parsePostInput, TITLE_MAX, type Status } from "@/lib/community/rules";
+import { isDisplayTopicKey, isHeadKey, isTopicKey } from "@/lib/community/topics";
 import { characterByKey } from "@/lib/community/characters";
 import { TONE_GUIDE_DEFAULT } from "@/lib/community/toneGuide";
 import { UUID } from "@/lib/community/http";
@@ -26,9 +27,16 @@ export async function GET(req: Request) {
   const secret = adminSecretForCodes();
   const u = new URL(req.url);
   const status = u.searchParams.get("status");
-  let postsQ = a.from("community_posts").select("id, n, head, topic, title, status, safety_flag, author_id, author_kind, author_ip, report_count, like_count, like_adjust, comment_count, image_count, pinned_until, crowned_at, crown_locked, created_at").order("n", { ascending: false }).limit(200);
+  // 글 하나 수정 화면용(대표님 12-02: 관리자는 어떤 글이든 수정). ?edit=<글 번호>
+  const editN = Number(u.searchParams.get("edit"));
+  if (Number.isInteger(editN) && editN > 0) {
+    const { data: p } = await a.from("community_posts").select("id, n, head, topic, title, body, tags, status, is_notice, created_at").eq("n", editN).maybeSingle();
+    return p ? NextResponse.json({ post: p }, no) : bad("없는 글 번호예요.", 404);
+  }
+  let postsQ = a.from("community_posts").select("id, n, head, topic, title, status, safety_flag, author_id, author_kind, author_ip, report_count, like_count, like_adjust, comment_count, image_count, pinned_until, crowned_at, crown_locked, created_at").order("n", { ascending: false }).limit(500);
   if (status === "public" || status === "held" || status === "hidden" || status === "deleted") postsQ = postsQ.eq("status", status);
-  const [flags, drafts, posts, bans, examples, ai, settings] = await Promise.all([
+  const nowIso = new Date().toISOString();
+  const [flags, drafts, posts, bans, examples, ai, settings, allPosts, cPosted, cScheduled] = await Promise.all([
     a.from("community_flags").select("id, target_kind, target_id, post_id, source, category, level, status, notified_at, created_at").eq("status", "open").order("created_at", { ascending: false }).limit(100),
     a.from("community_ai_comments").select("id, post_id, role, branch_code, draft_body, created_at").eq("status", "pending").order("created_at").limit(100),
     postsQ,
@@ -36,7 +44,33 @@ export async function GET(req: Request) {
     a.from("community_comment_examples").select("id, kind, role, body, note, source, created_at").order("created_at", { ascending: false }).limit(100),
     a.from("community_ai_comments").select("status"),
     readSettings(true),
+    // 예약 현황(대표님 12-02): 글은 게시 시각(created_at)이 되면 저절로 보인다 — 따로 돌아가는 작업이 없어 "올리다 실패"는 없다.
+    // 대신 시각이 지났는데 공개가 아닌 글(보류·숨김·삭제)을 따로 보여 주고 "게재"로 다시 올릴 수 있게 한다.
+    a.from("community_posts").select("id, n, title, status, is_notice, comment_count, created_at").order("created_at").limit(1000), // 서버가 한 번에 1,000행까지 준다 — 글이 1,000개를 넘으면 나눠 읽기로 바꿀 것
+    a.from("community_comments").select("id", { count: "exact", head: true }).lte("created_at", nowIso),
+    a.from("community_comments").select("id", { count: "exact", head: true }).gt("created_at", nowIso),
   ]);
+  const kstDay = (iso: string) => new Date(new Date(iso).getTime() + 9 * 3600_000).toISOString().slice(0, 10);
+  const all = (allPosts.data ?? []) as { id: string; n: number; title: string; status: string; is_notice: boolean; comment_count: number; created_at: string }[];
+  const due = all.filter((p) => p.created_at <= nowIso);
+  const upcoming = all.filter((p) => p.created_at > nowIso);
+  const byDay = new Map<string, { day: string; posted: number; scheduled: number }>();
+  for (const p of all) {
+    const d = kstDay(p.created_at);
+    const r = byDay.get(d) ?? { day: d, posted: 0, scheduled: 0 };
+    if (p.created_at <= nowIso) r.posted++; else r.scheduled++;
+    byDay.set(d, r);
+  }
+  const schedule = {
+    now: nowIso,
+    posted: due.filter((p) => p.status === "public").length,
+    scheduled: upcoming.length,
+    commentsPosted: cPosted.count ?? 0,
+    commentsScheduled: cScheduled.count ?? 0,
+    notShown: due.filter((p) => p.status !== "public").map((p) => ({ id: p.id, n: p.n, title: p.title, status: p.status, at: p.created_at })),
+    upcoming: upcoming.map((p) => ({ id: p.id, n: p.n, title: p.title, status: p.status, at: p.created_at, comments: p.comment_count })),
+    byDay: [...byDay.values()],
+  };
   // 알림함·검토함에 붙일 글 제목·연번
   const postIds = [...new Set([...(flags.data ?? []).map((f) => f.post_id), ...(drafts.data ?? []).map((d) => d.post_id)].filter(Boolean) as string[])];
   const { data: titles } = postIds.length ? await a.from("community_posts").select("id, n, title, status, body").in("id", postIds) : { data: [] };
@@ -61,6 +95,7 @@ export async function GET(req: Request) {
       examples: examples.data ?? [],
       metrics: { ...counts, approvalRate: reviewed ? Math.round(((counts.approved + counts.edited) / reviewed) * 100) : null, editRate: reviewed ? Math.round((counts.edited / reviewed) * 100) : null },
       settings: { ...settings, toneGuide: settings.toneGuide || TONE_GUIDE_DEFAULT },
+      schedule,
     },
     no,
   );
@@ -199,6 +234,23 @@ async function handlePOST(req: Request) {
       if (!id) return bad("잘못된 요청이에요.");
       await a.from("community_comment_examples").delete().eq("id", id);
       return done();
+    }
+    case "edit_post": {
+      // 관리자는 어떤 글이든 수정(대표님 12-02): 제목·본문·말머리·소주제·태그. 글쓴이·상태·게시 시각·사진은 그대로.
+      // 공지처럼 말머리·소주제가 없는 글도 있어 비워 둘 수 있다. 금지어·AI 검사는 운영진 글처럼 거치지 않는다(열람 기록에는 남음).
+      if (!id) return bad("잘못된 요청이에요.");
+      const title = typeof b.title === "string" ? b.title.trim() : "";
+      const body = typeof b.body === "string" ? b.body.replace(/\r\n/g, "\n").trim() : "";
+      if (!title || [...title].length > TITLE_MAX) return bad(`제목은 1~${TITLE_MAX}자로 적어 주세요.`);
+      if (!body || [...body].length > BODY_MAX) return bad(`본문은 1~${BODY_MAX.toLocaleString("ko-KR")}자로 적어 주세요.`);
+      const topic = b.topic === "" || b.topic == null ? null : b.topic;
+      const head = b.head === "" || b.head == null ? null : b.head;
+      if (topic !== null && !isTopicKey(topic) && !isDisplayTopicKey(topic)) return bad("말머리가 이상해요.");
+      if (head !== null && !isHeadKey(head)) return bad("소주제가 이상해요.");
+      const { data: row, error } = await a.from("community_posts").update({ title, body, topic, head, tags: normalizeTags(b.tags), updated_at: new Date().toISOString() }).eq("id", id).select("n").maybeSingle();
+      if (error || !row) return bad("수정하지 못했어요.", 500);
+      revalidatePath(`/community/${row.n}`);
+      return done({ n: row.n });
     }
     case "staff_post": {
       // 운영진 글(🌟). 캐릭터는 고르거나 자동. #오늘의쏠톡은 고르는 값이 아니라 따봉·댓글 수로 자동(대표님 12-02).

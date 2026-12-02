@@ -3,25 +3,27 @@ import type { PostSummary } from "@/lib/community/read";
 import { postCategoryLabel } from "@/lib/community/topics";
 import { kstDate } from "@/lib/community/rules";
 
-// 목록 표(서버). 연번 · [#말머리·#소주제] 제목 📷 👍 💬 · 작성일자. 모바일은 제목 아래 날짜.
-// 대표님 12-02: 맨 위 공지(📢, 늘 고정) → #오늘의쏠톡 3개(🔥) → 나머지. 등극한 글은 아래 목록에서도 [#오늘의쏠톡]을 단다.
+// 목록 표(서버). 대표님 12-02: 한 글이 한 줄 — 번호 · [#오늘의쏠톡][#말머리·#소주제] 제목 📷 [댓글 수] · 날짜(MM.DD). 따봉은 넓은 화면에서만.
+// 맨 위 공지(늘 고정) → #오늘의쏠톡 3개(🔥) → 나머지. 등극한 글은 아래 목록에서도 [#오늘의쏠톡]을 단다.
+const shortDate = (iso: string) => kstDate(iso).slice(5);
+
 function Row({ p, mark }: { p: PostSummary; mark: "notice" | "pin" | "crown" | null }) {
   const cat = postCategoryLabel(p);
-  const labels = [mark === "crown" || p.crowned ? "#오늘의쏠톡" : "", cat].filter(Boolean);
+  // 맨 위 🔥 줄은 아이콘이 표시라 [#오늘의쏠톡] 글자를 빼서 제목 자리를 넓힌다
+  const crowned = mark !== "crown" && p.crowned;
   return (
     <li>
-      <Link href={`/community/${p.n}`} className={`flex gap-3 px-5 py-3 ${mark ? "bg-night-panel" : ""}`}>
-        <span className="w-9 shrink-0 pt-0.5 text-right text-[12px] text-night-dim">{mark === "notice" ? "공지" : mark === "pin" ? "📌" : mark === "crown" ? "🔥" : p.n}</span>
-        <span className="min-w-0 flex-1">
-          {labels.length > 0 && <span className="block text-[11.5px] text-night-sub">{labels.map((l) => `[${l}]`).join(" ")}</span>}
-          <span className={`block truncate text-[14.5px] ${mark === "notice" ? "font-bold text-night-text" : "text-night-text"}`}>{p.title}</span>
-          <span className="mt-0.5 flex gap-2 text-[11.5px] text-night-dim">
-            <span>{kstDate(p.createdAt)}</span>
-            {p.hasImage && <span aria-label="사진 있음">📷</span>}
-            {mark !== "notice" && <span>👍{p.likes}</span>}
-            {mark !== "notice" && <span>💬{p.comments}</span>}
-          </span>
+      <Link href={`/community/${p.n}`} className={`flex items-center gap-2 px-4 py-2.5 text-[13.5px] ${mark ? "bg-night-panel" : ""}`}>
+        <span className={`w-8 shrink-0 text-center text-[11.5px] ${mark === "notice" ? "font-bold text-night-amber" : "text-night-dim"}`}>{mark === "notice" ? "공지" : mark === "pin" ? "📌" : mark === "crown" ? "🔥" : p.n}</span>
+        <span className="flex min-w-0 flex-1 items-center gap-1">
+          {crowned && <span className="shrink-0 text-[11.5px] text-night-amber">[#오늘의쏠톡]</span>}
+          {cat && mark !== "notice" && <span className="shrink-0 text-[11.5px] text-night-sub">[{cat}]</span>}
+          <span className={`min-w-0 truncate ${mark === "notice" ? "font-bold" : ""} text-night-text`}>{p.title}</span>
+          {p.hasImage && <span aria-label="사진 있음" className="shrink-0 text-[11px]">📷</span>}
+          {mark !== "notice" && p.comments > 0 && <span aria-label={`댓글 ${p.comments}개`} className="shrink-0 text-[11.5px] font-bold text-night-amber">[{p.comments}]</span>}
         </span>
+        {mark !== "notice" && <span aria-label={`따봉 ${p.likes}개`} className="hidden shrink-0 text-[11.5px] text-night-dim sm:inline">👍{p.likes}</span>}
+        <span className="shrink-0 text-[11.5px] text-night-dim">{shortDate(p.createdAt)}</span>
       </Link>
     </li>
   );

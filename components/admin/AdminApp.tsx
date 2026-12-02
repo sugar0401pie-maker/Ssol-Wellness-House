@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { getAccessToken, getBrowserClient } from "@/lib/supabase/browser";
 import AdminBoard from "./AdminBoard";
@@ -35,7 +36,11 @@ async function saveBlob(res: Response, fallbackName: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-export default function AdminApp() {
+// 2026-12-02: 쏠마을 관리는 별도 페이지(/admin/community)로 — 같은 로그인·암호 확인을 거치고 쏠마을 부분만 보여 준다.
+export type AdminView = "main" | "community";
+const VIEW_PATH: Record<AdminView, string> = { main: "/admin", community: "/admin/community" };
+
+export default function AdminApp({ view = "main" }: { view?: AdminView }) {
   const [stage, setStage] = useState<Stage>("checking");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -82,8 +87,14 @@ export default function AdminApp() {
     <div className="flex min-h-dvh flex-col bg-slate-50">
       <header className="border-b border-line bg-white px-4 py-3">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
-          <span className="text-[15px] font-medium text-navy">쏠 웰니스 하우스 · 관리자</span>
-          {stage === "ready" && <span className="text-[12px] text-slate-400">{email}</span>}
+          <div className="flex items-center gap-3">
+            <span className="text-[15px] font-medium text-navy">쏠 웰니스 하우스 · 관리자</span>
+            <nav className="flex gap-1 text-[13px]">
+              <Link href="/admin" className={`rounded-full px-3 py-1 ${view === "main" ? "bg-navy text-white" : "text-slate-500 hover:bg-slate-100"}`}>대시보드</Link>
+              <Link href="/admin/community" className={`rounded-full px-3 py-1 ${view === "community" ? "bg-navy text-white" : "text-slate-500 hover:bg-slate-100"}`}>쏠마을 관리</Link>
+            </nav>
+          </div>
+          {stage === "ready" && <span className="hidden text-[12px] text-slate-400 sm:inline">{email}</span>}
         </div>
       </header>
 
@@ -97,7 +108,9 @@ export default function AdminApp() {
         )}
         {stage === "needPassword" && <PasswordCard onDone={() => setStage("ready")} />}
         {stage === "error" && <Card title="화면을 열 수 없어요"><p className="text-[14px] leading-6 text-slate-600">{message}</p></Card>}
-        {stage === "ready" && <Panels onNeedPassword={() => setStage("needPassword")} />}
+        {stage === "ready" && (view === "community"
+          ? <AdminCommunity onNeedPassword={() => setStage("needPassword")} />
+          : <Panels onNeedPassword={() => setStage("needPassword")} />)}
       </main>
 
       {/* 기존 앱처럼 하단에 로그인/로그아웃 */}
@@ -105,7 +118,7 @@ export default function AdminApp() {
         <div className="mx-auto flex max-w-5xl items-center justify-between text-[12px] text-slate-400">
           <span>{stage === "loggedOut" || stage === "checking" ? "로그아웃 상태예요" : `${email} 로 로그인됨`}</span>
           {stage === "loggedOut" || stage === "checking" ? (
-            <button type="button" onClick={() => void signInWithOAuth("kakao", "/admin")} className="underline underline-offset-2">로그인</button>
+            <button type="button" onClick={() => void signInWithOAuth("kakao", VIEW_PATH[view])} className="underline underline-offset-2">로그인</button>
           ) : (
             <button type="button" onClick={() => void logout()} className="underline underline-offset-2">로그아웃</button>
           )}
@@ -211,8 +224,8 @@ function Panels({ onNeedPassword }: { onNeedPassword: () => void }) {
       <Downloads onNeedPassword={onNeedPassword} />
       {/* 2026-11-25: 고민 타파 글 쓰기 */}
       <AdminBoard onNeedPassword={onNeedPassword} />
-      {/* 2026-11-30: 쏠마을(익명 커뮤니티) 관리 */}
-      <AdminCommunity onNeedPassword={onNeedPassword} />
+      {/* 쏠마을(익명 커뮤니티) 관리는 /admin/community 페이지로 옮김(2026-12-02) */}
+      <Link href="/admin/community" className="block rounded-2xl border border-line bg-white p-4 text-[14px] text-navy hover:bg-slate-50">쏠마을 관리 → <span className="text-[12px] text-slate-400">알림함·AI 댓글 검토·글 상태·오늘의쏠톡·금지어</span></Link>
     </div>
   );
 }

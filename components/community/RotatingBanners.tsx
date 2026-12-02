@@ -32,19 +32,15 @@ export default function RotatingBanners({ items, label = "쏘웰라 AI 이벤트
             <Link key={b.key} href={b.href} aria-hidden={k !== i} tabIndex={k === i ? 0 : -1} className={cls}>{img}</Link>
           );
         })}
-        {/* 대표님 12-02: 좌우 끝에 ‹ › 넘기기 버튼 */}
-        {items.length > 1 && (
-          <>
-            <button type="button" aria-label="이전 배너" onClick={() => go(-1)} className="absolute left-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-[22px] font-bold leading-none text-white shadow ring-1 ring-white/60">‹</button>
-            <button type="button" aria-label="다음 배너" onClick={() => go(1)} className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-[22px] font-bold leading-none text-white shadow ring-1 ring-white/60">›</button>
-          </>
-        )}
       </div>
       {items.length > 1 && (
-        <div className="mt-2 flex justify-center gap-1.5">
+        // 대표님 12-02: 넘기기 버튼은 그림 위가 아니라 아래 점 줄 양 끝에 작게 ‹ ● ● ● ›
+        <div className="mt-1.5 flex items-center justify-center gap-1.5">
+          <button type="button" aria-label="이전 배너" onClick={() => go(-1)} className="px-2 text-[15px] leading-none text-night-sub">‹</button>
           {items.map((b, k) => (
             <button key={b.key} type="button" aria-label={`${k + 1}번째 배너 보기`} onClick={() => setI(k)} className={`h-1.5 rounded-full transition-all ${k === i ? "w-4 bg-night-amber" : "w-1.5 bg-night-border"}`} />
           ))}
+          <button type="button" aria-label="다음 배너" onClick={() => go(1)} className="px-2 text-[15px] leading-none text-night-sub">›</button>
         </div>
       )}
     </section>

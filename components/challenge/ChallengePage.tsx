@@ -106,6 +106,15 @@ export default function ChallengePage() {
   const plan = planOf(c); // 시작할 때 남긴 계획(엔진·타로) 또는 세 가지 마음
   const day = v?.dayIndex != null ? plan.days[v.dayIndex] : null;
   const lastCk = c?.checkins[c.checkins.length - 1];
+  // 대표님 12-02: "다른 챌린지 하기"는 버튼 말고 챌린지 내용 오른쪽 아래에 약관 글씨 크기로 작게
+  const switchLink = (
+    <p className="mt-2 text-right">
+      <button type="button" onClick={() => setConfirmSwitch(true)} className="text-[11px] text-night-dim underline underline-offset-2">
+        다른 챌린지 하기
+      </button>
+    </p>
+  );
+  const received = data?.received ?? [];
 
   return (
     <ChallengeShell>
@@ -141,7 +150,7 @@ export default function ChallengePage() {
               <div className="mt-4 rounded-2xl border border-night-amber bg-night-panel p-4 text-left">
                 <p className="text-[15px] font-bold">새로 받은 챌린지가 있어요</p>
                 <p className="mt-1 break-keep text-[13.5px] leading-snug text-night-sub">
-                  지금 하던 챌린지를 계속할지, 새 챌린지로 바꿀지 골라 주세요.
+                  지금 하던 챌린지를 계속할지, 새 챌린지로 바꿀지 골라 주세요. 계속해도 새 챌린지는 아래 ‘테스트에서 받은 챌린지’에 남아 있어요.
                 </p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <button type="button" onClick={() => router.replace(challengePaths.hub)} className="min-h-11 rounded-full border border-night-border text-[14px]">
@@ -195,8 +204,10 @@ export default function ChallengePage() {
                 {day.proof && (
                   <p className="mt-1 text-[13px] text-night-sub">{day.proof}</p>
                 )}
+                {switchLink}
               </div>
             )}
+            {(v.kind === "doneToday" || v.kind === "wait") && <div className="mt-2">{switchLink}</div>}
 
             {v.kind === "doneToday" && c && lastCk && (
               <TodayCard
@@ -276,10 +287,21 @@ export default function ChallengePage() {
                 ` · 시작 후 ${dayDiff(data.today, c.startedDay) + 1}일째`}
             </p>
           )}
-          {c && (v.kind === "todo" || v.kind === "doneToday" || v.kind === "wait") && (
-            <button type="button" onClick={() => setConfirmSwitch(true)} className="mt-3 block w-full text-center text-[13px] text-night-sub underline underline-offset-4">
-              다른 챌린지 하기
-            </button>
+          {received.length > 0 && (
+            <section aria-label="테스트에서 받은 챌린지" className="mt-6 border-t border-night-line pt-4">
+              <p className="text-[15px] font-bold">테스트에서 받은 챌린지</p>
+              <ul className="mt-2 space-y-1.5">
+                {received.map((r) => (
+                  <li key={r.resultId}>
+                    <Link href={`${challengePaths.start("tarot")}?result=${r.resultId}`} className="flex items-center gap-2 rounded-xl bg-night-panel px-3 py-2.5 text-left">
+                      <span className="shrink-0 text-[11.5px] text-night-amber">{r.source === "saju" ? "사주" : "타로"}</span>
+                      <span className="min-w-0 flex-1 truncate text-[14px]">{r.first}</span>
+                      <span className="shrink-0 text-[11.5px] text-night-dim">{shortDate(new Date(new Date(r.createdAt).getTime() + 9 * 3600_000).toISOString().slice(0, 10))}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
           <Link
             href={challengePaths.history}

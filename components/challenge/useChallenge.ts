@@ -28,6 +28,8 @@ export type Payload = {
   reward?: { granted: boolean; expiresAt: string | null } | null; // 쏘웰라 7일권(3일 완료 리워드)
   suggest?: "tarot" | "me" | "questions" | null; // 시작 전 첫 화면에서 먼저 보여 줄 길(2026-11-26)
   view: View;
+  // 테스트(쏠 타로·쏠 사주 하우스)에서 받은 챌린지 목록 — 각 결과에 남아 있는 것을 최신순으로(2026-12-02)
+  received?: { resultId: string; source: "tarot" | "saju"; label: string; first: string; createdAt: string }[];
   message?: string;
   n?: number;
   memo?: string | null;

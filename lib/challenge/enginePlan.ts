@@ -6,7 +6,7 @@ import * as CH from "@/lib/interp/vendor/challenge.mjs";
 import { loadTaskEngine } from "@/lib/tasks/data";
 import { loadCardData } from "@/lib/cards/session";
 import { personForChallenge } from "@/lib/tasks/server";
-import { enginePlanView, practiceIdsOf, SAJU_LABEL, tarotPlanView, type PlanView } from "./planView";
+import { enginePlanView, practiceIdsOf, SAJU_LABEL, TAROT_LABEL, tarotPlanView, type PlanView } from "./planView";
 import { tarotPlanFrom } from "./tarotPlan";
 
 // 작심삼일 계획을 엔진(ssol_challenge v0.8 · CSO 묶음 v2.44)과 타로 결과에서 만든다 — 2026-11-26 대표님:
@@ -42,6 +42,25 @@ export async function tarotChallenge(admin: Admin, userId: string, resultId: str
   if (t && sj) return String(sjLatest?.created_at ?? "") > String(data?.created_at ?? "") ? tarotPlanView(sj, SAJU_LABEL) : tarotPlanView(t);
   if (t) return tarotPlanView(t);
   return sj ? tarotPlanView(sj, SAJU_LABEL) : null;
+}
+
+// 테스트(쏠 타로·쏠 사주 하우스)에서 받은 챌린지 목록(대표님 2026-12-02: "다른 테스트에서 받는 챌린지는 다 저장되는 걸로").
+// 받은 챌린지는 각 테스트 결과(report.challenge)에 이미 남아 있으니 따로 복사하지 않고 그 결과들을 최신순으로 모아 보여 준다(읽기만).
+export type ReceivedChallenge = { resultId: string; source: "tarot" | "saju"; label: string; first: string; createdAt: string };
+export async function receivedChallenges(admin: Admin, userId: string, limit = 20): Promise<ReceivedChallenge[]> {
+  const [t, sj] = await Promise.all([
+    admin.from("tarot_sessions").select("id,report,created_at").eq("user_id", userId).not("report->challenge", "is", null).order("created_at", { ascending: false }).limit(limit),
+    admin.from("saju_results").select("id,report,created_at").eq("user_id", userId).not("report->challenge", "is", null).order("created_at", { ascending: false }).limit(limit),
+  ]);
+  for (const r of [t, sj]) if (r.error) console.error("받은 챌린지 읽기 실패:", r.error.code);
+  const out: ReceivedChallenge[] = [];
+  for (const [rows, source, label] of [[t.data, "tarot", TAROT_LABEL], [sj.data, "saju", SAJU_LABEL]] as const) {
+    for (const r of rows ?? []) {
+      const p = tarotPlanFrom((r as { report?: unknown }).report);
+      if (p) out.push({ resultId: String(r.id), source, label, first: p.day1.title, createdAt: String(r.created_at) });
+    }
+  }
+  return out.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, limit);
 }
 
 async function latestWorry(admin: Admin, userId: string) {

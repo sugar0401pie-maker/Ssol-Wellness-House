@@ -6,7 +6,7 @@ import { todayKeyKST } from "@/lib/safety/dailyLimit";
 import { CHALLENGE_DAYS, METHODS, deriveView, keepInHistory, normalizeMemo, startDayFor, type Challenge, type Checkin, type Method } from "@/lib/challenge/state";
 import { DEFAULT_THEME, isThemeKey } from "@/lib/challenge/themes";
 import { ENGINE_KEY, TAROT_KEY, planOf, themePlan, type PlanView } from "@/lib/challenge/planView";
-import { engineChallenge, tarotChallenge } from "@/lib/challenge/enginePlan";
+import { engineChallenge, receivedChallenges, tarotChallenge } from "@/lib/challenge/enginePlan";
 import { safeResultId } from "@/lib/challenge/testEntry";
 import { isLanternOpen, lanternPeriod } from "@/lib/lantern/config";
 import { loadAccessStatus } from "@/lib/billing/loadAccess";
@@ -121,8 +121,8 @@ export async function GET(req: NextRequest) {
     }
     const s = await loadState(admin, a.userId, todayKeyKST());
     // 시작 전이면 첫 화면에 어떤 길을 먼저 보여 줄지: 타로 계획이 있으면 tarot · 질문 3개 답이 있으면 me · 없으면 질문 3개 권유
-    const suggest = s.view.kind === "pre" ? await suggestFor(admin, a.userId) : null;
-    return NextResponse.json({ ok: true, ...s, suggest });
+    const [suggest, received] = await Promise.all([s.view.kind === "pre" ? suggestFor(admin, a.userId) : Promise.resolve(null), receivedChallenges(admin, a.userId)]);
+    return NextResponse.json({ ok: true, ...s, suggest, received });
   } catch (e) {
     console.error("챌린지 불러오기 실패:", (e as Error).message);
     return fail("챌린지를 불러오지 못했어요. 잠시 후 다시 열어 주세요.");
@@ -196,7 +196,7 @@ export async function POST(req: NextRequest) {
         .eq("id", c.id)
         .is("closed_at", null);
       if (error) throw new Error(error.code);
-      return NextResponse.json({ ok: true, ...(await loadState(admin, a.userId, today)) });
+      return NextResponse.json({ ok: true, ...(await loadState(admin, a.userId, today)), received: await receivedChallenges(admin, a.userId) });
     }
 
     // 다른 챌린지 하기(대표님 2026-12-02): 하던 챌린지를 그만두고 새로 고르기 — 지금까지 한 날은 기록에 남고, 새 챌린지는 1일차부터.
@@ -211,7 +211,7 @@ export async function POST(req: NextRequest) {
         .eq("id", c.id)
         .is("closed_at", null);
       if (error) throw new Error(error.code);
-      return NextResponse.json({ ok: true, ...(await loadState(admin, a.userId, today)) });
+      return NextResponse.json({ ok: true, ...(await loadState(admin, a.userId, today)), received: await receivedChallenges(admin, a.userId) });
     }
 
     return fail("알 수 없는 요청이에요.", 400);

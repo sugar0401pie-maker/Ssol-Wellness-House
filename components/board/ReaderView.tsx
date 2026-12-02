@@ -13,7 +13,8 @@ import {
 
 // 고민 가이드·고민우체국 글 한 편의 본문(요청문 v1.9.4 10-4·10-5장) — 앱 안 읽기(/worry/…)와 공개 게시판 읽기(/board/…)가 같이 쓴다.
 // 본문 HTML은 서버가 허용한 태그만 남긴 것(lib/board/sanitize.ts). 공개 글의 대화 예시·만화·FAQ는 대표님이 정하기 전이라 본문과 "먼저 한 줄로"만.
-// isPublic: 로그인 없이 보는 공개 게시판 — "가져와 보여 줘요" 안내를 빼고, "쏘웰라와 이야기하기"는 첫 화면(로그인·가입)으로.
+// isPublic: 로그인 없이 보는 공개 게시판 — "쏘웰라와 이야기하기"는 첫 화면(로그인·가입)으로.
+// "공개 사이트 글을 가져와 보여 줘요"+주소 안내는 앱 안에서도 없앰(대표님 2026-12-02).
 export default function ReaderView({
   guide: g,
   episode: e,
@@ -27,7 +28,6 @@ export default function ReaderView({
   stale: boolean;
   isPublic: boolean;
 }) {
-  const url = g?.url ?? e?.url ?? "";
   const promo = promoFor(
     g
       ? promoIndex(
@@ -114,15 +114,6 @@ export default function ReaderView({
         />
       )}
 
-      {!isPublic && (
-        <p className="mt-5 text-[12.5px] leading-5 text-night-dim">
-          로그인 없이 볼 수 있는 쏠 웰니스 하우스 사이트의 글을 가져와 보여
-          줘요.
-          <span className="mt-1 block select-all break-all text-night-soft">
-            {url.replace(/^https:\/\//, "")}
-          </span>
-        </p>
-      )}
       {e && (
         <p className="mt-3 text-[12.5px] text-night-dim">
           일상의 고민을 받아서 답변해드려요.

@@ -7,6 +7,8 @@ import { addDays, kstDayBounds } from "./kstDay";
 import { buildFunnel, recentDays, resultCounts, type DailyCount, type ResultLite, type TestFilter } from "./funnel";
 import { EXPORT_HEADER, EXPORT_WIDTHS, UTM_HEADER, UTM_WIDTHS, exportRow, utmResultCounts, utmSummaryRows, type ExportResult, type ExportUser, type UtmCountRow } from "./exportRows";
 import { buildXlsx } from "./xlsx";
+import { reportText } from "./reportText";
+import { getResult } from "../store";
 
 // 관리자 화면(/admin, 대표님 2026-12-03 "타로 테스트 애드민처럼"). 쏠 타로 하우스 관리자(lib/server/admin.ts)와 같은 방식:
 // 로그인 이메일이 ADMIN_EMAILS이고, 요청마다 입장 암호(x-admin-pass 헤더)를 다시 확인한다. 데이터는 서버 키로만 읽는다.
@@ -109,11 +111,34 @@ export async function adminExport(day: string, range: "day" | "until" | "paid", 
       }),
     );
   }
+  // 연락처: 쏘웰라 계정 프로필의 휴대전화(같은 로그인 계정). 읽지 못하면 빈칸으로 두고 엑셀은 그대로 만든다.
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data, error } = await db().from("profiles").select("user_id, phone").in("user_id", ids.slice(i, i + 200));
+    if (error) {
+      console.warn("[saju] 관리자 엑셀: 연락처를 읽지 못함:", error.code ?? error.message);
+      break;
+    }
+    for (const p of (data ?? []) as { user_id: string; phone: string | null }[]) {
+      const u = users.get(p.user_id);
+      if (u) u.phone = p.phone ?? null;
+    }
+  }
   const rows = results.map((r) => exportRow(r, r.user_id ? users.get(r.user_id) : null));
+  // 결제분: 고객이 본 리포트 글 전체를 마지막 칸에(쏠 타로 결제분 엑셀과 같은 자리). 결과 화면과 같은 조립, AI 호출 없음.
+  if (range === "paid") {
+    for (let i = 0; i < results.length; i++) {
+      try {
+        const full = await getResult(results[i].id);
+        rows[i].push(full ? await reportText(full) : "(결과를 찾지 못했어요)");
+      } catch {
+        rows[i].push("(리포트를 만들지 못했어요)");
+      }
+    }
+  }
   // 누가 언제 내려받았는지만 남긴다(내용은 남기지 않음)
   console.info("[saju] 관리자 엑셀 내려받기:", { admin: admin.id, day, range, rows: rows.length });
   const title = range === "day" ? `${day} 하루` : range === "paid" ? `${day}까지 결제` : `${day}까지`;
-  return buildXlsx(title, EXPORT_HEADER, rows, EXPORT_WIDTHS);
+  return range === "paid" ? buildXlsx(title, [...EXPORT_HEADER, "리포트 전문"], rows, [...EXPORT_WIDTHS, 100]) : buildXlsx(title, EXPORT_HEADER, rows, EXPORT_WIDTHS);
 }
 
 /** 광고 소재별 집계: 방문·시작(saju_utm_counts) + 결과·결제(saju_results.utm). */

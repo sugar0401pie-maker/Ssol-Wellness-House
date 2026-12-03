@@ -75,12 +75,13 @@ test("엑셀 한 줄: 생년월일·시간·지역·성별, 결제 구분, utm",
     birth: { calendar: "음력", year: 1990, month: 5, day: 3, timeKnown: true, hour: 9, minute: 5, timeSlot: null, region: "부산", gender: "여성" },
     input: null,
   };
-  const row = exportRow(base, { email: "a@b.com", provider: "kakao", providers: null });
+  const row = exportRow(base, { email: "a@b.com", provider: "kakao", providers: null, phone: "010-1234-5678" });
   const at = (h: string) => row[EXPORT_HEADER.indexOf(h)];
   assert.equal(row.length, EXPORT_HEADER.length);
   assert.equal(at("만든 시각(한국)"), "2026-12-03 00:10");
   assert.equal(at("테스트"), "연애운");
   assert.equal(at("로그인 수단"), "카카오");
+  assert.equal(at("연락처"), "010-1234-5678");
   assert.equal(at("안전 단계"), "주의");
   assert.equal(at("양력/음력"), "음력");
   assert.equal(at("생년월일"), "1990-05-03");

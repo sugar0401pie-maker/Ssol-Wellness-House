@@ -14,8 +14,7 @@ import { shareMessage } from "@/lib/shareText";
 import SwipeNav from "./SwipeNav";
 import PageFoot from "@/components/common/PageFoot";
 import { PayBox, BlurTeaser } from "./Locked";
-import { P1, P2, P3, P3b, P3c, P7, SalPage, P5, P8, P8b, P9, P10, PA, type Ctx } from "./pages";
-import { areaPagesFor, moneySmallPrint, type AreaPage } from "@/lib/engine";
+import { unlockedBody } from "./pageBody";
 import { Md } from "./Md";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -53,36 +52,7 @@ export default async function ResultPage({ id, n, opened }: { id: string; n: num
 
   let body: React.ReactNode;
   if (unlocked) {
-    const c: Ctx = { id, n, r, page: r.page, ui, test, nick, opened };
-
-    const trait = fill(ui.pages?.find((p: any) => p.key === "p2")?.trait_title ?? "", { nickname: nick });
-    // 영역 쪽: 저장된 결과의 areaPages, 없으면(v1.19 전 결과) 저장된 입력으로 지금 만든다
-    let area: AreaPage | null = null;
-    if (key.startsWith("pa_")) {
-      const list: AreaPage[] = Array.isArray(r.page?.areaPages) ? r.page.areaPages : await areaPagesFor(r.page?.input, test, nick);
-      area = list.find((a) => a.key === key) ?? null;
-    }
-    const pa = <PA c={c} area={area} moneyNote={key === "pa_money" ? moneySmallPrint() : ""} />;
-    body = {
-      p1: <P1 c={c} />,
-      p2: <P2 c={c} traitTitle={trait} />,
-      p3: <P3 c={c} />,
-      p3b: <P3b c={c} />,
-      p3c: <P3c c={c} />,
-      p7: <P7 c={c} />,
-      p4: <SalPage c={c} rank={0} />,
-      sal2: <SalPage c={c} rank={1} />,
-      sal3: <SalPage c={c} rank={2} />,
-      p5: <P5 c={c} />,
-      p8: <P8 c={c} />,
-      p8b: <P8b c={c} />,
-      p9: <P9 c={c} />,
-      p10: <P10 c={c} />,
-      pa_love: pa,
-      pa_work: pa,
-      pa_money: pa,
-      pa_rel: pa,
-    }[key];
+    body = await unlockedBody({ id, n, r, ui, test, nick, opened, key });
   } else {
     // ---- 결제 전 유료 쪽: 여기서부터는 공개 문구만 ----
     const pw = ui.paywall ?? {};

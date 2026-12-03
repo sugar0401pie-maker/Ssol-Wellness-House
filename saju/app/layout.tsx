@@ -9,6 +9,7 @@ const noto = Noto_Sans_KR({ variable: "--font-noto", subsets: ["latin"], weight:
 const gowun = Gowun_Batang({ variable: "--font-gowun", subsets: ["latin"], weight: ["400", "700"] });
 
 import { KAKAO_SHARE_FILE, KAKAO_SHARE_SIZE } from "@/lib/tests";
+import GoogleAdsTag from "@/components/common/GoogleAdsTag";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://saju.ssolwellnesshouse.com"),
@@ -24,6 +25,9 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko" className={`${noto.variable} ${gowun.variable}`}>
+      <head>
+        <GoogleAdsTag />
+      </head>
       <body>
         <div className="app">{children}</div>
       </body>

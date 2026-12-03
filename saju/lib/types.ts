@@ -37,6 +37,8 @@ export type StoredResult = {
   userId?: string | null;
   // 입력한 생년월일 그대로(다른 테스트로 넘어갈 때 다시 채우기용, 2026-11-30). 예전 결과에는 없다.
   birth?: BirthInput | null;
+  // 광고 소재(utm, 대표님 2026-12-03 관리자 화면). 광고 주소로 들어와 30일 안에 만든 결과만.
+  utm?: import("./admin/utm").Utm | null;
 };
 
 export type PendingPayment = { orderId: string; tid: string; amount: number };

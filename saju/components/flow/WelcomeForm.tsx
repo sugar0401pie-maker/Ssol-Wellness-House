@@ -5,6 +5,7 @@ import { readDraft, saveDraft } from "./draft";
 import { flowPath, type TestSlug } from "@/lib/tests";
 import { getRealSession } from "@/lib/supabase/browser";
 import { authFetch } from "@/components/auth/authFetch";
+import { pingCount } from "@/lib/admin/ping";
 
 type Copy = {
   title: string;
@@ -22,6 +23,7 @@ export default function WelcomeForm({ slug, copy }: { slug: TestSlug; copy: Copy
   const [err, setErr] = useState("");
 
   useEffect(() => {
+    pingCount(slug, "started"); // 관리자 화면 '테스트 시작' 숫자(탭마다 테스트별 한 번)
     const d = readDraft();
     // 다른 테스트를 이미 본 사람은 닉네임·'사주를 본 적이 있나요?'를 건너뛰고 환영 화면(/again)으로(대표님 2026-11-30 · 2026-12-02):
     // 거기서 내 사주인지 다른 분 사주인지 고른다. 같은 탭이면 이 탭에 남은 값으로, 아니면 이 계정의 지난 사주 결과로 판단한다.

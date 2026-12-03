@@ -5,6 +5,7 @@ import { readDraft } from "./draft";
 import { fill } from "@/lib/text";
 import { flowPath, type TestSlug } from "@/lib/tests";
 import { authFetch } from "@/components/auth/authFetch";
+import { currentUtm } from "@/lib/admin/ping";
 
 type Copy = { guide: string; messages: string[] };
 
@@ -30,7 +31,7 @@ export default function CalcScreen({ slug, copy }: { slug: TestSlug; copy: Copy 
     authFetch("/api/results", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ slug, nickname: d.nickname, birth: d.birth, ageOk: d.ageOk, worry: d.worry ?? "", answers: d.answers ?? [], safetyToken: d.safetyToken ?? null }),
+      body: JSON.stringify({ slug, nickname: d.nickname, birth: d.birth, ageOk: d.ageOk, worry: d.worry ?? "", answers: d.answers ?? [], safetyToken: d.safetyToken ?? null, utm: currentUtm() }),
     })
       .then((r) => r.json())
       .then((j) => {

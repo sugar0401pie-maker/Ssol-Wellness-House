@@ -3,6 +3,7 @@ import { screenWorry, followup } from "@/lib/engine";
 import { isTestSlug, testName } from "@/lib/tests";
 import { cleanAnswers, cleanNickname, cleanWorry } from "@/lib/validate";
 import { signSafety, verifySafety } from "@/lib/safetyToken";
+import { countEvent } from "@/lib/counters";
 
 // 고민 쓰기(/{type}/worry) 다음에 어디로 갈지 정한다.
 // 1) 안전 확인을 가장 먼저 — 위기면 위기 안내(/safety)로만 보내고 결과·결제로 넘어가지 않는다(설계 문서 7-7).
@@ -24,7 +25,10 @@ export async function POST(req: Request) {
   if (!text) return NextResponse.json({ next: "calc" });
   // 같은 글을 이미 검사했으면(다시 묻기 답할 때) 서명된 AI 결과를 다시 쓴다
   const s = await screenWorry(text, verifySafety(body.safetyToken, text));
-  if (s.stop) return NextResponse.json({ next: "safety" });
+  if (s.stop) {
+    await countEvent(slug, "safety"); // 관리자 화면 '안전 안내' 숫자(사람·글 정보 없음)
+    return NextResponse.json({ next: "safety" });
+  }
   const safetyToken = signSafety(text, s.ai ?? null);
 
   try {

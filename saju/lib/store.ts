@@ -78,7 +78,7 @@ function fileOf(id: string) {
 export async function saveResult(r: StoredResult): Promise<void> {
   const db = supabase();
   if (db) {
-    const { error } = await db.from("saju_results").insert({
+    const row: Record<string, unknown> = {
       id: r.id,
       test_type: testName(r.slug),
       nickname: r.nickname,
@@ -88,7 +88,16 @@ export async function saveResult(r: StoredResult): Promise<void> {
       safety_level: r.safetyLevel,
       paid_at: r.paidAt,
       user_id: r.userId ?? null,
-    });
+      ...(r.utm ? { utm: r.utm } : {}),
+    };
+    let { error } = await db.from("saju_results").insert(row);
+    // utm 칸(supabase/saju_admin.sql)이 아직 없으면 광고 값 없이 저장한다 — 결과 저장이 관리자 숫자 때문에 막히면 안 된다.
+    if (error && r.utm && /utm/.test(error.message)) {
+      console.warn("[saju] utm 칸 없음 — 광고 값 없이 저장");
+      const rest: Record<string, unknown> = { ...row };
+      delete rest.utm;
+      ({ error } = await db.from("saju_results").insert(rest));
+    }
     if (error) throw new Error(`saju_results 저장 실패: ${error.message}`);
     return;
   }

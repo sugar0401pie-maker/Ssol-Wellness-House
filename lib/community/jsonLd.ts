@@ -12,7 +12,7 @@ export function forumJsonLd(p: { description: string }) {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "@id": FORUM_ID,
-    name: "쏠마을 - 쏘웰라 AI 커뮤니티",
+    name: "쏠마을 일상고민 나눔 커뮤니티", // 화면 큰 제목과 같게(요청문 v1.1 5장, lib/community/copy.ts COMMUNITY_LD_NAME)
     description: p.description,
     url: `${SITE_URL}/community`,
     inLanguage: "ko-KR",

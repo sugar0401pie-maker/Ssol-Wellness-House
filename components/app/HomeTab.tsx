@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { getAccessToken } from "@/lib/supabase/browser";
 import { authHeaders } from "@/lib/supabase/authHeaders";
 import { bootstrap } from "@/lib/app/bootstrapClient";
+import Link from "next/link";
 import SiteFooter from "@/components/SiteFooter";
 import SeaFriendCard from "@/components/app/SeaFriendCard";
 import LanternBanner from "@/components/lantern/LanternBanner";
@@ -103,6 +104,12 @@ export default function HomeTab() {
         {/* 2026-11-23 대표님 요청: 디저트 유형 그림·문구("당신은 ○○ 유형이에요") 대신 "오늘의 바다 친구"(그림 + 이야기, 열 때마다 무작위).
             홈 데이터를 기다리지 않고 바로 보인다(서버 데이터가 필요 없음). */}
         <SeaFriendCard />
+
+        {/* 2026-12-03(요청문 v1.1 5장): 홈에서 쏠마을로 가는 길 */}
+        <Link href="/community" className="mt-4 block rounded-2xl border border-line px-4 py-3 text-[14px] text-foreground">
+          <span className="font-bold">쏠마을 커뮤니티</span>
+          <span className="mt-0.5 block text-[12.5px] text-slate-400">일상고민 나눔 커뮤니티에서 다른 사람들의 고민 보기 →</span>
+        </Link>
 
         {error && <p className="mt-6 text-[13px] text-red-600">{error}</p>}
 

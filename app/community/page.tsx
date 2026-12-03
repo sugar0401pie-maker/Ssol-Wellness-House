@@ -7,7 +7,7 @@ import { hasKey, listHref, toggleKey, type ListParams } from "@/components/commu
 import { listPosts } from "@/lib/community/read";
 import { DISPLAY_TOPICS, FEATURED_HEADS, FEATURED_TOPICS, HEADS, isDisplayTopicKey, isHeadKey, splitKeys } from "@/lib/community/topics";
 import { pageNo, pageSize } from "@/lib/community/rules";
-import { COMMUNITY_DESC, COMMUNITY_META_DESC, COMMUNITY_META_TITLE, COMMUNITY_TITLE, STATUS_TEXT } from "@/lib/community/copy";
+import { COMMUNITY_DESC, COMMUNITY_H1, COMMUNITY_META_DESC, COMMUNITY_META_TITLE, COMMUNITY_OG_DESC, COMMUNITY_TITLE, STATUS_TEXT } from "@/lib/community/copy";
 import { shareMetadata } from "@/lib/seo/share";
 import { forumJsonLd, ldString } from "@/lib/community/jsonLd";
 import ChipFold from "@/components/community/ChipFold";
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   title: COMMUNITY_META_TITLE,
   description: COMMUNITY_META_DESC,
   alternates: { canonical: "/community" },
-  ...shareMetadata("friends", { title: COMMUNITY_META_TITLE, description: COMMUNITY_META_DESC }),
+  ...shareMetadata("friends", { title: COMMUNITY_META_TITLE, description: COMMUNITY_OG_DESC }), // og 소개에는 "익명"(요청문 5장)
 };
 
 // 목록 맨 위 돌아가는 배너(대표님 12-02): 풍등(이벤트 기간에만) · 사운드 배스 · 쏘웰라 AI(누르면 바로 채팅). 로그인 안 했으면 각 화면에서 로그인 뒤 그곳으로 돌아간다.
@@ -91,7 +91,8 @@ export default async function CommunityPage({ searchParams }: { searchParams: SP
         <RotatingBanners items={bottomBanners()} />
       </div>
       <div className="px-5 pt-5">
-        <h1 className="text-[22px] font-bold">{COMMUNITY_TITLE}</h1>
+        <h1 className="text-[22px] font-bold">{COMMUNITY_H1}</h1>
+        <p className="mt-1 text-[15px] font-bold text-night-text">{COMMUNITY_TITLE}</p>
         <p className="mt-1 text-[13.5px] leading-6 text-night-soft">
           {COMMUNITY_DESC[0]}
           <br />

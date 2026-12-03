@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import PublicBoardShell from "@/components/board/PublicBoardShell";
 import BoardView from "@/components/board/BoardView";
 import { loadEpisodes, loadGuides, upcomingEpisodes } from "@/lib/board/fetchSite";
@@ -21,6 +22,8 @@ export default async function PublicBoard() {
     <PublicBoardShell>
       <div className="px-5 pt-5">
         <h1 className="text-[22px] font-bold">고민 타파</h1>
+        {/* 2026-12-03(요청문 v1.1 5장): 고민 타파 → 쏠마을 */}
+        <Link href="/community" className="mt-1 inline-block text-[13px] text-night-sub underline underline-offset-2">쏠마을 일상고민 나눔 커뮤니티에서 다른 사람 고민 보기 →</Link>
         {(guides.stale || episodes.stale) && <p className="mt-1 text-[12px] text-night-yellow">지금은 최신 글을 못 가져왔어요. 조금 뒤에 다시 열어 주세요.</p>}
       </div>
       <BoardView guides={guides.data} episodes={episodes.data} upcoming={upcomingEpisodes()} basis="none" basePath="/board" />

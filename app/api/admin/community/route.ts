@@ -37,7 +37,7 @@ export async function GET(req: Request) {
   let postsQ = a.from("community_posts").select("id, n, head, topic, title, status, safety_flag, author_id, author_kind, author_ip, report_count, like_count, like_adjust, comment_count, image_count, pinned_until, crowned_at, crown_locked, created_at").order("n", { ascending: false }).limit(500);
   if (status === "public" || status === "held" || status === "hidden" || status === "deleted") postsQ = postsQ.eq("status", status);
   const nowIso = new Date().toISOString();
-  const [flags, drafts, posts, bans, examples, ai, settings, allPosts, cPosted, cScheduled] = await Promise.all([
+  const [flags, drafts, posts, bans, examples, ai, settings, allPosts, cPosted, cScheduled, mComments] = await Promise.all([
     a.from("community_flags").select("id, target_kind, target_id, post_id, source, category, level, status, notified_at, created_at").eq("status", "open").order("created_at", { ascending: false }).limit(100),
     a.from("community_ai_comments").select("id, post_id, role, branch_code, draft_body, reply_to_comment_id, created_at").eq("status", "pending").order("created_at").limit(100),
     postsQ,
@@ -50,11 +50,14 @@ export async function GET(req: Request) {
     a.from("community_posts").select("id, n, title, status, is_notice, comment_count, created_at").order("created_at").limit(1000), // 서버가 한 번에 1,000행까지 준다 — 글이 1,000개를 넘으면 나눠 읽기로 바꿀 것
     a.from("community_comments").select("id", { count: "exact", head: true }).lte("created_at", nowIso),
     a.from("community_comments").select("id", { count: "exact", head: true }).gt("created_at", nowIso),
+    // 회원 댓글 전체(대표님 12-03: 글·댓글 모두 작성자 확인) — 최근 300개, 상태 상관없이
+    a.from("community_comments").select("id, post_id, parent_id, body, status, author_id, created_at").eq("author_kind", "member").order("created_at", { ascending: false }).limit(300),
   ]);
   // 답 안 한 글·댓글(대표님 12-02). 칸이 아직 없으면(SQL 전) 빈 목록으로.
   let unanswered: Awaited<ReturnType<typeof loadUnanswered>> = { posts: [], comments: [] };
   try { unanswered = await loadUnanswered(); } catch (e) { console.error("[admin] 답 안 한 글 읽기 실패:", e instanceof Error ? e.message : "unknown"); }
-  const inboxPostIds = [...new Set(unanswered.comments.map((c) => c.post_id))];
+  const memberCommentRows = (mComments.data ?? []) as { id: string; post_id: string; parent_id: string | null; body: string; status: string; author_id: string | null; created_at: string }[];
+  const inboxPostIds = [...new Set([...unanswered.comments.map((c) => c.post_id), ...memberCommentRows.map((c) => c.post_id)])];
   const { data: inboxPosts } = inboxPostIds.length ? await a.from("community_posts").select("id, n, title").in("id", inboxPostIds) : { data: [] };
   const ipById = new Map((inboxPosts ?? []).map((p) => [p.id as string, p]));
   const pendingByPost = new Map<string, number>();
@@ -121,6 +124,7 @@ export async function GET(req: Request) {
       settings: { ...settings, toneGuide: settings.toneGuide || TONE_GUIDE_DEFAULT },
       schedule,
       inbox,
+      memberComments: memberCommentRows.map((c) => ({ id: c.id, postN: ipById.get(c.post_id)?.n ?? null, postTitle: ipById.get(c.post_id)?.title ?? "", reply: !!c.parent_id, excerpt: c.body.slice(0, 300), status: c.status, at: c.created_at, authorCode: c.author_id && secret ? pseudonymCode(c.author_id, secret) : null })),
     },
     no,
   );

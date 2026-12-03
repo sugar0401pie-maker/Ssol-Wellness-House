@@ -26,7 +26,9 @@ type Data = {
   settings: { captureMode: boolean; aiAutoPublish: boolean; wordlist: string[]; toneGuide: string };
   schedule: Schedule;
   inbox: Inbox;
+  memberComments: MemberComment[];
 };
+type MemberComment = { id: string; postN: number | null; postTitle: string; reply: boolean; excerpt: string; status: string; at: string; authorCode: string | null };
 type Inbox = {
   posts: { id: string; n: number; title: string; excerpt: string; at: string; aiPending: number; authorCode: string | null }[];
   comments: { id: string; postId: string; postN: number | null; postTitle: string; excerpt: string; at: string; aiPending: number; authorCode: string | null }[];
@@ -89,6 +91,12 @@ export default function AdminCommunity({ onNeedPassword }: { onNeedPassword: () 
     return b as Record<string, unknown>;
   }
 
+  // 실제 작성자 확인(위반 확인·신고 처리용) — 누를 때마다 열람 기록에 남는다(약관 제19조의2 ③).
+  async function reveal(kind: "post" | "comment", id: string) {
+    const r = await act({ action: "reveal_author", id, kind }, "작성자를 확인했어요(열람 기록에 남아요).");
+    if (r) setRevealed((s) => ({ ...s, [id]: `${r.email ?? "(이메일 없음)"} · IP ${r.ip ?? "-"}${r.code ? ` · ${r.code}` : ""}` }));
+  }
+
   if (err) return <section className={box} id="community"><h2 className="text-[15px] font-medium">쏠마을</h2><p className="mt-2 text-[13px] text-red-600">{err}</p></section>;
   if (!data) return <section className={box} id="community"><h2 className="text-[15px] font-medium">쏠마을</h2><p className="mt-2 text-[13px] text-slate-500">불러오는 중…</p></section>;
 
@@ -104,7 +112,7 @@ export default function AdminCommunity({ onNeedPassword }: { onNeedPassword: () 
         </div>
       </div>
 
-      <InboxView inbox={data.inbox} onReply={(b) => act({ action: "staff_reply", ...b }, "답했어요.")} onSkip={(kind, id) => act({ action: "reply_skip", kind, id }, "목록에서 뺐어요.")} />
+      <InboxView inbox={data.inbox} revealed={revealed} onReveal={reveal} onReply={(b) => act({ action: "staff_reply", ...b }, "답했어요.")} onSkip={(kind, id) => act({ action: "reply_skip", kind, id }, "목록에서 뺐어요.")} />
 
       <ScheduleView s={data.schedule} onShow={(id) => act({ action: "post_status", id, status: "public" }, "게재했어요.")} onEdit={openEdit} />
 
@@ -124,7 +132,7 @@ export default function AdminCommunity({ onNeedPassword }: { onNeedPassword: () 
                 <button className={btn} onClick={() => act({ action: f.target_kind === "post" ? "post_status" : "comment_status", id: f.target_id, status: "public" })}>게재</button>
                 <button className={btn} onClick={() => act({ action: f.target_kind === "post" ? "post_status" : "comment_status", id: f.target_id, status: "hidden" })}>숨김</button>
                 <button className={btn} onClick={() => act({ action: f.target_kind === "post" ? "post_status" : "comment_status", id: f.target_id, status: "deleted" })}>삭제</button>
-                <button className={btn} onClick={async () => { const r = await act({ action: "reveal_author", id: f.target_id, kind: f.target_kind }, "작성자를 확인했어요(열람 기록에 남아요)."); if (r) setRevealed((s) => ({ ...s, [f.target_id]: `${r.email ?? "(이메일 없음)"} · IP ${r.ip ?? "-"} · ${r.code ?? ""}` })); }}>작성자 확인</button>
+                <button className={btn} onClick={() => reveal(f.target_kind === "comment" ? "comment" : "post", f.target_id)}>작성자 확인</button>
                 <button className={btn} onClick={() => act({ action: "ban_post_author", id: f.target_id, kind: f.target_kind, days: 7, reason: CATEGORY_LABEL[f.category] }, "7일 글쓰기 제한을 걸었어요.")}>7일 제한</button>
               </div>
             </li>
@@ -177,11 +185,33 @@ export default function AdminCommunity({ onNeedPassword }: { onNeedPassword: () 
                 <button className={btn} onClick={() => act({ action: "pin", id: p.id, on: !(p.pinned_until && new Date(p.pinned_until) > new Date()) })}>{p.pinned_until && new Date(p.pinned_until) > new Date() ? "고정 해제" : "오늘 하루 고정"}</button>
                 <button className={btn} onClick={() => act({ action: "crown", id: p.id, on: !p.crowned_at }, p.crowned_at ? "#오늘의쏠톡에서 내렸어요." : "#오늘의쏠톡으로 올렸어요.")}>{p.crowned_at ? "오늘의쏠톡 내리기" : "오늘의쏠톡 올리기"}</button>
                 <button className={btn} onClick={() => { const d = window.prompt("따봉 조절 수(예: 5 또는 -2)"); if (!d) return; const reason = window.prompt("사유(선택)") ?? ""; void act({ action: "like_adjust", id: p.id, kind: "post", delta: Number(d), reason }, "조절했어요(기록에 남아요)."); }}>따봉 조절</button>
-                {p.author_kind === "member" && <button className={btn} onClick={async () => { const r = await act({ action: "reveal_author", id: p.id, kind: "post" }, "작성자를 확인했어요(열람 기록에 남아요)."); if (r) setRevealed((s) => ({ ...s, [p.id]: `${r.email ?? "(이메일 없음)"} · IP ${r.ip ?? "-"}` })); }}>작성자 확인</button>}
+                {p.author_kind === "member" && <button className={btn} onClick={() => reveal("post", p.id)}>작성자 확인</button>}
                 {p.author_kind === "member" && <button className={btn} onClick={() => { const d = window.prompt("글쓰기 제한 일수(0 = 무기한)", "7"); if (d === null) return; void act({ action: "ban_post_author", id: p.id, kind: "post", days: Number(d) }, "글쓰기 제한을 걸었어요."); }}>글쓰기 제한</button>}
               </div>
             </li>
           ))}
+        </ul>
+      </div>
+
+      <div className={box}>
+        <h3 className="text-[14px] font-medium text-slate-800">회원 댓글 ({data.memberComments.length})</h3>
+        <p className="mt-1 text-[12px] text-slate-500">회원이 쓴 댓글 전체(최근 300개). 작성자 확인은 위반 확인·신고 처리 때만 — 누를 때마다 열람 기록에 남아요.</p>
+        <ul className="mt-2 divide-y divide-line">
+          {data.memberComments.map((c) => (
+            <li key={c.id} className="py-2.5 text-[13px]">
+              <p className="text-[12px] text-slate-500">{c.postN ? <a href={`/community/${c.postN}`} target="_blank" rel="noreferrer" className="underline">#{c.postN} {c.postTitle}</a> : "(글 없음)"} · {c.reply ? "답글" : "댓글"} · {STATUS_KO[c.status] ?? c.status} · {kstTime(c.at)}{c.authorCode ? ` · ${c.authorCode}` : ""}</p>
+              <p className="mt-1 whitespace-pre-wrap text-slate-700">{c.excerpt}</p>
+              {revealed[c.id] && <p className="text-[12px] text-slate-700">작성자: {revealed[c.id]}</p>}
+              <div className="mt-1 flex flex-wrap gap-1.5">
+                {c.status !== "public" && <button className={btn} onClick={() => act({ action: "comment_status", id: c.id, status: "public" })}>게재</button>}
+                {c.status !== "hidden" && <button className={btn} onClick={() => act({ action: "comment_status", id: c.id, status: "hidden" })}>숨김</button>}
+                {c.status !== "deleted" && <button className={btn} onClick={() => act({ action: "comment_status", id: c.id, status: "deleted" })}>삭제</button>}
+                <button className={btn} onClick={() => reveal("comment", c.id)}>작성자 확인</button>
+                <button className={btn} onClick={() => { const d = window.prompt("글쓰기 제한 일수(0 = 무기한)", "7"); if (d === null) return; void act({ action: "ban_post_author", id: c.id, kind: "comment", days: Number(d) }, "글쓰기 제한을 걸었어요."); }}>글쓰기 제한</button>
+              </div>
+            </li>
+          ))}
+          {!data.memberComments.length && <li className="text-[13px] text-slate-500">회원이 쓴 댓글이 아직 없어요.</li>}
         </ul>
       </div>
 
@@ -436,7 +466,7 @@ function PostEditor({ n, onPick, onClose, onSave, onNeedPassword }: { n: number 
 // ───── 답 안 한 글·댓글(대표님 12-02) ─────
 // 회원이 쓴 글·댓글 중 운영진·쏘웰라 AI가 아직 답하지 않은 것. 여기서 바로 답하면 표시 없이 캐릭터로 올라가고, 댓글에 답하면 그 댓글 아래 답글이 된다.
 // 쏘웰라 AI 초안이 있으면 "AI 댓글 검토함"에서 승인해도 된다. 슬랙에는 1시간에 한 번까지 개수만 알려 준다.
-function InboxView({ inbox, onReply, onSkip }: { inbox: Inbox; onReply: (b: Record<string, unknown>) => Promise<Record<string, unknown> | null>; onSkip: (kind: "post" | "comment", id: string) => void }) {
+function InboxView({ inbox, revealed, onReveal, onReply, onSkip }: { inbox: Inbox; revealed: Record<string, string>; onReveal: (kind: "post" | "comment", id: string) => void; onReply: (b: Record<string, unknown>) => Promise<Record<string, unknown> | null>; onSkip: (kind: "post" | "comment", id: string) => void }) {
   const total = inbox.totalPosts + inbox.totalComments;
   return (
     <div className={box} id="inbox">
@@ -444,11 +474,11 @@ function InboxView({ inbox, onReply, onSkip }: { inbox: Inbox; onReply: (b: Reco
       <p className="mt-1 text-[12px] text-slate-500">회원이 쓴 글·댓글 중 아직 운영진·쏘웰라 AI가 답하지 않은 것(최근 30일). 답하면 운영진 표시 없이 캐릭터로 올라가요. AI 초안이 있으면 아래 “AI 댓글 검토함”에서 승인해도 돼요.</p>
       <ul className="mt-2 space-y-3">
         {inbox.posts.map((p) => (
-          <InboxItem key={p.id} kind="post" label={`글 · #${p.n} ${p.title}`} href={`/community/${p.n}`} excerpt={p.excerpt} at={p.at} aiPending={p.aiPending} authorCode={p.authorCode}
+          <InboxItem key={p.id} kind="post" label={`글 · #${p.n} ${p.title}`} href={`/community/${p.n}`} excerpt={p.excerpt} at={p.at} aiPending={p.aiPending} authorCode={p.authorCode} revealed={revealed[p.id]} onReveal={() => onReveal("post", p.id)}
             onReply={(body, character) => onReply({ postId: p.id, body, character })} onSkip={() => onSkip("post", p.id)} />
         ))}
         {inbox.comments.map((c) => (
-          <InboxItem key={c.id} kind="comment" label={`댓글 · #${c.postN ?? "?"} ${c.postTitle}`} href={c.postN ? `/community/${c.postN}` : "/community"} excerpt={c.excerpt} at={c.at} aiPending={c.aiPending} authorCode={c.authorCode}
+          <InboxItem key={c.id} kind="comment" label={`댓글 · #${c.postN ?? "?"} ${c.postTitle}`} href={c.postN ? `/community/${c.postN}` : "/community"} excerpt={c.excerpt} at={c.at} aiPending={c.aiPending} authorCode={c.authorCode} revealed={revealed[c.id]} onReveal={() => onReveal("comment", c.id)}
             onReply={(body, character) => onReply({ postId: c.postId, parentId: c.id, body, character })} onSkip={() => onSkip("comment", c.id)} />
         ))}
         {!total && <li className="text-[13px] text-slate-500">지금은 답을 기다리는 글·댓글이 없어요.</li>}
@@ -457,7 +487,7 @@ function InboxView({ inbox, onReply, onSkip }: { inbox: Inbox; onReply: (b: Reco
   );
 }
 
-function InboxItem({ kind, label, href, excerpt, at, aiPending, authorCode, onReply, onSkip }: { kind: "post" | "comment"; label: string; href: string; excerpt: string; at: string; aiPending: number; authorCode: string | null; onReply: (body: string, character: string | null) => Promise<Record<string, unknown> | null>; onSkip: () => void }) {
+function InboxItem({ kind, label, href, excerpt, at, aiPending, authorCode, revealed, onReveal, onReply, onSkip }: { kind: "post" | "comment"; label: string; href: string; excerpt: string; at: string; aiPending: number; authorCode: string | null; revealed?: string; onReveal: () => void; onReply: (body: string, character: string | null) => Promise<Record<string, unknown> | null>; onSkip: () => void }) {
   const [body, setBody] = useState("");
   const [character, setCharacter] = useState("");
   const [busy, setBusy] = useState(false);
@@ -465,6 +495,7 @@ function InboxItem({ kind, label, href, excerpt, at, aiPending, authorCode, onRe
     <li className="rounded-xl border border-line p-3 text-[13px]">
       <p className="text-slate-500"><a href={href} target="_blank" rel="noreferrer" className="underline">{label}</a> · {kstTime(at)}{authorCode ? ` · 작성 회원 ${authorCode}` : ""}{aiPending ? ` · AI 초안 ${aiPending}개 검토 대기` : ""}</p>
       <p className="mt-1 whitespace-pre-wrap rounded-lg bg-slate-50 p-2 text-[12.5px] text-slate-700">{excerpt}</p>
+      {revealed && <p className="mt-1 text-[12.5px] text-slate-700">작성자: {revealed}</p>}
       <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={2} placeholder={kind === "comment" ? "이 댓글에 답글 쓰기" : "이 글에 댓글 쓰기"} className="mt-2 w-full rounded-lg border border-line p-2" />
       <div className="mt-1 flex flex-wrap items-center gap-1.5">
         <select value={character} onChange={(e) => setCharacter(e.target.value)} className="rounded-lg border border-line px-2 py-1 text-[12.5px]">
@@ -473,6 +504,7 @@ function InboxItem({ kind, label, href, excerpt, at, aiPending, authorCode, onRe
         </select>
         <button className={primary} disabled={busy || !body.trim()} onClick={async () => { setBusy(true); const ok = await onReply(body, character || null); setBusy(false); if (ok) setBody(""); }}>답하기</button>
         <button className={btn} onClick={onSkip}>답 안 해도 됨</button>
+        <button className={btn} onClick={onReveal}>작성자 확인</button>
       </div>
     </li>
   );

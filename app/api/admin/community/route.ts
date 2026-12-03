@@ -12,6 +12,7 @@ import { characterByKey } from "@/lib/community/characters";
 import { TONE_GUIDE_DEFAULT } from "@/lib/community/toneGuide";
 import { UUID } from "@/lib/community/http";
 import { loadUnanswered } from "@/lib/community/inboxLoad";
+import { memberStats, type MemberRow } from "@/lib/community/memberStats";
 
 // 쏠마을 관리(관리자 화면 "쏠마을" 칸). 관리자 계정 + 관리자 암호가 있어야 한다(requireAdmin).
 // 작성 회원은 되돌릴 수 없는 코드(U-…)와 IP로만 보여 준다. 실제 작성자를 확인하거나 무언가를 바꾸면 열람 기록을 먼저 남긴다.
@@ -19,6 +20,17 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const no = { headers: { "Cache-Control": "no-store" } };
+
+// 회원이 쓴 글·댓글의 작성자·시각만 전부(서버가 한 번에 1,000행까지 주므로 나눠 읽는다).
+async function memberRows(table: "community_posts" | "community_comments"): Promise<MemberRow[]> {
+  const out: MemberRow[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db().from(table).select("author_id, created_at").eq("author_kind", "member").order("created_at").range(from, from + 999);
+    if (error) throw new Error(error.message);
+    out.push(...((data ?? []) as MemberRow[]));
+    if (!data || data.length < 1000) return out;
+  }
+}
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
 export async function GET(req: Request) {
@@ -37,7 +49,7 @@ export async function GET(req: Request) {
   let postsQ = a.from("community_posts").select("id, n, head, topic, title, status, safety_flag, author_id, author_kind, author_ip, report_count, like_count, like_adjust, comment_count, image_count, pinned_until, crowned_at, crown_locked, created_at").order("n", { ascending: false }).limit(500);
   if (status === "public" || status === "held" || status === "hidden" || status === "deleted") postsQ = postsQ.eq("status", status);
   const nowIso = new Date().toISOString();
-  const [flags, drafts, posts, bans, examples, ai, settings, allPosts, cPosted, cScheduled] = await Promise.all([
+  const [flags, drafts, posts, bans, examples, ai, settings, allPosts, cPosted, cScheduled, mComments] = await Promise.all([
     a.from("community_flags").select("id, target_kind, target_id, post_id, source, category, level, status, notified_at, created_at").eq("status", "open").order("created_at", { ascending: false }).limit(100),
     a.from("community_ai_comments").select("id, post_id, role, branch_code, draft_body, reply_to_comment_id, created_at").eq("status", "pending").order("created_at").limit(100),
     postsQ,
@@ -50,11 +62,20 @@ export async function GET(req: Request) {
     a.from("community_posts").select("id, n, title, status, is_notice, comment_count, created_at").order("created_at").limit(1000), // 서버가 한 번에 1,000행까지 준다 — 글이 1,000개를 넘으면 나눠 읽기로 바꿀 것
     a.from("community_comments").select("id", { count: "exact", head: true }).lte("created_at", nowIso),
     a.from("community_comments").select("id", { count: "exact", head: true }).gt("created_at", nowIso),
+    // 회원 댓글 전체(대표님 12-03: 글·댓글 모두 작성자 확인) — 최근 300개, 상태 상관없이
+    a.from("community_comments").select("id, post_id, parent_id, body, status, author_id, created_at").eq("author_kind", "member").order("created_at", { ascending: false }).limit(300),
   ]);
+  // 회원 활동 숫자(대표님 12-03). 실패해도 화면 나머지는 그대로.
+  let activity: ReturnType<typeof memberStats> | null = null;
+  try {
+    const [mp, mc] = await Promise.all([memberRows("community_posts"), memberRows("community_comments")]);
+    activity = memberStats(mp, mc, Date.now());
+  } catch (e) { console.error("[admin] 회원 활동 숫자 읽기 실패:", e instanceof Error ? e.message : "unknown"); }
   // 답 안 한 글·댓글(대표님 12-02). 칸이 아직 없으면(SQL 전) 빈 목록으로.
   let unanswered: Awaited<ReturnType<typeof loadUnanswered>> = { posts: [], comments: [] };
   try { unanswered = await loadUnanswered(); } catch (e) { console.error("[admin] 답 안 한 글 읽기 실패:", e instanceof Error ? e.message : "unknown"); }
-  const inboxPostIds = [...new Set(unanswered.comments.map((c) => c.post_id))];
+  const memberCommentRows = (mComments.data ?? []) as { id: string; post_id: string; parent_id: string | null; body: string; status: string; author_id: string | null; created_at: string }[];
+  const inboxPostIds = [...new Set([...unanswered.comments.map((c) => c.post_id), ...memberCommentRows.map((c) => c.post_id)])];
   const { data: inboxPosts } = inboxPostIds.length ? await a.from("community_posts").select("id, n, title").in("id", inboxPostIds) : { data: [] };
   const ipById = new Map((inboxPosts ?? []).map((p) => [p.id as string, p]));
   const pendingByPost = new Map<string, number>();
@@ -65,8 +86,9 @@ export async function GET(req: Request) {
     else pendingByPost.set(d.post_id as string, (pendingByPost.get(d.post_id as string) ?? 0) + 1);
   }
   const inbox = {
-    posts: unanswered.posts.slice(0, 100).map((p) => ({ id: p.id, n: p.n, title: p.title, excerpt: p.body.slice(0, 200), at: p.created_at, aiPending: pendingByPost.get(p.id) ?? 0 })),
-    comments: unanswered.comments.slice(0, 200).map((c) => ({ id: c.id, postId: c.post_id, postN: ipById.get(c.post_id)?.n ?? null, postTitle: ipById.get(c.post_id)?.title ?? "", excerpt: c.body.slice(0, 300), at: c.created_at, aiPending: pendingByComment.get(c.id) ?? 0 })),
+    // 작성자는 되돌릴 수 없는 코드(U-…)로만 — 같은 사람이 여러 번 썼는지만 알 수 있다. 실제 작성자 확인은 위반 확인·신고 처리 때만(약관 제19조의2 ③).
+    posts: unanswered.posts.slice(0, 100).map((p) => ({ authorCode: p.author_id && secret ? pseudonymCode(p.author_id, secret) : null, id: p.id, n: p.n, title: p.title, excerpt: p.body.slice(0, 200), at: p.created_at, aiPending: pendingByPost.get(p.id) ?? 0 })),
+    comments: unanswered.comments.slice(0, 200).map((c) => ({ authorCode: c.author_id && secret ? pseudonymCode(c.author_id, secret) : null, id: c.id, postId: c.post_id, postN: ipById.get(c.post_id)?.n ?? null, postTitle: ipById.get(c.post_id)?.title ?? "", excerpt: c.body.slice(0, 300), at: c.created_at, aiPending: pendingByComment.get(c.id) ?? 0 })),
     totalPosts: unanswered.posts.length,
     totalComments: unanswered.comments.length,
   };
@@ -120,6 +142,8 @@ export async function GET(req: Request) {
       settings: { ...settings, toneGuide: settings.toneGuide || TONE_GUIDE_DEFAULT },
       schedule,
       inbox,
+      activity,
+      memberComments: memberCommentRows.map((c) => ({ id: c.id, postN: ipById.get(c.post_id)?.n ?? null, postTitle: ipById.get(c.post_id)?.title ?? "", reply: !!c.parent_id, excerpt: c.body.slice(0, 300), status: c.status, at: c.created_at, authorCode: c.author_id && secret ? pseudonymCode(c.author_id, secret) : null })),
     },
     no,
   );

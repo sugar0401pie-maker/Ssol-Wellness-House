@@ -9,8 +9,8 @@ export async function loadUnanswered() {
   const a = db();
   const since = new Date(Date.now() - DAYS * 86_400_000).toISOString();
   const [posts, comments] = await Promise.all([
-    a.from("community_posts").select("id, n, title, body, created_at, status, is_notice, reply_skipped_at").eq("author_kind", "member").gte("created_at", since).order("created_at", { ascending: false }).limit(500),
-    a.from("community_comments").select("id, post_id, parent_id, body, created_at, status, reply_skipped_at").eq("author_kind", "member").gte("created_at", since).order("created_at", { ascending: false }).limit(1000),
+    a.from("community_posts").select("id, n, title, body, created_at, status, is_notice, reply_skipped_at, author_id").eq("author_kind", "member").gte("created_at", since).order("created_at", { ascending: false }).limit(500),
+    a.from("community_comments").select("id, post_id, parent_id, body, created_at, status, reply_skipped_at, author_id").eq("author_kind", "member").gte("created_at", since).order("created_at", { ascending: false }).limit(1000),
   ]);
   if (posts.error || comments.error) throw new Error(`답 안 한 글 읽기 실패: ${posts.error?.code ?? comments.error?.code}`);
   const memberPosts = (posts.data ?? []) as InboxPost[];

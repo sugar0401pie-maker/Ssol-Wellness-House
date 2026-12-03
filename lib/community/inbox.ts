@@ -3,8 +3,8 @@
 // - 댓글: 그 댓글 줄(맨 위 댓글 아래)에 그 댓글보다 뒤에 단 운영진·AI 답글이 없으면.
 // - 공개가 아닌 것, 아직 게시 시각 전인 것, "답 안 해도 됨"으로 넘긴 것은 뺀다.
 // 순수 함수 — DB는 부르는 쪽(inboxLoad.ts)이 읽는다.
-export type InboxPost = { id: string; n: number; title: string; body: string; created_at: string; status: string; is_notice: boolean; reply_skipped_at: string | null };
-export type InboxComment = { id: string; post_id: string; parent_id: string | null; body: string; created_at: string; status: string; reply_skipped_at: string | null };
+export type InboxPost = { id: string; n: number; title: string; body: string; created_at: string; status: string; is_notice: boolean; reply_skipped_at: string | null; author_id?: string | null };
+export type InboxComment = { id: string; post_id: string; parent_id: string | null; body: string; created_at: string; status: string; reply_skipped_at: string | null; author_id?: string | null };
 export type AnswerComment = { post_id: string; parent_id: string | null; created_at: string };
 
 export function findUnanswered(p: { memberPosts: InboxPost[]; memberComments: InboxComment[]; answers: AnswerComment[]; nowMs: number }): { posts: InboxPost[]; comments: InboxComment[] } {

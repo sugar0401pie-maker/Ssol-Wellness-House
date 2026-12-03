@@ -2,6 +2,7 @@ import AccessGate from "@/components/chat/AccessGate";
 import AuthGate from "@/components/auth/AuthGate";
 import RedirectToHome from "@/components/app/RedirectToHome";
 import HomeIntro from "@/components/about/HomeIntro";
+import XAdsTracker from "@/components/ads/XAdsTracker";
 import { lanternPeriod } from "@/lib/lantern/config";
 import { homeJsonLd, orgJsonLd } from "@/lib/seo/siteCopy";
 
@@ -17,6 +18,8 @@ export default function RootPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd()).replace(/</g, "\\u003c") }} />
       {/* 2026-11-30 대표님: 소개는 랜딩의 주소·연락처 바로 밑에 한 줄("쏘웰라 AI 알아보기")로 접어 두고, 눌러야 펼쳐진다.
           로그인 확인이 끝나기 전(서버가 보내는 첫 HTML)에도 같이 그려서 검색엔진이 글자로 읽는다. 로그인된 사람에게는 안 보인다. */}
+      {/* 2026-12-03 대표님: X 광고 "랜딩페이지 접속" 전환 */}
+      <XAdsTracker landing />
       <AccessGate loadingExtra={intro}>
         <AuthGate landingExtra={intro}>
           <RedirectToHome to="/home?entry=1" />

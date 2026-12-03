@@ -27,6 +27,7 @@ type Data = {
   schedule: Schedule;
   inbox: Inbox;
   memberComments: MemberComment[];
+  activity: Record<"today" | "d7" | "d30" | "all", { posts: number; comments: number; people: number }> | null;
 };
 type MemberComment = { id: string; postN: number | null; postTitle: string; reply: boolean; excerpt: string; status: string; at: string; authorCode: string | null };
 type Inbox = {
@@ -111,6 +112,8 @@ export default function AdminCommunity({ onNeedPassword }: { onNeedPassword: () 
           <label className="flex items-center gap-2"><input type="checkbox" checked={data.settings.aiAutoPublish} onChange={(e) => act({ action: "settings", aiAutoPublish: e.target.checked })} />AI 댓글 자동 게재(문제 없는 글만)</label>
         </div>
       </div>
+
+      <ActivityView a={data.activity} />
 
       <InboxView inbox={data.inbox} revealed={revealed} onReveal={reveal} onReply={(b) => act({ action: "staff_reply", ...b }, "답했어요.")} onSkip={(kind, id) => act({ action: "reply_skip", kind, id }, "목록에서 뺐어요.")} />
 
@@ -458,6 +461,28 @@ function PostEditor({ n, onPick, onClose, onSave, onNeedPassword }: { n: number 
             setBusy(false);
           }}>저장</button>
         </div>
+      )}
+    </div>
+  );
+}
+
+// ───── 회원 활동(대표님 12-03) ─────
+// 회원이 쓴 글·댓글 수와 그 기간에 글이나 댓글을 하나라도 쓴 사람 수. 운영진·쏘웰라 AI가 쓴 것은 빼고, 숨김·삭제된 것도 "쓴 것"으로 센다.
+function ActivityView({ a }: { a: Data["activity"] }) {
+  const rows = [["오늘", "today"], ["최근 7일", "d7"], ["최근 30일", "d30"], ["전체", "all"]] as const;
+  return (
+    <div className={box}>
+      <h3 className="text-[14px] font-medium text-slate-800">회원 활동</h3>
+      <p className="mt-1 text-[12px] text-slate-500">회원이 쓴 글·댓글 수와, 그 기간에 글이나 댓글을 하나라도 쓴 회원 수예요(운영진·쏘웰라 AI 제외, 숨김·삭제 포함, 한국 시간 기준).</p>
+      {!a ? <p className="mt-2 text-[13px] text-slate-500">숫자를 불러오지 못했어요.</p> : (
+        <table className="mt-2 w-full text-[13px]">
+          <thead><tr className="text-left text-slate-500"><th className="py-1 font-normal">기간</th><th className="font-normal">활동한 회원</th><th className="font-normal">글</th><th className="font-normal">댓글</th></tr></thead>
+          <tbody>
+            {rows.map(([label, k]) => (
+              <tr key={k} className="border-t border-line"><td className="py-1.5">{label}</td><td>{a[k].people}명</td><td>{a[k].posts}개</td><td>{a[k].comments}개</td></tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </div>
   );

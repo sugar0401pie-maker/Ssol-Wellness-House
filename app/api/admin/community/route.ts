@@ -12,6 +12,7 @@ import { characterByKey } from "@/lib/community/characters";
 import { TONE_GUIDE_DEFAULT } from "@/lib/community/toneGuide";
 import { UUID } from "@/lib/community/http";
 import { loadUnanswered } from "@/lib/community/inboxLoad";
+import { memberStats, type MemberRow } from "@/lib/community/memberStats";
 
 // 쏠마을 관리(관리자 화면 "쏠마을" 칸). 관리자 계정 + 관리자 암호가 있어야 한다(requireAdmin).
 // 작성 회원은 되돌릴 수 없는 코드(U-…)와 IP로만 보여 준다. 실제 작성자를 확인하거나 무언가를 바꾸면 열람 기록을 먼저 남긴다.
@@ -19,6 +20,17 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const no = { headers: { "Cache-Control": "no-store" } };
+
+// 회원이 쓴 글·댓글의 작성자·시각만 전부(서버가 한 번에 1,000행까지 주므로 나눠 읽는다).
+async function memberRows(table: "community_posts" | "community_comments"): Promise<MemberRow[]> {
+  const out: MemberRow[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db().from(table).select("author_id, created_at").eq("author_kind", "member").order("created_at").range(from, from + 999);
+    if (error) throw new Error(error.message);
+    out.push(...((data ?? []) as MemberRow[]));
+    if (!data || data.length < 1000) return out;
+  }
+}
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
 export async function GET(req: Request) {
@@ -53,6 +65,12 @@ export async function GET(req: Request) {
     // 회원 댓글 전체(대표님 12-03: 글·댓글 모두 작성자 확인) — 최근 300개, 상태 상관없이
     a.from("community_comments").select("id, post_id, parent_id, body, status, author_id, created_at").eq("author_kind", "member").order("created_at", { ascending: false }).limit(300),
   ]);
+  // 회원 활동 숫자(대표님 12-03). 실패해도 화면 나머지는 그대로.
+  let activity: ReturnType<typeof memberStats> | null = null;
+  try {
+    const [mp, mc] = await Promise.all([memberRows("community_posts"), memberRows("community_comments")]);
+    activity = memberStats(mp, mc, Date.now());
+  } catch (e) { console.error("[admin] 회원 활동 숫자 읽기 실패:", e instanceof Error ? e.message : "unknown"); }
   // 답 안 한 글·댓글(대표님 12-02). 칸이 아직 없으면(SQL 전) 빈 목록으로.
   let unanswered: Awaited<ReturnType<typeof loadUnanswered>> = { posts: [], comments: [] };
   try { unanswered = await loadUnanswered(); } catch (e) { console.error("[admin] 답 안 한 글 읽기 실패:", e instanceof Error ? e.message : "unknown"); }
@@ -124,6 +142,7 @@ export async function GET(req: Request) {
       settings: { ...settings, toneGuide: settings.toneGuide || TONE_GUIDE_DEFAULT },
       schedule,
       inbox,
+      activity,
       memberComments: memberCommentRows.map((c) => ({ id: c.id, postN: ipById.get(c.post_id)?.n ?? null, postTitle: ipById.get(c.post_id)?.title ?? "", reply: !!c.parent_id, excerpt: c.body.slice(0, 300), status: c.status, at: c.created_at, authorCode: c.author_id && secret ? pseudonymCode(c.author_id, secret) : null })),
     },
     no,

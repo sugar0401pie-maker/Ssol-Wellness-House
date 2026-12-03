@@ -114,13 +114,7 @@ export default async function CommunityPostPage({ params }: { params: Params }) 
         </div>
       </nav>
 
-      <div className="mx-5 mt-4 rounded-2xl border border-night-line p-4 text-center">
-        <p className="text-[14px] font-bold text-night-text">나도 고민 남기기</p>
-        <p className="mt-1 text-[12.5px] text-night-sub">로그인/가입하면 3일 무료</p>
-        <Link href="/community/write" className="mt-3 inline-block rounded-xl bg-night-amber px-4 py-2 text-[14px] font-bold text-night-on-amber">
-          글쓰기
-        </Link>
-      </div>
+      {/* 대표님 12-03: 글 아래 "나도 고민 남기기 · 로그인/가입하면 3일 무료" 상자는 숨김(글쓰기는 목록 줄 오른쪽 버튼으로) */}
       <SlimBanners />
     </CommunityShell>
   );

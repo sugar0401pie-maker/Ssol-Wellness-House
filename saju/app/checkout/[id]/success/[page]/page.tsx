@@ -33,7 +33,8 @@ export default async function KakaoPaySuccess({
     const a = await kakaopayApprove({ tid: pending.tid, orderId: pending.orderId, userId: partnerUserOf(id), pgToken: pg_token, amount: pending.amount });
     if (a.ok) {
       await markPaid(id, { orderId: pending.orderId, paymentKey: a.aid, amount: a.total });
-      redirect(`/result/${id}/${page}?opened=1`);
+      // xp·xa: 방금 승인된 결제에만 붙인다 — X 결제 전환(components/result/XPurchase)이 한 번 보내고 주소에서 지운다
+      redirect(`/result/${id}/${page}?opened=1&xp=${encodeURIComponent(pending.orderId)}&xa=${a.total}`);
     }
     failed = a.error;
   }

@@ -15,6 +15,8 @@ import SwipeNav from "./SwipeNav";
 import PageFoot from "@/components/common/PageFoot";
 import { PayBox, BlurTeaser } from "./Locked";
 import { unlockedBody } from "./pageBody";
+import { Suspense } from "react";
+import XPurchase from "./XPurchase";
 import { Md } from "./Md";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -114,6 +116,9 @@ export default async function ResultPage({ id, n, opened }: { id: string; n: num
           </div>
         )}
         {body}
+        <Suspense fallback={null}>
+          <XPurchase />
+        </Suspense>
         <PageNav id={id} n={n} total={total} />
         {unlocked && ( /* 공유·저장은 1쪽부터 모든 테스트에(대표님 2026-12-01) */
           <ShareBar

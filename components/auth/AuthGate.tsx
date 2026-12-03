@@ -5,6 +5,7 @@ import { getBrowserClient } from "@/lib/supabase/browser";
 import LoginScreen from "./LoginScreen";
 import AppLoading from "@/components/app/AppLoading";
 import { entryFromLocation, savePendingEntry } from "@/lib/challenge/pending";
+import { reportSignupIfNew } from "@/lib/ads/googleAds";
 
 // 2026-09-22: 로그인 없이 쓸 수 있던 익명 로그인 방식을 대체한다. 로그인해야만 앱이 보이고,
 // 한 번 로그인하면(이메일/카카오/네이버) Supabase가 세션을 브라우저에 저장해 다음 방문에
@@ -43,12 +44,14 @@ export default function AuthGate({
       // 쿠키를 함께 쓰는 쏠 아스트로 하우스의 '로그인 없이 테스트하기'(익명 임시 계정)가 쏘웰라에 들르기만 해도
       // 끊기지 않게. 여기서 로그인하면 Supabase가 익명 세션을 실제 세션으로 바꾼다. 서버도 익명 토큰을 거부한다(lib/supabase/auth.ts).
       setStatus(isRealSession(data.session) ? "loggedIn" : "loggedOut");
+      reportSignupIfNew(data.session?.user); // 2026-12-02 구글 광고 가입 전환(새 계정이면 한 번만)
     }
     void check();
 
     if (!supabase) return undefined;
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       setStatus(isRealSession(session) ? "loggedIn" : "loggedOut");
+      reportSignupIfNew(session?.user);
     });
     return () => sub.subscription.unsubscribe();
   }, []);

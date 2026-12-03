@@ -14,7 +14,7 @@ async function api(init?: RequestInit, query = ""): Promise<Response> {
 }
 
 type Flag = { id: string; target_kind: string; target_id: string; post_id: string; source: string; category: string; level: "low" | "mid" | "high" | "crisis"; created_at: string; postN: number | null; postTitle: string; postStatus: string | null; excerpt: string };
-type Draft = { id: string; post_id: string; role: Role; branch_code: string | null; draft_body: string; postN: number | null; postTitle: string; postBody: string };
+type Draft = { id: string; post_id: string; role: Role; branch_code: string | null; draft_body: string; postN: number | null; postTitle: string; postBody: string; replyTo: string | null };
 type PostRow = { id: string; n: number; head: string; topic: string; title: string; status: string; safety_flag: string | null; author_kind: string; author_ip: string | null; authorCode: string | null; report_count: number; like_count: number; like_adjust: number; comment_count: number; pinned_until: string | null; crowned_at: string | null; crown_locked: boolean; created_at: string };
 type Data = {
   flags: Flag[];
@@ -25,6 +25,13 @@ type Data = {
   metrics: { pending: number; approved: number; edited: number; deleted: number; approvalRate: number | null; editRate: number | null };
   settings: { captureMode: boolean; aiAutoPublish: boolean; wordlist: string[]; toneGuide: string };
   schedule: Schedule;
+  inbox: Inbox;
+};
+type Inbox = {
+  posts: { id: string; n: number; title: string; excerpt: string; at: string; aiPending: number }[];
+  comments: { id: string; postId: string; postN: number | null; postTitle: string; excerpt: string; at: string; aiPending: number }[];
+  totalPosts: number;
+  totalComments: number;
 };
 type Schedule = {
   now: string;
@@ -97,6 +104,8 @@ export default function AdminCommunity({ onNeedPassword }: { onNeedPassword: () 
         </div>
       </div>
 
+      <InboxView inbox={data.inbox} onReply={(b) => act({ action: "staff_reply", ...b }, "답했어요.")} onSkip={(kind, id) => act({ action: "reply_skip", kind, id }, "목록에서 뺐어요.")} />
+
       <ScheduleView s={data.schedule} onShow={(id) => act({ action: "post_status", id, status: "public" }, "게재했어요.")} onEdit={openEdit} />
 
       <PostEditor n={editN} onPick={openEdit} onClose={() => setEditN(null)} onSave={(b) => act(b, "수정했어요.")} onNeedPassword={onNeedPassword} />
@@ -133,7 +142,7 @@ export default function AdminCommunity({ onNeedPassword }: { onNeedPassword: () 
           {data.drafts.map((d) => (
             <li key={d.id} className="rounded-xl border border-line p-3 text-[13px]">
               <p className="text-slate-500">{d.postN && <a href={`/community/${d.postN}`} target="_blank" rel="noreferrer" className="underline">#{d.postN} {d.postTitle}</a>} · {ROLE_LABELS[d.role]}{d.branch_code ? ` · ${d.branch_code}` : ""}</p>
-              <p className="mt-1 line-clamp-3 text-[12px] text-slate-400">{d.postBody}</p>
+              {d.replyTo ? <p className="mt-1 rounded-lg bg-slate-50 p-2 text-[12px] text-slate-600">↳ 회원 댓글에 다는 답글: “{d.replyTo}”</p> : <p className="mt-1 line-clamp-3 text-[12px] text-slate-400">{d.postBody}</p>}
               <textarea value={edits[d.id] ?? d.draft_body} onChange={(e) => setEdits((s) => ({ ...s, [d.id]: e.target.value }))} rows={2} className="mt-2 w-full rounded-lg border border-line p-2" />
               <div className="mt-1 flex gap-1.5">
                 <button className={primary} onClick={() => act({ action: "ai_approve", id: d.id, body: edits[d.id] && edits[d.id] !== d.draft_body ? edits[d.id] : undefined }, "게재했어요.")}>{edits[d.id] && edits[d.id] !== d.draft_body ? "수정 후 승인" : "승인"}</button>
@@ -252,7 +261,7 @@ function StaffWrite({ onSubmit }: { onSubmit: (b: Record<string, unknown>) => Pr
   const field = "rounded-lg border border-line px-2 py-1.5 text-[13px]";
   return (
     <div className={box}>
-      <h3 className="text-[14px] font-medium text-slate-800">운영진으로 쓰기 (🌟)</h3>
+      <h3 className="text-[14px] font-medium text-slate-800">운영진으로 쓰기(표시 없이 캐릭터로)</h3>
       <div className="mt-2 flex gap-2 text-[13px]">
         <label><input type="radio" checked={mode === "post"} onChange={() => setMode("post")} /> 글</label>
         <label><input type="radio" checked={mode === "comment"} onChange={() => setMode("comment")} /> 댓글</label>
@@ -260,7 +269,7 @@ function StaffWrite({ onSubmit }: { onSubmit: (b: Record<string, unknown>) => Pr
       <div className="mt-2 grid gap-1.5">
         <select value={character} onChange={(e) => setCharacter(e.target.value)} className={field}>
           <option value="">캐릭터 자동</option>
-          {CHARACTERS.map((c) => <option key={c.key} value={c.key}>{c.name}{c.emoji}🌟</option>)}
+          {CHARACTERS.map((c) => <option key={c.key} value={c.key}>{c.name}{c.emoji}</option>)}
         </select>
         {mode === "post" ? (
           <>
@@ -421,5 +430,50 @@ function PostEditor({ n, onPick, onClose, onSave, onNeedPassword }: { n: number 
         </div>
       )}
     </div>
+  );
+}
+
+// ───── 답 안 한 글·댓글(대표님 12-02) ─────
+// 회원이 쓴 글·댓글 중 운영진·쏘웰라 AI가 아직 답하지 않은 것. 여기서 바로 답하면 표시 없이 캐릭터로 올라가고, 댓글에 답하면 그 댓글 아래 답글이 된다.
+// 쏘웰라 AI 초안이 있으면 "AI 댓글 검토함"에서 승인해도 된다. 슬랙에는 1시간에 한 번까지 개수만 알려 준다.
+function InboxView({ inbox, onReply, onSkip }: { inbox: Inbox; onReply: (b: Record<string, unknown>) => Promise<Record<string, unknown> | null>; onSkip: (kind: "post" | "comment", id: string) => void }) {
+  const total = inbox.totalPosts + inbox.totalComments;
+  return (
+    <div className={box} id="inbox">
+      <h3 className="text-[14px] font-medium text-slate-800">답 안 한 글·댓글 ({total})</h3>
+      <p className="mt-1 text-[12px] text-slate-500">회원이 쓴 글·댓글 중 아직 운영진·쏘웰라 AI가 답하지 않은 것(최근 30일). 답하면 운영진 표시 없이 캐릭터로 올라가요. AI 초안이 있으면 아래 “AI 댓글 검토함”에서 승인해도 돼요.</p>
+      <ul className="mt-2 space-y-3">
+        {inbox.posts.map((p) => (
+          <InboxItem key={p.id} kind="post" label={`글 · #${p.n} ${p.title}`} href={`/community/${p.n}`} excerpt={p.excerpt} at={p.at} aiPending={p.aiPending}
+            onReply={(body, character) => onReply({ postId: p.id, body, character })} onSkip={() => onSkip("post", p.id)} />
+        ))}
+        {inbox.comments.map((c) => (
+          <InboxItem key={c.id} kind="comment" label={`댓글 · #${c.postN ?? "?"} ${c.postTitle}`} href={c.postN ? `/community/${c.postN}` : "/community"} excerpt={c.excerpt} at={c.at} aiPending={c.aiPending}
+            onReply={(body, character) => onReply({ postId: c.postId, parentId: c.id, body, character })} onSkip={() => onSkip("comment", c.id)} />
+        ))}
+        {!total && <li className="text-[13px] text-slate-500">지금은 답을 기다리는 글·댓글이 없어요.</li>}
+      </ul>
+    </div>
+  );
+}
+
+function InboxItem({ kind, label, href, excerpt, at, aiPending, onReply, onSkip }: { kind: "post" | "comment"; label: string; href: string; excerpt: string; at: string; aiPending: number; onReply: (body: string, character: string | null) => Promise<Record<string, unknown> | null>; onSkip: () => void }) {
+  const [body, setBody] = useState("");
+  const [character, setCharacter] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <li className="rounded-xl border border-line p-3 text-[13px]">
+      <p className="text-slate-500"><a href={href} target="_blank" rel="noreferrer" className="underline">{label}</a> · {kstTime(at)}{aiPending ? ` · AI 초안 ${aiPending}개 검토 대기` : ""}</p>
+      <p className="mt-1 whitespace-pre-wrap rounded-lg bg-slate-50 p-2 text-[12.5px] text-slate-700">{excerpt}</p>
+      <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={2} placeholder={kind === "comment" ? "이 댓글에 답글 쓰기" : "이 글에 댓글 쓰기"} className="mt-2 w-full rounded-lg border border-line p-2" />
+      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+        <select value={character} onChange={(e) => setCharacter(e.target.value)} className="rounded-lg border border-line px-2 py-1 text-[12.5px]">
+          <option value="">캐릭터 자동</option>
+          {CHARACTERS.map((c) => <option key={c.key} value={c.key}>{c.name}{c.emoji}</option>)}
+        </select>
+        <button className={primary} disabled={busy || !body.trim()} onClick={async () => { setBusy(true); const ok = await onReply(body, character || null); setBusy(false); if (ok) setBody(""); }}>답하기</button>
+        <button className={btn} onClick={onSkip}>답 안 해도 됨</button>
+      </div>
+    </li>
   );
 }

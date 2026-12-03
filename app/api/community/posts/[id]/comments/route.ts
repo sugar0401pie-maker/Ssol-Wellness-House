@@ -2,6 +2,8 @@ import { after } from "next/server";
 import { withUsageScope } from "@/lib/ai/usage";
 import { fail, json, requireMember, UUID } from "@/lib/community/http";
 import { createComment, moderateCommentAfter } from "@/lib/community/publish";
+import { draftCommentReply } from "@/lib/community/ai";
+import { pingUnanswered } from "@/lib/community/inboxLoad";
 import { banOf, clientIp, recentCount } from "@/lib/community/server";
 import { COMMENT_RATE, isBanned, parseCommentBody } from "@/lib/community/rules";
 
@@ -23,7 +25,18 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     const parentId = typeof raw?.parentId === "string" && UUID.test(raw.parentId) ? raw.parentId : null;
     const r = await createComment({ postId: id, authorId: m.userId, staff: false, body: body.value, ip: clientIp(req), parentId });
     if (!r.ok) return fail(r.error, r.status ?? 500);
-    if (r.status === "public") after(() => moderateCommentAfter(r.id, id, r.postN, body.value).catch(() => undefined));
+    // 응답 뒤에: 댓글 검사 → (문제없으면) 쏘웰라 AI 답글 초안 → 답 안 한 글·댓글 슬랙 알림(1시간에 한 번까지). 대표님 12-02
+    after(async () => {
+      try {
+        if (r.status === "public") {
+          const cats = await moderateCommentAfter(r.id, id, r.postN, body.value);
+          if (cats) await draftCommentReply(r.id, cats);
+        }
+        await pingUnanswered();
+      } catch (e) {
+        console.error("[community] 댓글 뒤 작업 실패:", e instanceof Error ? e.message : "unknown");
+      }
+    });
     return json({ id: r.id, status: r.status, crisis: r.crisis });
   });
 }

@@ -11,6 +11,7 @@ import { isDisplayTopicKey, isHeadKey, isTopicKey } from "@/lib/community/topics
 import { characterByKey } from "@/lib/community/characters";
 import { TONE_GUIDE_DEFAULT } from "@/lib/community/toneGuide";
 import { UUID } from "@/lib/community/http";
+import { loadUnanswered } from "@/lib/community/inboxLoad";
 
 // 쏠마을 관리(관리자 화면 "쏠마을" 칸). 관리자 계정 + 관리자 암호가 있어야 한다(requireAdmin).
 // 작성 회원은 되돌릴 수 없는 코드(U-…)와 IP로만 보여 준다. 실제 작성자를 확인하거나 무언가를 바꾸면 열람 기록을 먼저 남긴다.
@@ -38,7 +39,7 @@ export async function GET(req: Request) {
   const nowIso = new Date().toISOString();
   const [flags, drafts, posts, bans, examples, ai, settings, allPosts, cPosted, cScheduled] = await Promise.all([
     a.from("community_flags").select("id, target_kind, target_id, post_id, source, category, level, status, notified_at, created_at").eq("status", "open").order("created_at", { ascending: false }).limit(100),
-    a.from("community_ai_comments").select("id, post_id, role, branch_code, draft_body, created_at").eq("status", "pending").order("created_at").limit(100),
+    a.from("community_ai_comments").select("id, post_id, role, branch_code, draft_body, reply_to_comment_id, created_at").eq("status", "pending").order("created_at").limit(100),
     postsQ,
     a.from("community_bans").select("user_id, until_at, reason, created_at").order("created_at", { ascending: false }).limit(100),
     a.from("community_comment_examples").select("id, kind, role, body, note, source, created_at").order("created_at", { ascending: false }).limit(100),
@@ -50,6 +51,25 @@ export async function GET(req: Request) {
     a.from("community_comments").select("id", { count: "exact", head: true }).lte("created_at", nowIso),
     a.from("community_comments").select("id", { count: "exact", head: true }).gt("created_at", nowIso),
   ]);
+  // 답 안 한 글·댓글(대표님 12-02). 칸이 아직 없으면(SQL 전) 빈 목록으로.
+  let unanswered: Awaited<ReturnType<typeof loadUnanswered>> = { posts: [], comments: [] };
+  try { unanswered = await loadUnanswered(); } catch (e) { console.error("[admin] 답 안 한 글 읽기 실패:", e instanceof Error ? e.message : "unknown"); }
+  const inboxPostIds = [...new Set(unanswered.comments.map((c) => c.post_id))];
+  const { data: inboxPosts } = inboxPostIds.length ? await a.from("community_posts").select("id, n, title").in("id", inboxPostIds) : { data: [] };
+  const ipById = new Map((inboxPosts ?? []).map((p) => [p.id as string, p]));
+  const pendingByPost = new Map<string, number>();
+  const pendingByComment = new Map<string, number>();
+  for (const d of drafts.data ?? []) {
+    const rc = (d as { reply_to_comment_id?: string | null }).reply_to_comment_id;
+    if (rc) pendingByComment.set(rc, (pendingByComment.get(rc) ?? 0) + 1);
+    else pendingByPost.set(d.post_id as string, (pendingByPost.get(d.post_id as string) ?? 0) + 1);
+  }
+  const inbox = {
+    posts: unanswered.posts.slice(0, 100).map((p) => ({ id: p.id, n: p.n, title: p.title, excerpt: p.body.slice(0, 200), at: p.created_at, aiPending: pendingByPost.get(p.id) ?? 0 })),
+    comments: unanswered.comments.slice(0, 200).map((c) => ({ id: c.id, postId: c.post_id, postN: ipById.get(c.post_id)?.n ?? null, postTitle: ipById.get(c.post_id)?.title ?? "", excerpt: c.body.slice(0, 300), at: c.created_at, aiPending: pendingByComment.get(c.id) ?? 0 })),
+    totalPosts: unanswered.posts.length,
+    totalComments: unanswered.comments.length,
+  };
   const kstDay = (iso: string) => new Date(new Date(iso).getTime() + 9 * 3600_000).toISOString().slice(0, 10);
   const all = (allPosts.data ?? []) as { id: string; n: number; title: string; status: string; is_notice: boolean; comment_count: number; created_at: string }[];
   const due = all.filter((p) => p.created_at <= nowIso);
@@ -73,6 +93,9 @@ export async function GET(req: Request) {
   };
   // 알림함·검토함에 붙일 글 제목·연번
   const postIds = [...new Set([...(flags.data ?? []).map((f) => f.post_id), ...(drafts.data ?? []).map((d) => d.post_id)].filter(Boolean) as string[])];
+  const replyIds = (drafts.data ?? []).map((d) => (d as { reply_to_comment_id?: string | null }).reply_to_comment_id).filter(Boolean) as string[];
+  const { data: replyTargets } = replyIds.length ? await a.from("community_comments").select("id, body").in("id", replyIds) : { data: [] };
+  const rtById = new Map((replyTargets ?? []).map((c) => [c.id as string, (c.body as string).slice(0, 200)]));
   const { data: titles } = postIds.length ? await a.from("community_posts").select("id, n, title, status, body").in("id", postIds) : { data: [] };
   const byId = new Map((titles ?? []).map((t) => [t.id as string, t]));
   // 알림 대상이 댓글이면 그 댓글 내용도(운영진 판단용, 관리자 화면에만)
@@ -89,13 +112,14 @@ export async function GET(req: Request) {
         const c = cById.get(f.target_id as string);
         return { ...f, postN: p?.n ?? null, postTitle: p?.title ?? "", postStatus: p?.status ?? null, excerpt: (f.target_kind === "comment" ? c?.body : p?.body)?.slice(0, 160) ?? "" };
       }),
-      drafts: (drafts.data ?? []).map((d) => ({ ...d, postN: byId.get(d.post_id as string)?.n ?? null, postTitle: byId.get(d.post_id as string)?.title ?? "", postBody: (byId.get(d.post_id as string)?.body as string | undefined)?.slice(0, 400) ?? "" })),
+      drafts: (drafts.data ?? []).map((d) => ({ ...d, postN: byId.get(d.post_id as string)?.n ?? null, postTitle: byId.get(d.post_id as string)?.title ?? "", postBody: (byId.get(d.post_id as string)?.body as string | undefined)?.slice(0, 400) ?? "", replyTo: rtById.get((d as { reply_to_comment_id?: string | null }).reply_to_comment_id ?? "") ?? null })),
       posts: (posts.data ?? []).map((p) => ({ ...p, author_id: undefined, authorCode: p.author_id && secret ? pseudonymCode(p.author_id as string, secret) : null })),
       bans: (bans.data ?? []).map((b) => ({ code: secret ? pseudonymCode(b.user_id as string, secret) : "", userId: b.user_id, until_at: b.until_at, reason: b.reason })),
       examples: examples.data ?? [],
       metrics: { ...counts, approvalRate: reviewed ? Math.round(((counts.approved + counts.edited) / reviewed) * 100) : null, editRate: reviewed ? Math.round((counts.edited / reviewed) * 100) : null },
       settings: { ...settings, toneGuide: settings.toneGuide || TONE_GUIDE_DEFAULT },
       schedule,
+      inbox,
     },
     no,
   );
@@ -252,8 +276,27 @@ async function handlePOST(req: Request) {
       revalidatePath(`/community/${row.n}`);
       return done({ n: row.n });
     }
+    case "staff_reply": {
+      // 답 안 한 글·댓글에 운영진이 답하기(대표님 12-02). 표시 없이 캐릭터로. 댓글에 답하면 그 댓글 아래 답글로.
+      const postId = typeof b.postId === "string" && UUID.test(b.postId) ? b.postId : null;
+      const parentId = typeof b.parentId === "string" && UUID.test(b.parentId) ? b.parentId : null;
+      const body = parseCommentBody(b.body);
+      if (!postId || !body.ok) return bad(body.ok ? "잘못된 요청이에요." : body.error);
+      const ch = typeof b.character === "string" && characterByKey(b.character) ? b.character : null;
+      const r = await createComment({ postId, authorId: admin.userId, staff: true, staffCharacter: ch, body: body.value, ip, parentId });
+      if (!r.ok) return bad(r.error, r.status ?? 500);
+      revalidatePath(`/community/${r.postN}`);
+      return done();
+    }
+    case "reply_skip": {
+      // "답 안 해도 됨" — 목록에서만 뺀다(글·댓글은 그대로)
+      if (!id) return bad("잘못된 요청이에요.");
+      const table = b.kind === "comment" ? "community_comments" : "community_posts";
+      const { error } = await a.from(table).update({ reply_skipped_at: new Date().toISOString() }).eq("id", id);
+      return error ? bad("처리하지 못했어요. 쏠마을 SQL(답 안 한 글)을 먼저 실행해 주세요.", 500) : done();
+    }
     case "staff_post": {
-      // 운영진 글(🌟). 캐릭터는 고르거나 자동. #오늘의쏠톡은 고르는 값이 아니라 따봉·댓글 수로 자동(대표님 12-02).
+      // 운영진 글(표시 없음 — 대표님 12-02). 캐릭터는 고르거나 자동. #오늘의쏠톡은 고르는 값이 아니라 따봉·댓글 수로 자동(대표님 12-02).
       const parsed = parsePostInput({ ...b, tags: normalizeTags(b.tags) }, { staff: true });
       if (!parsed.ok) return bad(parsed.error);
       const ch = typeof b.character === "string" && characterByKey(b.character) ? b.character : null;

@@ -4,7 +4,7 @@ import { Noto_Sans_KR, Gowun_Batang } from "next/font/google";
 import "./globals.css";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/seo/paths";
 import { OG_DESCRIPTION, OG_TITLE, SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo/siteCopy";
-import { GOOGLE_ADS_ID } from "@/lib/ads/googleAds";
+import { GOOGLE_ADS_ID, SIGNUP_ADS_ID } from "@/lib/ads/googleAds";
 
 const notoSansKr = Noto_Sans_KR({
   variable: "--font-noto-sans-kr",
@@ -77,7 +77,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <Script id="google-ads-gtag" src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`} strategy="afterInteractive" />
         <Script id="google-ads-config" strategy="afterInteractive">
-          {`window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config','${GOOGLE_ADS_ID}');`}
+          {`window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config','${GOOGLE_ADS_ID}');gtag('config','${SIGNUP_ADS_ID}');`}
         </Script>
         {GTM_IDS.map((id) => (
           <Script key={id} id={`gtm-${id}`} strategy="afterInteractive">

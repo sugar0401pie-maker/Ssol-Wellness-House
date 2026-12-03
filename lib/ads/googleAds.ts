@@ -28,3 +28,37 @@ export function reportPurchase(p: { value: number; transactionId: string }): boo
   }
   return true;
 }
+
+// ───── 가입 전환(대표님 2026-12-02: 구글 광고에서 새로 가입했는지 보려고) ─────
+// 새 계정이 만들어진 직후 1번만(카카오·네이버·이메일 공통). 받은 코드의 계정(AW-18553333488)이 위 결제 전환 계정과 달라서,
+// app/layout.tsx가 두 계정을 모두 config한다.
+// "새 계정" = 로그인한 계정이 만들어진 지 1시간 안. 이메일 가입은 인증번호를 받을 때 계정이 생기고 비밀번호까지 마친 뒤 로그인돼서 여유를 둠.
+// 같은 계정은 이 브라우저에서 한 번만(localStorage). 다른 사이트(퀴즈·타로)에서 먼저 만든 계정으로 처음 들어오면 새 가입으로 치지 않는다.
+export const SIGNUP_ADS_ID = "AW-18553333488";
+const SIGNUP_SEND_TO = `${SIGNUP_ADS_ID}/8bLTCL38vcMdEPDN9Y5F`;
+const NEW_ACCOUNT_MS = 60 * 60 * 1000;
+
+export function isNewAccount(createdAt: string | undefined, now = Date.now()): boolean {
+  const t = createdAt ? new Date(createdAt).getTime() : NaN;
+  return Number.isFinite(t) && now - t >= -60_000 && now - t <= NEW_ACCOUNT_MS;
+}
+
+export function reportSignupIfNew(user: { id: string; created_at?: string; is_anonymous?: boolean } | null | undefined): boolean {
+  if (typeof window === "undefined" || !user?.id || user.is_anonymous === true || !isNewAccount(user.created_at)) return false;
+  const key = `adsSignupSent:${user.id}`;
+  try {
+    if (window.localStorage.getItem(key)) return false;
+  } catch {
+    // 저장소를 못 쓰면 이번 한 번만 보낸다
+  }
+  const w = window as W;
+  w.dataLayer = w.dataLayer || [];
+  if (!w.gtag) w.gtag = function gtag() { w.dataLayer!.push(arguments); }; // eslint-disable-line prefer-rest-params
+  w.gtag("event", "conversion", { send_to: SIGNUP_SEND_TO, value: 1.0, currency: "KRW" });
+  try {
+    window.localStorage.setItem(key, "1");
+  } catch {
+    // 무시
+  }
+  return true;
+}

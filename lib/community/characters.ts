@@ -37,19 +37,20 @@ export const CHARACTERS: readonly Character[] = [
 const BY_KEY = new Map(CHARACTERS.map((c) => [c.key, c]));
 export const characterByKey = (key: string): Character | undefined => BY_KEY.get(key as CharacterKey);
 
-// 별 표시: 하나만, 우선순위 🌟 운영진·쏘웰라 AI > ✨ 프로 > 💫 테스트 결제 (기획서 4.3.2). 운영진은 ✨를 받지 않음.
-// 대표님 12-01: 잠시 별을 없앴다가 같은 날 기획서 4.3.2대로 다시 살림.
+// 별 표시: 하나만, 우선순위 ✨ 프로 > 💫 테스트 결제. 운영진은 ✨를 받지 않음.
+// 대표님 2026-12-02(법률 검토 받음): 운영진 표시(🌟)는 없앤다 — 운영진·쏘웰라 AI 글·댓글에 아무 표시도 붙이지 않고, 약관에서도 뺌.
+// 예전에 "staff"로 저장된 캐릭터도 화면에는 표시가 나오지 않게 STAR_EMOJI.staff를 빈 글자로 둔다.
 export type Star = "" | "staff" | "pro" | "paid";
-export const STAR_EMOJI: Record<Star, string> = { "": "", staff: "🌟", pro: "✨", paid: "💫" };
+export const STAR_EMOJI: Record<Star, string> = { "": "", staff: "", pro: "✨", paid: "💫" };
 
 export function decideStar(p: { actor: "member" | "staff" | "ai"; isPro: boolean; hasPaidTest: boolean }): Star {
-  if (p.actor === "ai" || p.actor === "staff") return "staff";
+  if (p.actor === "ai" || p.actor === "staff") return "";
   if (p.isPro) return "pro";
   if (p.hasPaidTest) return "paid";
   return "";
 }
 
-// 화면 표시 문자열: 수달🦦 / 수달🦦✨ / 수달🦦2 (20명 넘을 때) / 물개👏💫 / 복어🐡🌟
+// 화면 표시 문자열: 수달🦦 / 수달🦦✨ / 수달🦦2 (20명 넘을 때) / 물개👏💫
 export function aliasLabel(a: { characterKey: string; dupNo: number; star: Star }): string {
   const c = characterByKey(a.characterKey);
   if (!c) return "익명";

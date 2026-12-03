@@ -200,8 +200,19 @@ export function P3({ c }: { c: Ctx }) {
           <Md text={t} />
         </p>
       ))}
+      {/* 엔진 v1.21.0(ui_copy.layout.p3_end_teaser): 3쪽 맨 아래 예고 한 줄(굵게). 고민 글이 없거나 값이 없으면 보이지 않는다. */}
+      {p3EndTeaser(c) && (
+        <p>
+          <b>{p3EndTeaser(c)}</b>
+        </p>
+      )}
     </>
   );
+}
+
+function p3EndTeaser(c: Ctx): string {
+  const t = (c.page.weave as { teaser?: { p3end?: unknown } } | undefined)?.teaser?.p3end;
+  return typeof t === "string" ? t.trim() : "";
 }
 
 /* ---------------- 4쪽: 성향(p3b) ---------------- */

@@ -122,8 +122,17 @@ export async function composeFollowup(text: string, answers: FollowupAnswer[]) {
   return composeWorry(text, answers, FOLLOWUP);
 }
 
+/**
+ * 지금 한국 시각을 '이 서버의 현지 시각' 칸에 담은 Date. 엔진은 today.getMonth()·getDate()처럼 현지 시각으로 읽는데
+ * Vercel 서버는 UTC라, 그냥 new Date()를 넘기면 매달 1일 0~9시(한국)에는 지난달로 읽힌다(엔진 v1.21.0: 결과 대기 고민은 오늘이 든 달 판정을 씀).
+ */
+export function kstToday(now = Date.now()): Date {
+  const k = new Date(now + 9 * 3600 * 1000);
+  return new Date(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate(), k.getUTCHours(), k.getUTCMinutes(), k.getUTCSeconds());
+}
+
 /** 결과 만들기. 위기면 stop:true가 돌아온다(엔진이 결과를 만들지 않음). */
-export async function buildResult(b: BirthInput, test: TestName, worry: string, nickname: string, ai: SafetyAi | null = null, today = new Date()): Promise<SajuPage> {
+export async function buildResult(b: BirthInput, test: TestName, worry: string, nickname: string, ai: SafetyAi | null = null, today = kstToday()): Promise<SajuPage> {
   // ai = screenWorry가 받은 AI 안전 분류(엔진이 낱말 검사와 합쳐 위기·주의·폭력·두려움을 정한다)
   return (await engine()).report.buildPage(engineInput(b), test, null, today.getMonth() + 1, worry, nickname, today, ai ? { safety: ai } : null) as SajuPage;
 }

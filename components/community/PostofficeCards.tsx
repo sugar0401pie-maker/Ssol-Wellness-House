@@ -14,8 +14,9 @@ export default async function PostofficeCards({ tags, topic, head }: { tags: str
   }
   if (!picks.length) return null;
   return (
-    <section aria-label="이 고민과 닮은 고민우체국 편지" className="mx-5 mt-6">
-      <h2 className="text-[14px] font-bold text-night-text">이 고민과 닮은 고민우체국 편지</h2>
+    <section aria-label="오늘의 고민우체국 편지도 읽어보세요" className="mx-5 mt-6">
+      {/* 대표님 12-03: 제목 "이 고민과 닮은 고민우체국 편지" → 연관이 약할 때도 어색하지 않게 */}
+      <h2 className="text-[14px] font-bold text-night-text">오늘의 고민우체국 편지도 읽어보세요</h2>
       <ul className="mt-2 space-y-2">
         {picks.map((l) => (
           <li key={l.n}>

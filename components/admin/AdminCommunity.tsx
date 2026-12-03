@@ -28,8 +28,8 @@ type Data = {
   inbox: Inbox;
 };
 type Inbox = {
-  posts: { id: string; n: number; title: string; excerpt: string; at: string; aiPending: number }[];
-  comments: { id: string; postId: string; postN: number | null; postTitle: string; excerpt: string; at: string; aiPending: number }[];
+  posts: { id: string; n: number; title: string; excerpt: string; at: string; aiPending: number; authorCode: string | null }[];
+  comments: { id: string; postId: string; postN: number | null; postTitle: string; excerpt: string; at: string; aiPending: number; authorCode: string | null }[];
   totalPosts: number;
   totalComments: number;
 };
@@ -444,11 +444,11 @@ function InboxView({ inbox, onReply, onSkip }: { inbox: Inbox; onReply: (b: Reco
       <p className="mt-1 text-[12px] text-slate-500">회원이 쓴 글·댓글 중 아직 운영진·쏘웰라 AI가 답하지 않은 것(최근 30일). 답하면 운영진 표시 없이 캐릭터로 올라가요. AI 초안이 있으면 아래 “AI 댓글 검토함”에서 승인해도 돼요.</p>
       <ul className="mt-2 space-y-3">
         {inbox.posts.map((p) => (
-          <InboxItem key={p.id} kind="post" label={`글 · #${p.n} ${p.title}`} href={`/community/${p.n}`} excerpt={p.excerpt} at={p.at} aiPending={p.aiPending}
+          <InboxItem key={p.id} kind="post" label={`글 · #${p.n} ${p.title}`} href={`/community/${p.n}`} excerpt={p.excerpt} at={p.at} aiPending={p.aiPending} authorCode={p.authorCode}
             onReply={(body, character) => onReply({ postId: p.id, body, character })} onSkip={() => onSkip("post", p.id)} />
         ))}
         {inbox.comments.map((c) => (
-          <InboxItem key={c.id} kind="comment" label={`댓글 · #${c.postN ?? "?"} ${c.postTitle}`} href={c.postN ? `/community/${c.postN}` : "/community"} excerpt={c.excerpt} at={c.at} aiPending={c.aiPending}
+          <InboxItem key={c.id} kind="comment" label={`댓글 · #${c.postN ?? "?"} ${c.postTitle}`} href={c.postN ? `/community/${c.postN}` : "/community"} excerpt={c.excerpt} at={c.at} aiPending={c.aiPending} authorCode={c.authorCode}
             onReply={(body, character) => onReply({ postId: c.postId, parentId: c.id, body, character })} onSkip={() => onSkip("comment", c.id)} />
         ))}
         {!total && <li className="text-[13px] text-slate-500">지금은 답을 기다리는 글·댓글이 없어요.</li>}
@@ -457,13 +457,13 @@ function InboxView({ inbox, onReply, onSkip }: { inbox: Inbox; onReply: (b: Reco
   );
 }
 
-function InboxItem({ kind, label, href, excerpt, at, aiPending, onReply, onSkip }: { kind: "post" | "comment"; label: string; href: string; excerpt: string; at: string; aiPending: number; onReply: (body: string, character: string | null) => Promise<Record<string, unknown> | null>; onSkip: () => void }) {
+function InboxItem({ kind, label, href, excerpt, at, aiPending, authorCode, onReply, onSkip }: { kind: "post" | "comment"; label: string; href: string; excerpt: string; at: string; aiPending: number; authorCode: string | null; onReply: (body: string, character: string | null) => Promise<Record<string, unknown> | null>; onSkip: () => void }) {
   const [body, setBody] = useState("");
   const [character, setCharacter] = useState("");
   const [busy, setBusy] = useState(false);
   return (
     <li className="rounded-xl border border-line p-3 text-[13px]">
-      <p className="text-slate-500"><a href={href} target="_blank" rel="noreferrer" className="underline">{label}</a> · {kstTime(at)}{aiPending ? ` · AI 초안 ${aiPending}개 검토 대기` : ""}</p>
+      <p className="text-slate-500"><a href={href} target="_blank" rel="noreferrer" className="underline">{label}</a> · {kstTime(at)}{authorCode ? ` · 작성 회원 ${authorCode}` : ""}{aiPending ? ` · AI 초안 ${aiPending}개 검토 대기` : ""}</p>
       <p className="mt-1 whitespace-pre-wrap rounded-lg bg-slate-50 p-2 text-[12.5px] text-slate-700">{excerpt}</p>
       <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={2} placeholder={kind === "comment" ? "이 댓글에 답글 쓰기" : "이 글에 댓글 쓰기"} className="mt-2 w-full rounded-lg border border-line p-2" />
       <div className="mt-1 flex flex-wrap items-center gap-1.5">

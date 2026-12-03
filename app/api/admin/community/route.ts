@@ -65,8 +65,9 @@ export async function GET(req: Request) {
     else pendingByPost.set(d.post_id as string, (pendingByPost.get(d.post_id as string) ?? 0) + 1);
   }
   const inbox = {
-    posts: unanswered.posts.slice(0, 100).map((p) => ({ id: p.id, n: p.n, title: p.title, excerpt: p.body.slice(0, 200), at: p.created_at, aiPending: pendingByPost.get(p.id) ?? 0 })),
-    comments: unanswered.comments.slice(0, 200).map((c) => ({ id: c.id, postId: c.post_id, postN: ipById.get(c.post_id)?.n ?? null, postTitle: ipById.get(c.post_id)?.title ?? "", excerpt: c.body.slice(0, 300), at: c.created_at, aiPending: pendingByComment.get(c.id) ?? 0 })),
+    // 작성자는 되돌릴 수 없는 코드(U-…)로만 — 같은 사람이 여러 번 썼는지만 알 수 있다. 실제 작성자 확인은 위반 확인·신고 처리 때만(약관 제19조의2 ③).
+    posts: unanswered.posts.slice(0, 100).map((p) => ({ authorCode: p.author_id && secret ? pseudonymCode(p.author_id, secret) : null, id: p.id, n: p.n, title: p.title, excerpt: p.body.slice(0, 200), at: p.created_at, aiPending: pendingByPost.get(p.id) ?? 0 })),
+    comments: unanswered.comments.slice(0, 200).map((c) => ({ authorCode: c.author_id && secret ? pseudonymCode(c.author_id, secret) : null, id: c.id, postId: c.post_id, postN: ipById.get(c.post_id)?.n ?? null, postTitle: ipById.get(c.post_id)?.title ?? "", excerpt: c.body.slice(0, 300), at: c.created_at, aiPending: pendingByComment.get(c.id) ?? 0 })),
     totalPosts: unanswered.posts.length,
     totalComments: unanswered.comments.length,
   };

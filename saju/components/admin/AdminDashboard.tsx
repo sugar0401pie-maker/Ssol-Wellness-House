@@ -12,7 +12,7 @@ import type { FunnelRow, TestFilter } from "@/lib/admin/funnel";
 import PageFoot from "@/components/common/PageFoot";
 
 type Summary = { day: string; funnel: FunnelRow[]; recent: { day: string; values: Record<string, number> }[]; firstVisitDay: string | null; countsReady: boolean };
-type Range = "day" | "until" | "paid" | "utm";
+type Range = "day" | "until" | "paid" | "utm" | "events";
 
 const TESTS: { v: TestFilter; label: string }[] = [
   { v: "all", label: "전체" },
@@ -223,7 +223,7 @@ export default function AdminDashboard() {
           <section className="card">
             <h2>참가자 데이터 엑셀</h2>
             <p className="note" style={{ marginBottom: 10 }}>
-              만든 시각·테스트·닉네임·이메일·로그인 수단·고민 글·안전 단계·생년월일·태어난 시간·태어난 곳·성별·결제·광고 소재(utm)가 들어 있어요. 고객의 민감한 정보가 담긴 파일이니 공유·보관에 주의해 주세요. 네 테스트가 모두 들어가요(위 테스트 고르기와 상관없음). ‘광고 소재별 집계’는 utm 주소로 들어온 방문·시작·결과·결제(건수·금액)를 날짜 × 테스트 × utm_source × utm_campaign × utm_content로 묶어요.
+              만든 시각·테스트·닉네임·이메일·로그인 수단·고민 글·안전 단계·생년월일·태어난 시간·태어난 곳·성별·결제·광고 소재(utm)가 들어 있어요. 고객의 민감한 정보가 담긴 파일이니 공유·보관에 주의해 주세요. 네 테스트가 모두 들어가요(위 테스트 고르기와 상관없음). ‘광고 소재별 집계’는 utm 주소로 들어온 방문·시작·결과·결제(건수·금액)를 날짜 × 테스트 × utm_source × utm_campaign × utm_content로 묶어요. ‘방문별 기록’은 방문(브라우저 탭) 하나를 한 줄로 — 본 쪽, 마지막 쪽, 결제 상자를 본 쪽, 결제, 공유, 챌린지·쏘웰라 AI 이동, 로그인 수단, utm(생년월일·고민 글·닉네임은 없음).
             </p>
             <div className="btns">
               <button type="button" className="main" disabled={busy !== ""} onClick={() => void download("day")}>
@@ -237,6 +237,9 @@ export default function AdminDashboard() {
               </button>
               <button type="button" disabled={busy !== ""} onClick={() => void download("utm")}>
                 {busy === "utm" ? "만드는 중…" : `${day}까지 광고 소재별 집계 내려받기`}
+              </button>
+              <button type="button" disabled={busy !== ""} onClick={() => void download("events")}>
+                {busy === "events" ? "만드는 중…" : `${day}까지 방문별 기록 내려받기`}
               </button>
             </div>
           </section>

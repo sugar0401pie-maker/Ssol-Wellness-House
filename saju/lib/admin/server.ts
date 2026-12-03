@@ -9,6 +9,7 @@ import { EXPORT_HEADER, EXPORT_WIDTHS, UTM_HEADER, UTM_WIDTHS, exportRow, utmRes
 import { buildXlsx } from "./xlsx";
 import { reportText } from "./reportText";
 import { getResult } from "../store";
+import { SESSION_HEADER, SESSION_WIDTHS, sessionRows, type EventRecord } from "./eventSessions";
 
 // 관리자 화면(/admin, 대표님 2026-12-03 "타로 테스트 애드민처럼"). 쏠 타로 하우스 관리자(lib/server/admin.ts)와 같은 방식:
 // 로그인 이메일이 ADMIN_EMAILS이고, 요청마다 입장 암호(x-admin-pass 헤더)를 다시 확인한다. 데이터는 서버 키로만 읽는다.
@@ -158,6 +159,25 @@ export async function adminUtmExport(day: string, admin: { id: string }) {
   const rows = utmSummaryRows(all);
   console.info("[saju] 관리자 광고 소재 엑셀 내려받기:", { admin: admin.id, day, rows: rows.length });
   return buildXlsx(`${day}까지 광고 소재별`, UTM_HEADER, rows, UTM_WIDTHS);
+}
+
+/** 방문(session) 단위 이벤트 엑셀(개발 요청서 ② 내보내기): 처음부터 그 날까지 시작한 방문마다 한 줄. */
+export async function adminEventsExport(day: string, admin: { id: string }) {
+  const { end } = kstDayBounds(day);
+  // 그 날 안에 시작한 방문이 다음 날 새벽까지 이어질 수 있어 하루 더 읽는다(줄은 시작 날짜로 거른다)
+  const until = new Date(Date.parse(end) + 24 * 3600_000).toISOString();
+  let events: EventRecord[];
+  try {
+    events = await readAll<EventRecord>((from, to) =>
+      db().from("saju_events").select("ts, name, session_id, test, user_id, login_method, paid, props, utm").lt("ts", until).order("ts").range(from, to),
+    );
+  } catch (e) {
+    if (e instanceof AdminError && /saju_events/.test(e.message)) throw new AdminError(503, "이벤트 표가 아직 없어요(supabase/saju_events.sql 실행 필요).");
+    throw e;
+  }
+  const rows = sessionRows(events, day);
+  console.info("[saju] 관리자 방문 단위 엑셀 내려받기:", { admin: admin.id, day, rows: rows.length });
+  return buildXlsx(`${day}까지 방문별 기록`, [...SESSION_HEADER], rows, SESSION_WIDTHS);
 }
 
 /** API 응답에서 오류를 상태 코드와 함께 돌려준다(내부 오류 내용은 로그에만). */

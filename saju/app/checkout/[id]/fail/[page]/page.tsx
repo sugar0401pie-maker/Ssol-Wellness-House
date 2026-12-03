@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { uiCopy } from "@/lib/engine";
 import { isResultId } from "@/lib/store";
+import TrackView from "@/components/events/TrackView";
 
 export const metadata = { robots: { index: false } };
 
@@ -14,6 +15,8 @@ export default async function KakaoPayFail({ params }: { params: Promise<{ id: s
   const ck = uiCopy().checkout;
   return (
     <div className="pg">
+      {/* 이벤트 기록: 카카오페이에서 취소·실패로 돌아옴(카카오페이는 두 경우를 같은 주소로 보낸다) */}
+      <TrackView name="pay_fail" props={{ reason: "kakaopay_cancel_or_fail" }} paid={false} resultId={id} />
       <h2>{ck.fail}</h2>
       <Link className="btn" href={`/checkout/${id}?page=${page}`} style={{ textAlign: "center", textDecoration: "none" }}>
         {ck.fail_button}

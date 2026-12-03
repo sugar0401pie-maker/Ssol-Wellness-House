@@ -60,11 +60,32 @@ export function PageArt({ src }: { src: string }) {
 
 /** 공유 · 저장(결제 뒤 4쪽부터). 공유는 카카오 노란 버튼(ui_copy.share.button_style). */
 // 결과 공유하기(바로 카카오톡) · 결과 저장하기 — 이전/다음 아래(대표님 2026-11-30)
-export function ShareBar({ id, n, save, kakao }: { id: string; n: number; save: string; kakao: React.ComponentProps<typeof KakaoShareButton> }) {
+export function ShareBar({
+  id,
+  n,
+  save,
+  kakao,
+  ev,
+}: {
+  id: string;
+  n: number;
+  save: string;
+  kakao: React.ComponentProps<typeof KakaoShareButton>;
+  ev?: { page_key: string; paid: boolean; test: string };
+}) {
   return (
     <div className="sharebar">
-      <KakaoShareButton {...kakao} />
-      <Link href={`/login?next=${encodeURIComponent(`/result/${id}/${n}`)}`}>{save}</Link>
+      <KakaoShareButton {...kakao} ev={ev ? { ...ev, resultId: id } : undefined} />
+      <Link
+        href={`/login?next=${encodeURIComponent(`/result/${id}/${n}`)}`}
+        data-ev="save_click"
+        data-ev-props={JSON.stringify({ page_key: ev?.page_key ?? "" })}
+        data-ev-test={ev?.test}
+        data-ev-paid={ev ? String(ev.paid) : undefined}
+        data-ev-rid={id}
+      >
+        {save}
+      </Link>
     </div>
   );
 }

@@ -11,6 +11,7 @@ const gowun = Gowun_Batang({ variable: "--font-gowun", subsets: ["latin"], weigh
 import { KAKAO_SHARE_FILE, KAKAO_SHARE_SIZE } from "@/lib/tests";
 import GoogleAdsTag from "@/components/common/GoogleAdsTag";
 import XPixel from "@/components/common/XPixel";
+import ClickTracker from "@/components/events/ClickTracker";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://saju.ssolwellnesshouse.com"),
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <div className="app">{children}</div>
         <XPixel />
+        <ClickTracker />
       </body>
     </html>
   );

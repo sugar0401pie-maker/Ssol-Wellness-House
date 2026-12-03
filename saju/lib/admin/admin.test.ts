@@ -119,3 +119,33 @@ test("엑셀 파일: zip(PK)로 시작, 수식이 아닌 글자 칸", () => {
   const f = buildXlsx("시트", ["a"], [["=1+1"]]);
   assert.equal(String.fromCharCode(f[0], f[1]), "PK");
 });
+
+test("이벤트 → 방문 단위 한 줄", async () => {
+  const { sessionRows, SESSION_HEADER } = await import("./eventSessions.ts");
+  const ev = (name: string, ts: string, extra: Record<string, unknown> = {}) => ({ name, ts, session_id: "abcdefgh-1234", test: "love", user_id: null, login_method: "none", paid: null, props: {}, utm: null, ...extra });
+  const rows = sessionRows(
+    [
+      ev("landing_view", "2026-12-03T01:00:00Z", { props: { referrer: "instagram" }, utm: { source: "ig", medium: "paid", campaign: "c1", content: "v1" } }),
+      ev("result_page_view", "2026-12-03T01:05:00Z", { props: { page_key: "p1" } }),
+      ev("result_page_view", "2026-12-03T01:06:00Z", { props: { page_key: "p2" } }),
+      ev("paywall_view", "2026-12-03T01:07:00Z", { props: { page_key: "p3b" } }),
+      ev("share_click", "2026-12-03T01:08:00Z", { props: { page_key: "p2", channel: "kakao" } }),
+      ev("pay_success", "2026-12-03T01:09:00Z", { props: { price: 990, sec_from_result: 240 }, login_method: "kakao", user_id: "u1" }),
+      { ...ev("landing_view", "2026-12-04T01:00:00Z"), session_id: "zzzzzzzz-9" }, // 다음 날 방문은 빠짐
+    ],
+    "2026-12-03",
+  );
+  assert.equal(rows.length, 1);
+  const r = Object.fromEntries(SESSION_HEADER.map((h, i) => [h, rows[0][i]]));
+  assert.equal(r["시작 시각(한국)"], "2026-12-03 10:00");
+  assert.equal(r["테스트"], "연애운");
+  assert.equal(r["로그인 수단"], "kakao");
+  assert.equal(r["utm_source"], "ig");
+  assert.equal(r["본 쪽 목록"], "p1, p2");
+  assert.equal(r["마지막으로 본 쪽"], "p2");
+  assert.equal(r["결제 상자를 본 쪽"], "p3b");
+  assert.equal(r["결제 여부"], "O");
+  assert.equal(r["결제 금액"], "990");
+  assert.equal(r["공유 횟수"], "1");
+  assert.equal(r["공유 경로"], "kakao");
+});

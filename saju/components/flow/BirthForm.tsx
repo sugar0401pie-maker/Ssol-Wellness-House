@@ -6,6 +6,7 @@ import { fill } from "@/lib/text";
 import type { BirthInput } from "@/lib/types";
 import { flowPath, type TestSlug } from "@/lib/tests";
 import { authFetch } from "@/components/auth/authFetch";
+import { track } from "@/lib/events/track";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Copy = Record<string, any>;
@@ -64,6 +65,8 @@ export default function BirthForm({ slug, copy, regions }: { slug: TestSlug; cop
   function next() {
     if (!ready) return;
     saveDraft({ birth: b, ageOk });
+    // 이벤트 기록(개발 요청서 ②): 태어난 시각을 아는지만(값은 보내지 않음)
+    track("birth_submit", { has_hour: Boolean(b.timeKnown) }, { test: slug });
     // 입력 확인 화면 없이 바로 고민 쓰기로(owner 2026-11-30 hard rule: 작성한 정보를 확인하는 페이지를 만들지 않는다).
     // 살 소개는 '처음이에요'를 누른 바로 뒤에 이미 보여 줬다(ExperienceForm).
     router.push(flowPath(slug, "worry"));

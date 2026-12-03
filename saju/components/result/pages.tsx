@@ -36,6 +36,16 @@ function fixMoneyType(c: Ctx, l: string): string {
   const top = [...types].sort((a, b) => b.score - a.score)[0];
   return l.replace(/점이 가장 많은 ‘[^’]+’/, `점이 가장 많은 ‘${top.name}’`);
 }
+/** 이벤트 기록(개발 요청서 ②): 서버가 그린 링크에 붙이는 표시 — 누르면 components/events/ClickTracker가 보낸다. */
+function evAttrs(c: Ctx, pageKey: string, name: "challenge_start" | "sowella_click", props: Record<string, string>) {
+  return {
+    "data-ev": name,
+    "data-ev-props": JSON.stringify({ page_key: pageKey, ...props }),
+    "data-ev-test": slugOf(c.test) ?? undefined,
+    "data-ev-paid": String(c.r.paid === true),
+    "data-ev-rid": c.id,
+  };
+}
 const sowellaBase = () => (process.env.NEXT_PUBLIC_SOWELLA_URL || "https://app.ssolwellnesshouse.com").replace(/\/+$/, "");
 
 /** "라벨: 내용" 한 줄 → <b>라벨:</b> 내용 */
@@ -861,7 +871,7 @@ export function P9({ c }: { c: Ctx }) {
           )}
           {cc.share && <p className="cshare">{cc.share}</p>}
           {/* 대표님 2026-11-30: [3일 챌린지 시작하기] 버튼 대신 '쏠 작심삼일 챌린지' 배너 — 누르면 쏘웰라 AI 작심삼일 챌린지로 */}
-          <a href={sowellaChallengeUrl(c.id)} aria-label={MOCK.challengeAlt}>
+          <a href={sowellaChallengeUrl(c.id)} aria-label={MOCK.challengeAlt} {...evAttrs(c, "p9", "challenge_start", {})}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="banimg" alt={MOCK.challengeAlt} src={MOCK.challengeImg} />
           </a>
@@ -899,7 +909,7 @@ export function P10({ c }: { c: Ctx }) {
           → 쏘웰라 AI 대화 예시 → 쏘웰라 AI 소개 → [쏘웰라 AI 3일 무료로 시작하기] */}
       {cc.lantern && (
         <div className="lantern">
-          <a href={sowellaLanternUrl(c.id)} aria-label={MOCK.lanternAlt}>
+          <a href={sowellaLanternUrl(c.id)} aria-label={MOCK.lanternAlt} {...evAttrs(c, "p10", "sowella_click", { target: "lantern" })}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="banimg" alt={MOCK.lanternAlt} src={MOCK.lanternImg} />
           </a>
@@ -920,7 +930,7 @@ export function P10({ c }: { c: Ctx }) {
           <Md text={boldFirstSentence(cta.body)} />
         </p>
       )}
-      <a className="btn" href={sowellaBase()}>
+      <a className="btn" href={sowellaBase()} {...evAttrs(c, "p10", "sowella_click", { target: "chat" })}>
         {cta.button}
       </a>
       {xs.title && <h3>{xs.title}</h3>}

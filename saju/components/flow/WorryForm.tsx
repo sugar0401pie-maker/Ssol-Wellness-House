@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { readDraft, saveDraft } from "./draft";
 import { fill } from "@/lib/text";
 import { flowPath, type TestSlug } from "@/lib/tests";
+import { track } from "@/lib/events/track";
+import { lenBucket } from "@/lib/events/spec";
 
 type Copy = {
   title: string;
@@ -17,6 +19,7 @@ type Copy = {
   rotate_seconds: number;
   short: string;
   examples: string[]; // 테스트별 예시 6개(A안 — 짧은 한 문장 순환)
+  example_variant: "A" | "B" | "site";
 };
 
 // /{type}/worry — 예시 3초 순환, 10자 미만 보충 안내, 비워 두고 제출하면 고민 없이 넘어간다.
@@ -49,6 +52,8 @@ export default function WorryForm({ slug, copy }: { slug: TestSlug; copy: Copy }
   }, [copy.examples.length, copy.rotate_seconds]);
 
   async function go(worry: string) {
+    // 이벤트 기록(개발 요청서 ②): 고민 글은 보내지 않고 글자 수 구간만
+    track("worry_submit", { len_bucket: lenBucket(worry), skipped: worry.trim() === "", example_variant: copy.example_variant }, { test: slug });
     setBusy(true);
     setErr("");
     saveDraft({ worry, answers: [], followup: null, safetyToken: null });

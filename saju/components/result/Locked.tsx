@@ -11,10 +11,12 @@ export type PayBoxProps = {
   button: string;
   id: string; // 결과 번호
   page: number; // 결제 뒤 열 쪽
+  pageKey?: string; // 이벤트 기록용 쪽 이름(p3b 등)
+  test?: string; // 이벤트 기록용 테스트(love 등)
 };
 
 // 결제 버튼은 주문서 없이 바로 카카오페이 결제창(대표님 2026-11-30)
-export function PayBox({ title, lead, reviews, button, id, page }: PayBoxProps) {
+export function PayBox({ title, lead, reviews, button, id, page, pageKey, test }: PayBoxProps) {
   return (
     <div className="paybox">
       <div className="pt">
@@ -24,7 +26,7 @@ export function PayBox({ title, lead, reviews, button, id, page }: PayBoxProps) 
         <Md text={lead} />
       </p>
       <ReviewRotator lines={reviews} />
-      <KakaoPayButton id={id} page={page} label={button} />
+      <KakaoPayButton id={id} page={page} label={button} pageKey={pageKey} test={test} />
     </div>
   );
 }

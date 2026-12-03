@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authFetch } from "@/components/auth/authFetch";
+import { track } from "@/lib/events/track";
+import { isTestSlug } from "@/lib/tests";
 
 // 유료 쪽 결제 버튼(대표님 2026-11-30): 주문서(/checkout) 없이 누르면 바로 카카오페이 결제창.
 // 카카오페이 노란 바탕(#FFEB00) + 검정 글자 + 카카오페이 표시(쏘웰라 결제 버튼과 같은 모양, 2026-11-18 대표님 지정).
@@ -16,12 +18,16 @@ export function KakaoPayMark() {
   );
 }
 
-export default function KakaoPayButton({ id, page, label }: { id: string; page: number; label: string }) {
+export default function KakaoPayButton({ id, page, label, pageKey = "", test = "" }: { id: string; page: number; label: string; pageKey?: string; test?: string }) {
   const router = useRouter();
   const [state, setState] = useState<"idle" | "wait" | "fail">("idle");
   const [msg, setMsg] = useState("");
 
+  // 이벤트 기록(개발 요청서 ②): 결제 버튼 누름 · 카카오페이 결제창으로 넘어감(= 결제 화면) · 결제창을 열지 못함
+  const ev = (name: "paywall_click" | "checkout_view" | "pay_fail", props: Record<string, string>) =>
+    track(name, props, { test: isTestSlug(test) ? test : null, paid: false, resultId: id });
   async function pay() {
+    ev("paywall_click", { page_key: pageKey });
     setState("wait");
     setMsg("");
     try {
@@ -35,11 +41,14 @@ export default function KakaoPayButton({ id, page, label }: { id: string; page: 
       if (j.next) return router.replace(j.next); // 이미 결제된 결과
       if (!r.ok || typeof j.redirect !== "string") {
         setMsg(j.error || "카카오페이 결제창을 열지 못했어요. 다시 눌러 주세요.");
+        ev("pay_fail", { reason: `ready_${r.status}` });
         return setState("fail");
       }
+      ev("checkout_view", { page_key: pageKey });
       window.location.href = j.redirect; // 카카오페이 결제창(휴대폰은 모바일 화면, 컴퓨터는 PC 화면)
     } catch {
       setMsg("잠시 연결이 끊겼어요. 다시 눌러 주세요.");
+      ev("pay_fail", { reason: "network" });
       setState("fail");
     }
   }

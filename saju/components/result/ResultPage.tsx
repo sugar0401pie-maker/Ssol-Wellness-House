@@ -18,6 +18,7 @@ import { unlockedBody } from "./pageBody";
 import { Suspense } from "react";
 import XPurchase from "./XPurchase";
 import { Md } from "./Md";
+import TrackView from "@/components/events/TrackView";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -92,6 +93,8 @@ export default async function ResultPage({ id, n, opened }: { id: string; n: num
           button="카카오페이로 결제하고 바로 이어서 읽기"
           id={id}
           page={n}
+          pageKey={key}
+          test={r.slug}
         />
       </>
     );
@@ -101,6 +104,18 @@ export default async function ResultPage({ id, n, opened }: { id: string; n: num
     <>
       <PageHead n={n} total={total} access={def.access ?? (n <= freePages ? "무료" : "유료")} />
       <main className="pg">
+        {/* 이벤트 기록(개발 요청서 ②): 쪽마다 한 번 · 마지막 쪽 · 결제 상자. 고민 글·생년월일은 넣지 않고 세부 코드·답 유형만. */}
+        <TrackView
+          name="result_page_view"
+          props={{ page_key: key, page_no: n, sub: String(r.page?.worryParse?.subId ?? ""), answer_type: String(r.page?.route?.answer ?? "") }}
+          test={r.slug}
+          paid={r.paid === true}
+          resultId={id}
+          once={`rpv_${id}_${n}_${r.paid === true ? 1 : 0}`}
+          resultStart={n === 1}
+        />
+        {isLast && <TrackView name="result_complete" test={r.slug} paid={r.paid === true} resultId={id} once={`rdone_${id}_${r.paid === true ? 1 : 0}`} />}
+        {!unlocked && <TrackView name="paywall_view" props={{ page_key: key }} test={r.slug} paid={false} resultId={id} once={`pw_${id}_${n}`} />}
         <h2>
           <Md text={title} />
         </h2>
@@ -124,6 +139,7 @@ export default async function ResultPage({ id, n, opened }: { id: string; n: num
           <ShareBar
             id={id}
             n={n}
+            ev={{ page_key: key, paid: r.paid === true, test: r.slug }}
             save={ui.save?.button ?? ""}
             kakao={{
               url: `${SITE}/`, // 공유받은 사람은 바로 종합사주 첫 화면으로(대표님 2026-12-02)

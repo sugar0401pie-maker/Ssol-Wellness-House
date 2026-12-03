@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { firstTime, secSinceResultStart, track } from "@/lib/events/track";
 
 // X 전환: 유료 리포트 결제(대표님 2026-12-03, 이벤트 tw-rlp5b-rlp5c). 카카오페이 승인이 서버에서 확인된 바로 그 순간에만
 // 결제 완료 화면이 결과 주소에 주문 번호(xp)·금액(xa)을 붙여 보낸다(app/checkout/[id]/success) — 새로고침·마스터 무료 열람에는 안 붙음.
@@ -30,6 +31,12 @@ export default function XPurchase() {
       } catch {}
     };
     send(0);
+    // 이벤트 기록(개발 요청서 ②): 결제 완료 — 금액과 결과 1쪽을 본 뒤 몇 초 걸렸는지(같은 주문은 한 번)
+    if (firstTime(`pay_success_${orderId}`)) {
+      const rid = window.location.pathname.split("/")[2] ?? "";
+      const sec = secSinceResultStart(rid);
+      track("pay_success", { price: amount > 0 ? amount : 0, ...(sec !== null ? { sec_from_result: sec } : {}) }, { paid: true, resultId: rid });
+    }
     const u = new URL(window.location.href);
     u.searchParams.delete("xp");
     u.searchParams.delete("xa");

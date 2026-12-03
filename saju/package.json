@@ -9,7 +9,7 @@
     "build": "next build",
     "start": "next start --port 3200",
     "lint": "eslint",
-    "test": "node --test lib/*.test.ts lib/admin/*.test.ts",
+    "test": "node --test lib/*.test.ts lib/admin/*.test.ts lib/events/*.test.ts",
     "test:engine": "cd engine/03_코드 && node test_core.mjs && node test_safety.mjs && node test_saju.mjs && node test_worry.mjs && node test_v1160.mjs"
   },
   "dependencies": {

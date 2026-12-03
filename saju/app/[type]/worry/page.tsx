@@ -26,6 +26,7 @@ export default async function WorryPage({ params }: { params: Promise<{ type: st
         rotate_seconds: w.rotate_seconds,
         short: c.tests[name].short,
         examples: WORRY_EXAMPLES[slug] ?? w.examples?.[name]?.A ?? [],
+        example_variant: WORRY_EXAMPLES[slug] ? "site" : "A", // 이벤트 기록용: 사이트가 정한 예시인지, 엔진 A안인지
       }}
     />
     </>

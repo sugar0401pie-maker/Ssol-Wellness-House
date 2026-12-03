@@ -7,6 +7,7 @@ import { SAL_INTRO_PAGES } from "@/lib/salIntroPages";
 import { salIntroSentence } from "@/lib/salIntro";
 import { aboutSalArt } from "@/lib/pageArt";
 import StepArt from "@/components/flow/StepArt";
+import TrackView from "@/components/events/TrackView";
 
 // /about-sal/1 → /2 — 살 소개(설계 패키지 v1.18.0 문구, 대표님 2026-11-30: 3장 내용을 2장 밑에 붙여 2장으로). 장마다 자기 주소.
 // ?next= 다 읽고 돌아갈 곳(생년월일 입력 또는 결과 1쪽), ?test= 마지막 장 '{테스트}에서 중점적으로 보는 것'에 쓸 테스트(없으면 next 주소로 짐작).
@@ -42,6 +43,7 @@ export default async function AboutSalStep({
 
   return (
     <>
+      <TrackView name="about_sal_view" props={{ step: n }} test={slug} once={`about_sal_${slug}_${n}`} />
       <StepArt src={aboutSalArt(n)} />
       <div className="pg">
         <h2>{page.title.replace("{test}", name)}</h2>

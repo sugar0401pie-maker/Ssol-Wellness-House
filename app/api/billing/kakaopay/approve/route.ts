@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { getUserIdFromAuthHeader } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { checkAccessCode } from "@/lib/security/accessCode";
@@ -6,6 +6,8 @@ import { sendEmail } from "@/lib/email/resend";
 import { kakaopayApprove } from "@/lib/billing/kakaopay";
 import { computeExpiryFor } from "@/lib/billing/expiry";
 import { PLAN_LABELS, isPlanId } from "@/lib/billing/pricing";
+import { isValidTwclid } from "@/lib/ads/xConversion";
+import { sendXConversion } from "@/lib/ads/xServer";
 
 // 2026-11-18: 카카오페이 결제창에서 결제가 끝나면 /pricing/kakaopay/<주문번호>?pg_token=... 으로 돌아오고, 그 화면이 이 API를 부른다.
 // 브라우저가 넘긴 값만 믿지 않고: ① 이 로그인 사용자의 카카오페이 pending 주문인지 ② 카카오페이 서버 승인 ③ 승인 응답의 주문·사용자·거래·금액이
@@ -19,7 +21,7 @@ export async function POST(req: NextRequest) {
   const userId = await getUserIdFromAuthHeader(req.headers.get("authorization"));
   if (!userId) return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
 
-  let body: { orderId?: unknown; pgToken?: unknown };
+  let body: { orderId?: unknown; pgToken?: unknown; twclid?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -64,6 +66,10 @@ export async function POST(req: NextRequest) {
     text: [`이용권 결제가 실제로 완료됐어요 (카카오페이 자동 확인됨).`, ``, `이용권: ${PLAN_LABELS[plan]} (${result.total.toLocaleString()}원)`, `이메일: ${authUser?.user?.email ?? "-"}`, `만료일: ${expiresAt.toISOString().slice(0, 10)}`].join("\n"),
   });
   if (!sent.ok) console.warn("결제 완료 알림 이메일 발송 실패:", sent.reason);
+
+  // 2026-12-03 X 광고 구매 전환(서버 쪽): X 광고를 눌러 들어온 사람(클릭 번호가 있는 경우)만, 확인된 금액·주문 번호로. 응답 뒤에 보내 결제를 늦추지 않는다.
+  const twclid = body.twclid;
+  if (isValidTwclid(twclid)) after(() => sendXConversion({ kind: "purchase", twclid, conversionId: orderId, value: result.total }));
 
   // orderId·amount(2026-11-24): 결제 완료 화면이 구글 광고 전환(실제 결제 금액·주문 번호)을 한 번 보낸다.
   return NextResponse.json({ ok: true, expiresAt: expiresAt.toISOString(), plan, orderId, amount: result.total });

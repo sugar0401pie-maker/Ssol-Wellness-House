@@ -183,7 +183,7 @@ async function handlePOST(req: Request) {
     case "comment_status": {
       const st = b.status as Status;
       if (!id || !["public", "held", "hidden", "deleted"].includes(st)) return bad("잘못된 요청이에요.");
-      const { data: c } = await a.from("community_comments").update({ status: st }).eq("id", id).select("post_id").maybeSingle();
+      const { data: c } = await a.from("community_comments").update({ status: st, updated_at: new Date().toISOString() }).eq("id", id).select("post_id").maybeSingle();
       if (c) await recountComments(c.post_id as string);
       await a.from("community_flags").update({ status: st === "public" ? "kept" : st, handled_by: admin.userId, handled_at: new Date().toISOString() }).eq("target_id", id).eq("status", "open");
       return done();

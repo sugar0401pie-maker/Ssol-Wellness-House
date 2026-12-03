@@ -1,8 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import SiteFooter from "@/components/SiteFooter";
-import HomeIntro from "@/components/about/HomeIntro";
-import { lanternPeriod } from "@/lib/lantern/config";
+import { MAIN_SITE_ABOUT_URL } from "@/lib/seo/paths";
 
 // 쏠마을 화면 틀(로그인 없이 공개). 고민 타파 공개 게시판과 같은 밤하늘 분위기.
 // "쏘웰라 AI와 이야기하기"는 채팅(/chat)으로 바로(대표님 2026-12-02) — 로그인 전이면 채팅 주소에서 로그인 화면이 뜨고, 로그인하면 그 자리에서 채팅.
@@ -21,9 +20,13 @@ export default function CommunityShell({ children }: { children: React.ReactNode
         </header>
         {children}
         <div className="px-5 pb-8">
+          {/* 2026-12-03(요청문 v1.1 4-1): 모든 쏠마을 페이지에 똑같이 붙던 "쏘웰라 AI 알아보기"(소개·FAQ)를 빼고 한 줄 + 링크만 —
+              글 페이지가 글 내용보다 공통 소개가 길어 검색엔진이 비슷한 페이지로 볼 수 있어서. 사업자 정보(SiteFooter)는 그대로. */}
+          <p className="mt-6 text-center text-[12px] leading-5 text-night-dim">
+            쏘웰라 AI는 쏠 웰니스 하우스의 AI 심리상담 서비스예요.{" "}
+            <a href={MAIN_SITE_ABOUT_URL} className="underline">쏘웰라 AI 자세한 소개 보기</a>
+          </p>
           <SiteFooter />
-          {/* 대표님 12-02: 첫 화면처럼 맨 아래에 접힌 "쏘웰라 AI 알아보기"(소개·자주 묻는 질문, 검색엔진도 글자로 읽음) */}
-          <HomeIntro lanternEnd={lanternPeriod(process.env as { SW_LANTERN_START?: string; SW_LANTERN_END?: string }).end} />
         </div>
       </div>
     </div>

@@ -1,27 +1,30 @@
-# 운영(production) 배포가 성공한 뒤에만 바뀐 페이지를 IndexNow(Bing·네이버 등)에 알립니다.
-# 프리뷰 배포에서는 실행되지 않고, 실패해도 배포에 영향이 없습니다(스크립트는 항상 종료 코드 0).
-# INDEXNOW_KEY(Secret)·SITE_URL(Variable)을 저장소 설정에 등록하면 그 값을 쓰고, 없으면 아래 기본값을 씁니다(키는 /7ce312c4077776e12efcfc8288580b9e.txt 로 공개되는 값입니다).
+# 바뀐 주소만 IndexNow(Bing·네이버 등)에 알립니다(요청문 v1.1, 2026-12-03).
+# - 운영 배포가 성공한 직후 한 번, 그리고 10분마다 한 번 앱의 /api/seo/indexnow를 부릅니다.
+# - 무엇을 보낼지는 앱 서버가 정합니다: 지난번에 보낸 lastmod와 달라진 주소·새 주소·사라진 주소만(바뀐 게 없으면 보내지 않음).
+#   그래서 쏠마을 글·댓글은 몇 분 모아서, 예약 글·고민우체국 새 편은 공개 시각 뒤 다음 차례에 알려집니다.
+# - 실패해도 배포에는 영향이 없습니다.
 name: IndexNow
 
 on:
   deployment_status:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   indexnow:
-    if: github.event.deployment_status.state == 'success' && startsWith(github.event.deployment.environment, 'Production')
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && startsWith(github.event.deployment.environment, 'Production'))
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Submit changed pages to IndexNow
+      - name: Notify changed pages
         continue-on-error: true
-        run: node scripts/indexnow.mjs
+        run: |
+          echo "IndexNow 결과:"
+          curl -sS -m 90 -X POST "${SITE_URL:-https://app.ssolwellnesshouse.com}/api/seo/indexnow" || true
+          echo
         env:
-          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY || '7ce312c4077776e12efcfc8288580b9e' }}
-          SITE_URL: ${{ vars.SITE_URL || 'https://app.ssolwellnesshouse.com' }}
+          SITE_URL: ${{ vars.SITE_URL }}

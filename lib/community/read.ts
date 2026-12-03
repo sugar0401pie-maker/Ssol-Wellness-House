@@ -177,9 +177,3 @@ export async function getPost(n: number): Promise<PostDetail | null> {
   };
 }
 
-// 사이트맵: 공개 글 중 위기 표시가 없는 것만(위기 글은 검색 제외, 대표님 11-30)
-export async function sitemapPosts(): Promise<{ n: number; updatedAt: string }[]> {
-  const { data, error } = await db().from("community_posts").select("n, updated_at").eq("status", "public").is("safety_flag", null).lte("created_at", new Date().toISOString()).order("n", { ascending: false }).limit(5000);
-  if (error) return [];
-  return (data ?? []).map((r) => ({ n: r.n as number, updatedAt: r.updated_at as string }));
-}

@@ -8,6 +8,7 @@ import LinkedText from "@/components/community/LinkedText";
 import SajuBanner from "@/components/community/SajuBanner";
 import SlimBanners from "@/components/community/SlimBanners";
 import AdminEditLink from "@/components/community/AdminEditLink";
+import PostofficeCards from "@/components/community/PostofficeCards";
 import { getPost } from "@/lib/community/read";
 import { HEADS, displayTopicLabel, displayTopicOf } from "@/lib/community/topics";
 import { kstDate } from "@/lib/community/rules";
@@ -88,6 +89,8 @@ export default async function CommunityPostPage({ params }: { params: Params }) 
         <SajuBanner topic={post.topic} />
       </PostInteractive>
       <AdminEditLink n={post.n} />
+      {/* 2026-12-03(요청문 v1.1 4-2): 댓글 아래·이전글 위에 닮은 고민우체국 편지(공개 글만) */}
+      {isPublic && <PostofficeCards tags={post.tags} topic={post.topic} head={post.head} />}
 
       <nav aria-label="이전글 다음글" className="mt-6 border-t border-night-line px-5 py-3 text-[13px]">
         {post.next && (

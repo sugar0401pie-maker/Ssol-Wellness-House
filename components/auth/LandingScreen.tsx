@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import SiteFooter from "@/components/SiteFooter";
 
@@ -110,6 +111,11 @@ export default function LandingScreen({ onStart, extra }: { onStart: () => void;
         >
           계정이 없으신가요? <span className="text-navy underline underline-offset-2">회원가입하기</span>
         </button>
+
+        {/* 2026-12-03(요청문 v1.1 5장): 로그인 전 첫 화면에서도 쏠마을로 — 로그인 없이 볼 수 있는 일상고민 나눔 커뮤니티 */}
+        <Link href="/community" className="mt-3 block w-full text-center text-[13px] text-muted">
+          <span className="underline underline-offset-2">쏠마을 커뮤니티</span>에서 다른 사람들의 일상 고민 보기
+        </Link>
 
         <SiteFooter />
         {/* 2026-11-30 대표님: 주소·연락처 바로 밑에 "쏘웰라 AI 알아보기"(같은 글꼴·크기, 눌러야 펼쳐짐) */}

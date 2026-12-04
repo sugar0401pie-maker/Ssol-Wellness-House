@@ -4,7 +4,7 @@ import { Md } from "./Md";
 import { Weave, Pillars, ElementBars, Calendar, SalCard, type Card, type ElStyle } from "./parts";
 
 const EL_STYLE: Record<string, ElStyle> = { 종합사주: "h", 연애운: "vbar-love", 직장운: "line-work", 재물운: "vbar-money" };
-import { MOCK, frontText, challengeCopy, salMeaningData, type UiCopy } from "./copy";
+import { MOCK, frontText, challengeCopy, salMeaningData, salGroups, type UiCopy } from "./copy";
 import { fill } from "@/lib/text";
 import { sowellaChallengeUrl, sowellaLanternUrl } from "@/lib/challenge";
 import { BANNER_FILE, TEST_SLUGS, slugOf, testName, type TestName, flowPath } from "@/lib/tests";
@@ -260,6 +260,21 @@ export function P3b({ c }: { c: Ctx }) {
 }
 
 /* ---------------- 5쪽: 살로 본 ○○ 가치관(p3c) ---------------- */
+type SalLine = { sal?: string; salName: string; easy: string; text: string };
+function groupSalLines(lines: SalLine[]): [string, SalLine[]][] {
+  const groups = salGroups();
+  const nameOf = (l: SalLine) => str(l.sal) || str(l.salName).replace(/살$/, "");
+  const used = new Set<SalLine>();
+  const out: [string, SalLine[]][] = [];
+  for (const [g, names] of Object.entries(groups)) {
+    const xs = lines.filter((l) => !used.has(l) && (names.includes(nameOf(l)) || names.includes(str(l.salName))));
+    xs.forEach((l) => used.add(l));
+    if (xs.length) out.push([g, xs]);
+  }
+  const rest = lines.filter((l) => !used.has(l));
+  if (rest.length) out.push(["그 밖에", rest]);
+  return out;
+}
 export function P3c({ c }: { c: Ctx }) {
   const v = c.page.values ?? {};
   return (
@@ -282,14 +297,22 @@ export function P3c({ c }: { c: Ctx }) {
       {isProse(c, "p3c") && arr<string>(v.prose).length > 1 ? (
         <Paras list={arr<string>(v.prose).slice(1)} />
       ) : (
-      <ul>
-        {arr<{ salName: string; easy: string; text: string }>(v.salLines).map((l, i) => (
-          <li key={i}>
-            {/* 살 이름을 주어로 맨 앞에(대표님 2026-11-30) */}
-            <b>{withTopic(l.salName)}</b> {l.text.replace("‘너무 느긋하다’", "‘너무 낙관적이다’") /* 예전 결과의 태극귀인 문장(엔진은 2026-11-30에 고침) */} ({l.easy})
-          </li>
-        ))}
-      </ul>
+        // 살 줄을 요약 상자와 같은 묶음(사람 사이에서 · 일을 해낼 때 · 변화와 기회 앞에서)으로 나눠 소제목 아래에(대표님 2026-12-04).
+        // 묶음에 없는 살은 마지막 '그 밖에'로 — 빠뜨리지 않는다.
+        groupSalLines(arr<SalLine>(v.salLines)).map(([g, lines]) => (
+          <div key={g}>
+            <h3>{g}</h3>
+            <ul>
+              {lines.map((l, i) => (
+                <li key={i}>
+                  {/* 살 이름을 주어로 맨 앞에(대표님 2026-11-30) */}
+                  <b>{withTopic(l.salName)}</b> {l.text.replace("‘너무 느긋하다’", "‘너무 낙관적이다’") /* 예전 결과의 태극귀인 문장(엔진은 2026-11-30에 고침) */}
+                  {str(l.easy).trim() && ` (${str(l.easy).trim()})`}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
       )}
     </>
   );

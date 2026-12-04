@@ -26,6 +26,8 @@ export const feedManifest = (): Record<string, { file: string }[]> =>
   JSON.parse(readFileSync(path.join(process.cwd(), "public", "feed", "manifest.json"), "utf8"));
 export const frontText = () => readData<Json>("front_text.json");
 export const salMeaningData = () => readData<{ 살: string; 쉬운_이름: string }[]>("sal_meaning.json");
+/** 살 묶음(엔진 trait_text.json value.sal_groups): 5쪽 요약 상자와 같은 세 묶음 — 사람 사이에서 · 일을 해낼 때 · 변화와 기회 앞에서. */
+export const salGroups = (): Record<string, string[]> => (readData<Json>("trait_text.json").value?.sal_groups ?? {}) as Record<string, string[]>;
 export const challengeCopy = () => (readData<Json>("challenge.json").copy ?? {}) as Json;
 
 export const MOCK = {

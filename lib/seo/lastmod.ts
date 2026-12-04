@@ -7,14 +7,14 @@
 // (배포 서버에는 git 기록이 없어 그때그때 계산할 수 없다. 화면 문구와 상관없는 코드만 바꿨다면 날짜를 그대로 둬도 된다 — 그때는 files에서 빼거나 날짜를 올리면 된다.)
 export const PAGE_UPDATED: Record<string, { date: string; files: string[] }> = {
   "/": { date: "2026-12-03", files: ["components/about/HomeIntro.tsx", "lib/seo/siteCopy.ts", "components/auth/LandingScreen.tsx"] },
-  "/signup": { date: "2026-12-02", files: ["components/auth/LoginScreen.tsx"] },
-  "/legal": { date: "2026-12-03", files: ["app/legal/page.tsx"] },
-  "/about/challenge": { date: "2026-12-02", files: ["lib/about/features.ts", "components/about/FeatureAboutPage.tsx"] },
-  "/about/lantern": { date: "2026-12-02", files: ["lib/about/features.ts", "components/about/FeatureAboutPage.tsx"] },
-  "/about/soundbath": { date: "2026-12-02", files: ["lib/about/features.ts", "components/about/FeatureAboutPage.tsx"] },
+  "/signup": { date: "2026-12-04", files: ["components/auth/LoginScreen.tsx", "app/signup/page.tsx"] },
+  "/legal": { date: "2026-12-04", files: ["app/legal/page.tsx"] },
+  "/about/challenge": { date: "2026-12-04", files: ["lib/about/features.ts", "components/about/FeatureAboutPage.tsx"] },
+  "/about/lantern": { date: "2026-12-04", files: ["lib/about/features.ts", "components/about/FeatureAboutPage.tsx"] },
+  "/about/soundbath": { date: "2026-12-04", files: ["lib/about/features.ts", "components/about/FeatureAboutPage.tsx"] },
   // 고민 타파·쏠마을 목록 화면 자체의 문구. 실제 lastmod는 여기에 글 목록이 바뀐 시각을 더해 정한다.
-  "/board": { date: "2026-12-03", files: ["components/board/BoardView.tsx", "app/board/page.tsx"] },
-  "/community": { date: "2026-12-03", files: ["lib/community/copy.ts", "app/community/page.tsx"] },
+  "/board": { date: "2026-12-04", files: ["components/board/BoardView.tsx", "app/board/page.tsx"] },
+  "/community": { date: "2026-12-04", files: ["lib/community/copy.ts", "app/community/page.tsx"] },
   // 고민우체국 1~10화 원고 파일(편지 페이지 lastmod의 바닥값)
   postoffice: { date: "2026-12-02", files: ["lib/board/postofficeEpisodes.ts"] },
 };

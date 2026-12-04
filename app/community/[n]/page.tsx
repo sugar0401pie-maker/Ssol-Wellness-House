@@ -1,3 +1,4 @@
+import { postMetaDescription, postMetaTitle } from "@/lib/community/postMeta";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,8 +25,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const post = n ? await getPost(n) : null;
   if (!post) return { title: "쏠마을 - 쏘웰라 AI", robots: { index: false } };
   if (post.status !== "public") return { title: "쏠마을 - 쏘웰라 AI", robots: { index: false, follow: false } };
-  const title = `${post.title} | 쏠마을 - 쏘웰라 AI`;
-  const description = post.body.replace(/\s+/g, " ").slice(0, 80);
+  const title = postMetaTitle(post.title);
+  const description = postMetaDescription({ body: post.body, head: post.head, topic: post.topic, notice: post.notice });
   return {
     title,
     description,

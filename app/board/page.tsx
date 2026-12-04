@@ -9,11 +9,14 @@ import { SHARE_IMAGE } from "@/lib/seo/paths";
 // 앱 안 고민 타파(/worry)와 같은 화면(BoardView)이고, 글자 구름은 "많이 찾는 순" 점수로 보인다. 30분마다 새로 만든다.
 export const revalidate = 1800;
 
+const BOARD_TITLE = "고민 타파 | 재회·썸·이직·퇴사 고민 한눈에 - 쏘웰라 AI";
+const BOARD_DESCRIPTION = "재회할까, 이직할까, 카톡 답장은 왜 안 올까? 많이 찾는 고민을 한눈에 보고, 한 줄로 정리한 생각거리와 고민우체국 연재까지 읽어 보세요. 더 깊은 얘기는 쏘웰라 AI와 3일 무료로.";
 export const metadata: Metadata = {
-  title: "고민 타파 | 쏠 웰니스 하우스",
-  description: "재회, 썸, 이직, 퇴사, 카톡 답장… 많이 찾는 고민을 한눈에 보고, 먼저 한 줄로 정리한 생각거리와 고민우체국 연재를 읽어 보세요.",
+  // 2026-12-04 대표님(Bing 권고 대응 문구표 v1.1)
+  title: BOARD_TITLE,
+  description: BOARD_DESCRIPTION,
   alternates: { canonical: "/board" },
-  openGraph: { title: "고민 타파 | 쏠 웰니스 하우스", description: "많이 찾는 고민과 고민우체국 연재", images: [SHARE_IMAGE] },
+  openGraph: { title: BOARD_TITLE, description: BOARD_DESCRIPTION, images: [SHARE_IMAGE] },
 };
 
 export default async function PublicBoard() {

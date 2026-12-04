@@ -1,12 +1,19 @@
 import Link from "next/link";
 import SiteFooter from "@/components/SiteFooter";
+import { shareMetadata } from "@/lib/seo/share";
 
 // 2026-09-25 owner 요청: quiz.ssolwellnesshouse.com/legal에 있는 이용약관·개인정보처리방침·
 // 민감정보 처리방침을 이 앱에도 그대로 등록한다("동일한 사업자"이므로 원문을 그대로 옮김,
 // 임의로 요약·수정하지 않았다). 회원가입 화면의 동의 체크박스도 이 페이지로 연결한다.
 // 세 섹션 모두 한 페이지에 두고 #terms/#privacy/#sensitive 앵커로 바로 이동할 수 있게 했다.
+// 2026-12-04 대표님(Bing 권고 대응): 홈 설명을 물려받던 것을 이 페이지만의 문구로. 대화 삭제는 마이페이지가 아니라
+// 채팅의 '지난 대화'에서 하므로(그것도 목록에서만 지움) 마이페이지에서 할 수 있는 AI 학습 활용 거부만 적는다.
+const LEGAL_TITLE = "약관 및 정책 | 쏘웰라 AI - 쏠 웰니스 하우스";
+const LEGAL_DESCRIPTION = "쏘웰라 AI 이용약관·개인정보처리방침·민감정보 처리방침을 안내해요. AI 학습 활용은 마이페이지에서 언제든 거부할 수 있고, 쏘웰라는 의료적 진단이나 심리 치료를 대신하지 않아요.";
 export const metadata = {
-  title: "약관 및 정책 | 쏠 웰니스 하우스",
+  title: LEGAL_TITLE,
+  description: LEGAL_DESCRIPTION,
+  ...shareMetadata("friends", { title: LEGAL_TITLE, description: LEGAL_DESCRIPTION }),
 };
 
 function P({ children }: { children: React.ReactNode }) {

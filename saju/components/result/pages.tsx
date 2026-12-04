@@ -247,16 +247,28 @@ export function P3b({ c }: { c: Ctx }) {
         <Paras list={arr<string>(v.prose).slice(0, 1)} />
       ) : (
       <ul>
-        {arr<{ label: string; text: string }>(v.lines).map((l, i) => (
-          <li key={i}>
-            <b>{l.text}</b>
-            {str(l.label).trim() && ` (${str(l.label).trim()})` /* 다섯 기운이 고른 사람은 이름표가 비어 있다 — 빈 괄호를 보이지 않게(대표님 2026-12-04) */}
-          </li>
-        ))}
+        {arr<{ label: string; text: string }>(v.lines).map((l, i) => {
+          const { text, tag } = valueLine(l);
+          return (
+            <li key={i}>
+              <b>{text}</b>
+              {tag && ` (${tag})` /* 다섯 기운이 고른 사람은 이름표가 비어 있다 — 빈 괄호를 보이지 않게(대표님 2026-12-04) */}
+            </li>
+          );
+        })}
       </ul>
       )}
     </>
   );
+}
+
+/** 4쪽 '한눈에 보기' 아래 줄(대표님 2026-12-04): '사람을 대할 때, 겉으로는(월주의 글자, 정인)' 같은 이름표는
+ *  상황을 문장 앞으로 빼고('사람을 대할 때, 처음 만난…') 괄호에는 용어(정인)만. 겉 · 속(월주 · 일주)의 뜻은 아래 용어 상자에서 푼다. */
+function valueLine(l: { label: string; text: string }): { text: string; tag: string } {
+  const label = str(l.label).trim();
+  const m = label.match(/^(.+?),\s*(?:겉|속)으로는\s*\((?:연주|월주|일주|시주)의 글자,\s*(.+)\)$/);
+  if (m) return { text: `${m[1]}, ${str(l.text)}`, tag: m[2].trim() };
+  return { text: str(l.text), tag: label };
 }
 
 /* ---------------- 5쪽: 살로 본 ○○ 가치관(p3c) ---------------- */
@@ -852,7 +864,6 @@ export function P9({ c }: { c: Ctx }) {
   const cc = challengeCopy();
   const ch = c.page.challenge ?? {};
   const days = arr<any>(ch.days);
-  const g = c.ui.glossary ?? {};
   const moneyTypes = arr<string>(ch.moneyTypes);
   // 엔진 v1.20.1: 테스트별 첫 문장(lead_*_by_test)이 있으면 그것, 없으면 예전 문장
   const leadMoney = str((cc as any).lead_money_by_test?.[c.test]) || str(cc.lead_money);
@@ -903,18 +914,7 @@ export function P9({ c }: { c: Ctx }) {
           {cc.cta_note && <p className="cnote">{cc.cta_note}</p>}
         </div>
       )}
-      {arr<string>(g.lines).length > 0 && (
-        <details className="gloss" open={g.collapsed === false}>
-          <summary>
-            {g.title} <small>{MOCK.glossOpen}</small>
-          </summary>
-          <ul>
-            {arr<string>(g.lines).map((l, i) => (
-              <li key={i}>{l}</li>
-            ))}
-          </ul>
-        </details>
-      )}
+      {/* 예전 용어 상자는 쪽마다 붙는 용어 상자(TermBox)로 옮김(대표님 2026-12-04) */}
     </>
   );
 }

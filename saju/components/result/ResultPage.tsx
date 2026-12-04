@@ -19,6 +19,7 @@ import { Suspense } from "react";
 import XPurchase from "./XPurchase";
 import { Md } from "./Md";
 import TrackView from "@/components/events/TrackView";
+import TermBox from "./TermBox";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -131,6 +132,8 @@ export default async function ResultPage({ id, n, opened }: { id: string; n: num
           </div>
         )}
         {body}
+        {/* 용어 상자: 이 쪽에 나온 용어만(결제 전 유료 쪽은 예시 글뿐이라 넣지 않음) */}
+        {unlocked && <TermBox body={body} extra={key === "p3b" ? ((r.page?.values?.lines ?? []) as { label?: string }[]).map((l) => l.label ?? "").join("\n") : ""} />}
         <Suspense fallback={null}>
           <XPurchase />
         </Suspense>

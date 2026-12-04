@@ -309,20 +309,75 @@ function DashboardView({ dash, err, reload }: { dash: Dashboard | null; err: str
 
       {s.recent.length > 0 && (
         <section className="rounded-2xl border border-line bg-white p-4">
-          <h2 className="mb-3 text-[14px] font-medium text-slate-700">최근 경고 대화</h2>
+          <h2 className="text-[14px] font-medium text-slate-700">최근 경고 대화</h2>
+          <p className="mb-2 mt-1 text-[12px] text-slate-400">누르면 경고가 붙은 말 앞뒤 대화가 보여요(안전 확인 목적, 열람 기록에 남아요).</p>
           <ul className="divide-y divide-line">
-            {s.recent.map((r) => (
-              <li key={r.sessionId} className="flex flex-wrap items-center gap-2 py-2 text-[13px]">
-                <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${r.level === "urgent" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>{r.level === "urgent" ? "URGENT" : "WATCH"}</span>
-                <span className="text-slate-700">{r.email || r.userId.slice(0, 8)}</span>
-                <span className="text-slate-400">{new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", dateStyle: "short", timeStyle: "short" }).format(new Date(r.startedAt))}</span>
-                <span className="text-[12px] text-slate-500">{r.reasons.join(" · ")}</span>
-              </li>
-            ))}
+            {s.recent.map((r) => <AlertRow key={r.sessionId} r={r} />)}
           </ul>
         </section>
       )}
     </div>
+  );
+}
+
+// 최근 경고 대화 한 줄 — 누르면 경고가 붙은 메시지 앞뒤를 펼친다(대표님 2026-12-04). 열 때마다 서버가 열람 기록을 남긴다.
+type AlertItem = { idx: number; role: string; content: string; at: string; level: "urgent" | "watch" | null };
+type AlertView = { deleted: boolean; total: number; whole: boolean; segments: { from: number; to: number; items: AlertItem[] }[] };
+const kst = (iso: string) => new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", dateStyle: "short", timeStyle: "short" }).format(new Date(iso));
+function AlertRow({ r }: { r: { sessionId: string; userId: string; email: string; level: "urgent" | "watch"; reasons: string[]; startedAt: string } }) {
+  const [open, setOpen] = useState(false);
+  const [view, setView] = useState<AlertView | null>(null);
+  const [err, setErr] = useState("");
+  const toggle = async () => {
+    if (open) { setOpen(false); return; }
+    setOpen(true);
+    if (view) return;
+    setErr("");
+    const res = await api(`/api/admin/alert-session?id=${r.sessionId}`);
+    const b = await res.json().catch(() => ({}));
+    if (res.status === 401) { setErr("관리자 암호를 다시 입력해 주세요(새로 고침)."); return; }
+    if (!res.ok) { setErr((b as { error?: string }).error ?? "불러오지 못했어요."); return; }
+    setView(b as AlertView);
+  };
+  return (
+    <li className="py-2 text-[13px]">
+      <button type="button" onClick={toggle} aria-expanded={open} className="flex w-full flex-wrap items-center gap-2 text-left">
+        <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${r.level === "urgent" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>{r.level === "urgent" ? "URGENT" : "WATCH"}</span>
+        <span className="text-slate-700">{r.email || r.userId.slice(0, 8)}</span>
+        <span className="text-slate-400">{kst(r.startedAt)}</span>
+        <span className="text-[12px] text-slate-500">{r.reasons.join(" · ")}</span>
+        <span className="ml-auto text-[12px] text-navy">{open ? "접기 ▲" : "대화 보기 ▼"}</span>
+      </button>
+      {open && (
+        <div className="mt-2 rounded-xl bg-slate-50 p-3">
+          {err && <p className="text-[12.5px] text-red-600">{err}</p>}
+          {!err && !view && <p className="text-[12.5px] text-slate-500">불러오는 중…</p>}
+          {view && (
+            <>
+              <p className="mb-2 text-[11.5px] text-slate-400">
+                전체 {view.total}개 메시지 중 {view.whole ? "끝부분" : "경고가 붙은 말 앞뒤"}{view.deleted ? " · 이용자가 목록에서 삭제한 대화" : ""}
+              </p>
+              {view.segments.map((seg, si) => (
+                <div key={seg.from}>
+                  {(si > 0 || seg.from > 0) && <p className="my-1.5 text-center text-[11px] text-slate-400">⋯ {si > 0 ? seg.from - view.segments[si - 1].to - 1 : seg.from}개 생략 ⋯</p>}
+                  <ul className="space-y-1.5">
+                    {seg.items.map((m) => (
+                      <li key={m.idx} className={`rounded-lg px-2.5 py-1.5 ${m.level === "urgent" ? "border border-red-300 bg-red-50" : m.level === "watch" ? "border border-amber-300 bg-amber-50" : m.role === "user" ? "bg-white" : "bg-slate-100"}`}>
+                        <p className="text-[11px] text-slate-400">{m.role === "user" ? "이용자" : "쏘웰라"} · {kst(m.at)}{m.level ? ` · ${m.level === "urgent" ? "URGENT" : "WATCH"}` : ""}</p>
+                        <p className="whitespace-pre-wrap text-[13px] leading-5 text-slate-800">{m.content}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              {view.segments.length > 0 && view.segments[view.segments.length - 1].to < view.total - 1 && (
+                <p className="mt-1.5 text-center text-[11px] text-slate-400">⋯ 뒤 {view.total - 1 - view.segments[view.segments.length - 1].to}개 생략 ⋯</p>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </li>
   );
 }
 

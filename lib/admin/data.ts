@@ -145,6 +145,15 @@ export async function loadAccountChats(userId: string, range: Range): Promise<{ 
   return { sessions, messages };
 }
 
+// 대화 하나(관리자 "최근 경고 대화"를 눌렀을 때, 2026-12-04). 이 대화의 메시지 전부 + 명시성 표시.
+export async function loadSessionChat(sessionId: string): Promise<{ session: SessionRow | null; messages: MessageRow[] }> {
+  const { data: session, error } = await db().from("chat_sessions").select(SES_COLS).eq("session_id", sessionId).maybeSingle();
+  if (error) throw new Error(`대화: ${error.message}`);
+  if (!session) return { session: null, messages: [] };
+  const messages = await withExplicit(await pageAll<MessageRow>((a, b) => db().from("chat_messages").select(MSG_COLS).eq("session_id", sessionId).order("created_at").order("message_id").range(a, b)));
+  return { session: session as SessionRow, messages };
+}
+
 export type RootStateRow = { root_id: string; caution_hold: boolean | null; safety2_level: string | null; safety2_at: string | null };
 export async function loadRootStates(userId: string): Promise<RootStateRow[]> {
   const { data, error } = await db().from("sw_user_root_state").select("root_id,caution_hold,safety2_level,safety2_at").eq("user_id", userId);

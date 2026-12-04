@@ -14,12 +14,15 @@ async function api(init?: RequestInit, query = ""): Promise<Response> {
 }
 
 type Flag = { id: string; target_kind: string; target_id: string; post_id: string; source: string; category: string; level: "low" | "mid" | "high" | "crisis"; created_at: string; postN: number | null; postTitle: string; postStatus: string | null; excerpt: string };
-type Draft = { id: string; post_id: string; role: Role; branch_code: string | null; draft_body: string; postN: number | null; postTitle: string; postBody: string; replyTo: string | null };
-type PostRow = { id: string; n: number; head: string; topic: string; title: string; status: string; safety_flag: string | null; author_kind: string; author_ip: string | null; authorCode: string | null; report_count: number; like_count: number; like_adjust: number; comment_count: number; pinned_until: string | null; crowned_at: string | null; crown_locked: boolean; created_at: string };
+type Draft = { id: string; post_id: string; reply_to_comment_id?: string | null; role: Role; branch_code: string | null; draft_body: string; postN: number | null; postTitle: string; postBody: string; replyTo: string | null };
+type PostRow = { id: string; n: number; head: string; topic: string; title: string; status: string; safety_flag: string | null; author_kind: string; author_ip: string | null; authorCode: string | null; report_count: number; like_count: number; like_adjust: number; comment_count: number; pinned_until: string | null; crowned_at: string | null; crown_locked: boolean; is_notice?: boolean; created_at: string };
 type Data = {
   flags: Flag[];
   drafts: Draft[];
   posts: PostRow[];
+  postsTotal: number;
+  postsPage: number;
+  postsPageSize: number;
   bans: { code: string; userId: string; until_at: string | null; reason: string | null }[];
   examples: { id: string; kind: string; role: string | null; body: string; note: string | null; source: string }[];
   metrics: { pending: number; approved: number; edited: number; deleted: number; approvalRate: number | null; editRate: number | null };
@@ -52,6 +55,7 @@ const kstTime = (iso: string) => new Date(iso).toLocaleString("ko-KR", { timeZon
 const box = "rounded-2xl border border-line bg-white p-5";
 const btn = "rounded-lg border border-line px-2.5 py-1 text-[12.5px] text-slate-700";
 const primary = "rounded-lg bg-navy px-3 py-1.5 text-[13px] text-white disabled:opacity-50";
+const sel = "rounded-lg border border-line px-2 py-1 text-[12.5px]";
 const STATUS_KO: Record<string, string> = { public: "공개", held: "보류", hidden: "숨김", deleted: "삭제" };
 const headLabel = (k: string) => HEADS.find((h) => h.key === k)?.label ?? k;
 
@@ -59,8 +63,9 @@ export default function AdminCommunity({ onNeedPassword }: { onNeedPassword: () 
   const [data, setData] = useState<Data | null>(null);
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
-  const [edits, setEdits] = useState<Record<string, string>>({});
+  // 글 목록 필터·쪽(대표님 2026-12-04)
+  const [pf, setPf] = useState({ status: "", from: "", to: "", kind: "", topic: "", head: "", author: "", page: 1 });
+  const setFilter = (k: keyof typeof pf, v: string) => setPf((f) => ({ ...f, [k]: v, page: 1 }));
   const [revealed, setRevealed] = useState<Record<string, string>>({});
   // 글 수정(대표님 12-02: 관리자는 어떤 글이든). 글 화면의 "관리자 수정"은 /admin/community?edit=<번호>로 온다.
   const [editN, setEditN] = useState<number | null>(() => {
@@ -72,12 +77,13 @@ export default function AdminCommunity({ onNeedPassword }: { onNeedPassword: () 
 
   const load = useCallback(async () => {
     setErr("");
-    const res = await api(undefined, statusFilter ? `?status=${statusFilter}` : "");
+    const qs = new URLSearchParams(Object.entries(pf).filter(([k, v]) => v !== "" && !(k === "page" && v === 1)).map(([k, v]) => [k, String(v)])).toString();
+    const res = await api(undefined, qs ? `?${qs}` : "");
     if (res.status === 401) { onNeedPassword(); return; }
     const b = await res.json().catch(() => ({}));
     if (!res.ok) { setErr((b as { error?: string }).error ?? "불러오지 못했어요. 쏠마을 SQL이 실행됐는지 확인해 주세요."); return; }
     setData(b as Data);
-  }, [statusFilter, onNeedPassword]);
+  }, [pf, onNeedPassword]);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- 열 때·필터 바꿀 때 불러오기(표준 데이터 패칭)
   useEffect(() => { void load(); }, [load]);
 
@@ -115,7 +121,9 @@ export default function AdminCommunity({ onNeedPassword }: { onNeedPassword: () 
 
       <ActivityView a={data.activity} />
 
-      <InboxView inbox={data.inbox} revealed={revealed} onReveal={reveal} onReply={(b) => act({ action: "staff_reply", ...b }, "답했어요.")} onSkip={(kind, id) => act({ action: "reply_skip", kind, id }, "목록에서 뺐어요.")} />
+      <InboxView inbox={data.inbox} drafts={data.drafts} revealed={revealed} onReveal={reveal} onReply={(b) => act({ action: "staff_reply", ...b }, "답했어요.")} onSkip={(kind, id) => act({ action: "reply_skip", kind, id }, "목록에서 뺐어요.")}
+        onApprove={(id, body) => act({ action: "ai_approve", id, body }, "게재했어요.")} onDelete={(id, note) => act({ action: "ai_delete", id, note }, "지웠어요.")}
+        onApproveAll={async () => { if (!window.confirm(`AI 초안 ${data.drafts.length}개를 모두 승인할까요? 한 글에 초안이 여러 개면 셋째부터 5~20분 간격으로 나눠 올라가요.`)) return; for (const d of data.drafts) await api({ method: "POST", body: JSON.stringify({ action: "ai_approve", id: d.id }) }); setMsg("AI 초안을 모두 승인했어요."); await load(); }} />
 
       <ScheduleView s={data.schedule} onShow={(id) => act({ action: "post_status", id, status: "public" }, "게재했어요.")} onEdit={openEdit} />
 
@@ -146,31 +154,29 @@ export default function AdminCommunity({ onNeedPassword }: { onNeedPassword: () 
 
       <div className={box}>
         <div className="flex items-center justify-between">
-          <h3 className="text-[14px] font-medium text-slate-800">AI 댓글 검토함 ({data.drafts.length})</h3>
-          {data.drafts.length > 0 && <button className={primary} onClick={async () => { for (const d of data.drafts) await api({ method: "POST", body: JSON.stringify({ action: "ai_approve", id: d.id }) }); setMsg("모두 승인했어요."); await load(); }}>모두 승인</button>}
+          <h3 className="text-[14px] font-medium text-slate-800">글 목록 ({data.postsTotal}개)</h3>
         </div>
-        <ul className="mt-2 space-y-3">
-          {data.drafts.map((d) => (
-            <li key={d.id} className="rounded-xl border border-line p-3 text-[13px]">
-              <p className="text-slate-500">{d.postN && <a href={`/community/${d.postN}`} target="_blank" rel="noreferrer" className="underline">#{d.postN} {d.postTitle}</a>} · {ROLE_LABELS[d.role]}{d.branch_code ? ` · ${d.branch_code}` : ""}</p>
-              {d.replyTo ? <p className="mt-1 rounded-lg bg-slate-50 p-2 text-[12px] text-slate-600">↳ 회원 댓글에 다는 답글: “{d.replyTo}”</p> : <p className="mt-1 line-clamp-3 text-[12px] text-slate-400">{d.postBody}</p>}
-              <textarea value={edits[d.id] ?? d.draft_body} onChange={(e) => setEdits((s) => ({ ...s, [d.id]: e.target.value }))} rows={2} className="mt-2 w-full rounded-lg border border-line p-2" />
-              <div className="mt-1 flex gap-1.5">
-                <button className={primary} onClick={() => act({ action: "ai_approve", id: d.id, body: edits[d.id] && edits[d.id] !== d.draft_body ? edits[d.id] : undefined }, "게재했어요.")}>{edits[d.id] && edits[d.id] !== d.draft_body ? "수정 후 승인" : "승인"}</button>
-                <button className={btn} onClick={() => { const note = window.prompt("지우는 이유(피할 예시로 쌓여요, 비워도 돼요)") ?? ""; void act({ action: "ai_delete", id: d.id, note }, "지웠어요."); }}>삭제</button>
-              </div>
-            </li>
-          ))}
-          {!data.drafts.length && <li className="text-[13px] text-slate-500">검토할 초안이 없어요.</li>}
-        </ul>
-      </div>
-
-      <div className={box}>
-        <div className="flex items-center justify-between">
-          <h3 className="text-[14px] font-medium text-slate-800">글 목록</h3>
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-lg border border-line px-2 py-1 text-[12.5px]">
-            <option value="">전체</option><option value="public">공개</option><option value="held">보류</option><option value="hidden">숨김</option><option value="deleted">삭제</option>
+        {/* 필터(대표님 2026-12-04): 기간 · 상태 · 구분(공지·오늘의쏠톡) · 말머리 · 소주제 · 작성자(회원/운영진) */}
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12.5px]">
+          <input type="date" value={pf.from} onChange={(e) => setFilter("from", e.target.value)} className={sel} aria-label="시작 날짜" />
+          <span className="text-slate-400">~</span>
+          <input type="date" value={pf.to} onChange={(e) => setFilter("to", e.target.value)} className={sel} aria-label="끝 날짜" />
+          <select value={pf.status} onChange={(e) => setFilter("status", e.target.value)} className={sel} aria-label="상태">
+            <option value="">상태 전체</option><option value="public">공개</option><option value="held">보류</option><option value="hidden">숨김</option><option value="deleted">삭제</option>
           </select>
+          <select value={pf.kind} onChange={(e) => setFilter("kind", e.target.value)} className={sel} aria-label="구분">
+            <option value="">구분 전체</option><option value="crowned">🔥 오늘의쏠톡</option><option value="notice">공지</option><option value="plain">일반 글</option>
+          </select>
+          <select value={pf.topic} onChange={(e) => setFilter("topic", e.target.value)} className={sel} aria-label="말머리">
+            <option value="">말머리 전체</option>{TOPICS.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}<option value="none">말머리 없음</option>
+          </select>
+          <select value={pf.head} onChange={(e) => setFilter("head", e.target.value)} className={sel} aria-label="소주제">
+            <option value="">소주제 전체</option>{HEADS.map((h) => <option key={h.key} value={h.key}>{h.label}</option>)}<option value="none">소주제 없음</option>
+          </select>
+          <select value={pf.author} onChange={(e) => setFilter("author", e.target.value)} className={sel} aria-label="작성자">
+            <option value="">작성자 전체</option><option value="member">회원이 쓴 글</option><option value="staff">운영진이 쓴 글</option>
+          </select>
+          {(pf.from || pf.to || pf.status || pf.kind || pf.topic || pf.head || pf.author) && <button className={btn} onClick={() => setPf({ status: "", from: "", to: "", kind: "", topic: "", head: "", author: "", page: 1 })}>필터 지우기</button>}
         </div>
         <ul className="mt-2 divide-y divide-line">
           {data.posts.map((p) => (
@@ -194,6 +200,8 @@ export default function AdminCommunity({ onNeedPassword }: { onNeedPassword: () 
             </li>
           ))}
         </ul>
+        {!data.posts.length && <p className="mt-2 text-[13px] text-slate-500">조건에 맞는 글이 없어요.</p>}
+        <Pager page={data.postsPage} total={data.postsTotal} size={data.postsPageSize} onPage={(n) => setPf((f) => ({ ...f, page: n }))} />
       </div>
 
       <div className={box}>
@@ -488,39 +496,95 @@ function ActivityView({ a }: { a: Data["activity"] }) {
   );
 }
 
-// ───── 답 안 한 글·댓글(대표님 12-02) ─────
-// 회원이 쓴 글·댓글 중 운영진·쏘웰라 AI가 아직 답하지 않은 것. 여기서 바로 답하면 표시 없이 캐릭터로 올라가고, 댓글에 답하면 그 댓글 아래 답글이 된다.
-// 쏘웰라 AI 초안이 있으면 "AI 댓글 검토함"에서 승인해도 된다. 슬랙에는 1시간에 한 번까지 개수만 알려 준다.
-function InboxView({ inbox, revealed, onReveal, onReply, onSkip }: { inbox: Inbox; revealed: Record<string, string>; onReveal: (kind: "post" | "comment", id: string) => void; onReply: (b: Record<string, unknown>) => Promise<Record<string, unknown> | null>; onSkip: (kind: "post" | "comment", id: string) => void }) {
+// 쪽 번호(게시판처럼 1, 2, 3… 한 번에 10쪽까지 보이고 ‹ › 로 넘김). 대표님 2026-12-04
+function Pager({ page, total, size, onPage }: { page: number; total: number; size: number; onPage: (n: number) => void }) {
+  const pages = Math.max(1, Math.ceil(total / size));
+  if (pages <= 1) return null;
+  const start = Math.floor((page - 1) / 10) * 10 + 1;
+  const nums = Array.from({ length: Math.min(10, pages - start + 1) }, (_, i) => start + i);
+  const b = (active: boolean) => `min-w-7 rounded-md px-2 py-1 text-[12.5px] ${active ? "bg-navy text-white" : "text-slate-600"}`;
+  return (
+    <nav aria-label="글 목록 쪽" className="mt-3 flex flex-wrap items-center justify-center gap-1">
+      {start > 1 && <button className={b(false)} onClick={() => onPage(start - 1)}>‹</button>}
+      {nums.map((n) => <button key={n} className={b(n === page)} aria-current={n === page ? "page" : undefined} onClick={() => onPage(n)}>{n}</button>)}
+      {start + 10 <= pages && <button className={b(false)} onClick={() => onPage(start + 10)}>›</button>}
+    </nav>
+  );
+}
+
+// ───── 답 안 한 글·댓글 + AI 초안(대표님 12-02, 12-04 합침) ─────
+// 회원이 쓴 글·댓글 중 운영진·쏘웰라 AI가 아직 답하지 않은 것. 쏘웰라 AI 초안이 있으면 그 글·댓글 바로 아래에서 보고 승인·수정·삭제한다.
+// 직접 답하면 표시 없이 캐릭터로 올라가고, 댓글에 답하면 그 댓글 아래 답글이 된다. 어느 글에도 안 붙는 초안은 맨 아래 "그 밖의 AI 초안"에.
+type DraftActs = { onApprove: (id: string, body?: string) => void; onDelete: (id: string, note: string) => void };
+function InboxView({ inbox, drafts, revealed, onReveal, onReply, onSkip, onApprove, onDelete, onApproveAll }: { inbox: Inbox; drafts: Draft[]; revealed: Record<string, string>; onReveal: (kind: "post" | "comment", id: string) => void; onReply: (b: Record<string, unknown>) => Promise<Record<string, unknown> | null>; onSkip: (kind: "post" | "comment", id: string) => void; onApproveAll: () => void } & DraftActs) {
   const total = inbox.totalPosts + inbox.totalComments;
+  const forPost = (id: string) => drafts.filter((d) => d.post_id === id && !d.reply_to_comment_id);
+  const forComment = (id: string) => drafts.filter((d) => d.reply_to_comment_id === id);
+  const shown = new Set([...inbox.posts.flatMap((p) => forPost(p.id)), ...inbox.comments.flatMap((c) => forComment(c.id))].map((d) => d.id));
+  const others = drafts.filter((d) => !shown.has(d.id));
+  const acts = { onApprove, onDelete };
   return (
     <div className={box} id="inbox">
-      <h3 className="text-[14px] font-medium text-slate-800">답 안 한 글·댓글 ({total})</h3>
-      <p className="mt-1 text-[12px] text-slate-500">회원이 쓴 글·댓글 중 아직 운영진·쏘웰라 AI가 답하지 않은 것(최근 30일). 답하면 운영진 표시 없이 캐릭터로 올라가요. AI 초안이 있으면 아래 “AI 댓글 검토함”에서 승인해도 돼요.</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-[14px] font-medium text-slate-800">답 안 한 글·댓글 ({total}) · AI 초안 {drafts.length}개</h3>
+        {drafts.length > 0 && <button className={primary} onClick={onApproveAll}>AI 초안 모두 승인</button>}
+      </div>
+      <p className="mt-1 text-[12px] text-slate-500">회원이 쓴 글·댓글 중 아직 운영진·쏘웰라 AI가 답하지 않은 것(최근 30일). 쏘웰라 AI 초안이 있으면 바로 아래에서 승인하거나 고쳐서 올려요. 직접 답하면 운영진 표시 없이 캐릭터로 올라가요. 초안이 10개를 넘으면 메일로 알려 드려요(하루 한 번).</p>
       <ul className="mt-2 space-y-3">
         {inbox.posts.map((p) => (
-          <InboxItem key={p.id} kind="post" label={`글 · #${p.n} ${p.title}`} href={`/community/${p.n}`} excerpt={p.excerpt} at={p.at} aiPending={p.aiPending} authorCode={p.authorCode} revealed={revealed[p.id]} onReveal={() => onReveal("post", p.id)}
-            onReply={(body, character) => onReply({ postId: p.id, body, character })} onSkip={() => onSkip("post", p.id)} />
+          <InboxItem key={p.id} kind="post" label={`글 · #${p.n} ${p.title}`} href={`/community/${p.n}`} excerpt={p.excerpt} at={p.at} authorCode={p.authorCode} revealed={revealed[p.id]} onReveal={() => onReveal("post", p.id)}
+            drafts={forPost(p.id)} acts={acts} onReply={(body, character) => onReply({ postId: p.id, body, character })} onSkip={() => onSkip("post", p.id)} />
         ))}
         {inbox.comments.map((c) => (
-          <InboxItem key={c.id} kind="comment" label={`댓글 · #${c.postN ?? "?"} ${c.postTitle}`} href={c.postN ? `/community/${c.postN}` : "/community"} excerpt={c.excerpt} at={c.at} aiPending={c.aiPending} authorCode={c.authorCode} revealed={revealed[c.id]} onReveal={() => onReveal("comment", c.id)}
-            onReply={(body, character) => onReply({ postId: c.postId, parentId: c.id, body, character })} onSkip={() => onSkip("comment", c.id)} />
+          <InboxItem key={c.id} kind="comment" label={`댓글 · #${c.postN ?? "?"} ${c.postTitle}`} href={c.postN ? `/community/${c.postN}` : "/community"} excerpt={c.excerpt} at={c.at} authorCode={c.authorCode} revealed={revealed[c.id]} onReveal={() => onReveal("comment", c.id)}
+            drafts={forComment(c.id)} acts={acts} onReply={(body, character) => onReply({ postId: c.postId, parentId: c.id, body, character })} onSkip={() => onSkip("comment", c.id)} />
         ))}
         {!total && <li className="text-[13px] text-slate-500">지금은 답을 기다리는 글·댓글이 없어요.</li>}
       </ul>
+      {others.length > 0 && (
+        <>
+          <h4 className="mt-4 text-[13px] font-medium text-slate-700">그 밖의 AI 초안 ({others.length})</h4>
+          <ul className="mt-2 space-y-2">
+            {others.map((d) => (
+              <li key={d.id} className="rounded-xl border border-line p-3 text-[13px]">
+                <p className="text-slate-500">{d.postN && <a href={`/community/${d.postN}`} target="_blank" rel="noreferrer" className="underline">#{d.postN} {d.postTitle}</a>}</p>
+                {d.replyTo ? <p className="mt-1 rounded-lg bg-slate-50 p-2 text-[12px] text-slate-600">↳ 회원 댓글에 다는 답글: “{d.replyTo}”</p> : <p className="mt-1 line-clamp-3 text-[12px] text-slate-400">{d.postBody}</p>}
+                <DraftCard d={d} {...acts} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   );
 }
 
-function InboxItem({ kind, label, href, excerpt, at, aiPending, authorCode, revealed, onReveal, onReply, onSkip }: { kind: "post" | "comment"; label: string; href: string; excerpt: string; at: string; aiPending: number; authorCode: string | null; revealed?: string; onReveal: () => void; onReply: (body: string, character: string | null) => Promise<Record<string, unknown> | null>; onSkip: () => void }) {
+// AI 초안 한 개: 고치면 "수정 후 승인", 지우면 이유(선택)를 피할 예시로 쌓는다.
+function DraftCard({ d, onApprove, onDelete }: { d: Draft } & DraftActs) {
+  const [text, setText] = useState(d.draft_body);
+  const changed = text.trim() !== d.draft_body.trim();
+  return (
+    <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5">
+      <p className="text-[11.5px] text-amber-700">쏘웰라 AI 초안 · {ROLE_LABELS[d.role]}{d.branch_code ? ` · ${d.branch_code}` : ""}</p>
+      <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} className="mt-1 w-full rounded-lg border border-line bg-white p-2 text-[13px]" />
+      <div className="mt-1 flex gap-1.5">
+        <button className={primary} onClick={() => onApprove(d.id, changed ? text : undefined)}>{changed ? "수정 후 승인" : "승인"}</button>
+        <button className={btn} onClick={() => { const note = window.prompt("지우는 이유(피할 예시로 쌓여요, 비워도 돼요)") ?? ""; onDelete(d.id, note); }}>삭제</button>
+      </div>
+    </div>
+  );
+}
+
+function InboxItem({ kind, label, href, excerpt, at, authorCode, revealed, onReveal, drafts, acts, onReply, onSkip }: { kind: "post" | "comment"; label: string; href: string; excerpt: string; at: string; authorCode: string | null; revealed?: string; onReveal: () => void; drafts: Draft[]; acts: DraftActs; onReply: (body: string, character: string | null) => Promise<Record<string, unknown> | null>; onSkip: () => void }) {
   const [body, setBody] = useState("");
   const [character, setCharacter] = useState("");
   const [busy, setBusy] = useState(false);
   return (
     <li className="rounded-xl border border-line p-3 text-[13px]">
-      <p className="text-slate-500"><a href={href} target="_blank" rel="noreferrer" className="underline">{label}</a> · {kstTime(at)}{authorCode ? ` · 작성 회원 ${authorCode}` : ""}{aiPending ? ` · AI 초안 ${aiPending}개 검토 대기` : ""}</p>
+      <p className="text-slate-500"><a href={href} target="_blank" rel="noreferrer" className="underline">{label}</a> · {kstTime(at)}{authorCode ? ` · 작성 회원 ${authorCode}` : ""}</p>
       <p className="mt-1 whitespace-pre-wrap rounded-lg bg-slate-50 p-2 text-[12.5px] text-slate-700">{excerpt}</p>
       {revealed && <p className="mt-1 text-[12.5px] text-slate-700">작성자: {revealed}</p>}
+      {drafts.map((d) => <DraftCard key={d.id} d={d} {...acts} />)}
       <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={2} placeholder={kind === "comment" ? "이 댓글에 답글 쓰기" : "이 글에 댓글 쓰기"} className="mt-2 w-full rounded-lg border border-line p-2" />
       <div className="mt-1 flex flex-wrap items-center gap-1.5">
         <select value={character} onChange={(e) => setCharacter(e.target.value)} className="rounded-lg border border-line px-2 py-1 text-[12.5px]">

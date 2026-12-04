@@ -3,7 +3,7 @@ import { withUsageScope } from "@/lib/ai/usage";
 import { fail, json, requireMember } from "@/lib/community/http";
 import { listPosts } from "@/lib/community/read";
 import { createPost, draftAfter } from "@/lib/community/publish";
-import { pingUnanswered } from "@/lib/community/inboxLoad";
+import { notifyDraftBacklog, pingUnanswered } from "@/lib/community/inboxLoad";
 import { banOf, clientIp, recentCount } from "@/lib/community/server";
 import { isBanned, pageNo, pageSize, parsePostInput, POST_RATE } from "@/lib/community/rules";
 import { isDisplayTopicKey, isHeadKey, splitKeys } from "@/lib/community/topics";
@@ -46,6 +46,7 @@ async function handlePOST(req: Request) {
   after(async () => {
     await draftAfter(r.id, r.categories).catch((e) => console.error("[community] AI 댓글 초안 실패:", e instanceof Error ? e.message : "unknown"));
     await pingUnanswered().catch((e) => console.error("[community] 답 안 한 글 알림 실패:", e instanceof Error ? e.message : "unknown")); // 1시간에 한 번까지(대표님 12-02)
+    await notifyDraftBacklog().catch(() => {}); // 초안 대기 10개 넘으면 메일(대표님 12-04)
   });
   return json({ n: r.n, status: r.status, crisis: r.crisis });
 }

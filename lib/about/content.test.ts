@@ -99,3 +99,7 @@ describe("/about 글", () => {
     assert.equal((PUBLIC_PATHS as readonly string[]).includes("/about"), false);
   });
 });
+
+test("예전 슬로건(손안의 상담사)은 소개 글 어디에도 쓰지 않는다(대표님 2026-12-04)", () => {
+  assert.doesNotMatch(JSON.stringify(C), /손안의 ?(웰니스 )?상담사/);
+});

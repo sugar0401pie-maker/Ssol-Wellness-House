@@ -8,19 +8,21 @@ import HeroRotator from "@/components/flow/HeroRotator";
 import IntroButtons from "@/components/flow/IntroButtons";
 import PageFoot from "@/components/common/PageFoot";
 import VisitPing from "@/components/flow/VisitPing";
+import { SEO_DESCRIPTION, seoTitle } from "@/lib/seo";
 
 type P = { params: Promise<{ type: string }> };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
-  const { slug, name } = await slugFrom(params);
-  const t = uiCopy().tests[name];
+  const { slug } = await slugFrom(params);
   const img = KAKAO_SHARE_FILE[slug];
+  // 검색 결과 문구(대표님 2026-12-04): lib/seo.ts
+  const title = seoTitle(slug);
   return {
-    title: `${t.title} | 쏠 웰니스 하우스`,
-    description: t.sub,
+    title,
+    description: SEO_DESCRIPTION,
     alternates: { canonical: flowPath(slug) },
     // 링크 미리보기 그림 = 이 테스트의 공유 배너(대표님 2026-12-02)
-    openGraph: { title: `${t.title} | 쏠 웰니스 하우스`, description: t.sub, url: flowPath(slug), images: [{ url: img, ...KAKAO_SHARE_SIZE }] },
+    openGraph: { title, description: SEO_DESCRIPTION, url: flowPath(slug), images: [{ url: img, ...KAKAO_SHARE_SIZE }] },
     twitter: { card: "summary_large_image", images: [img] },
   };
 }

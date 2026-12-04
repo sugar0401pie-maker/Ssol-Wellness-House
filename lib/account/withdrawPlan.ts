@@ -5,6 +5,7 @@
 
 // 사용자 행을 통째로 지우는 표(user_id 기준). 순서: 해석 기록(sw_purge_user가 따로 지움) 다음 대화 → 그 밖의 쏘웰라 기록.
 export const WITHDRAW_DELETE_TABLES = [
+  "user_first_touch", // 가입 경로(2026-12-04)
   "sw_hypothesis_log", // sw_user_last_activity는 뷰라 위 기록이 지워지면 함께 비워진다
   "chat_messages", "chat_sessions",
   "user_memory", "user_onboarding", "wellness_profiles", "counselor_inquiries", "customer_feedback",

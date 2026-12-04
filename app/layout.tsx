@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import XAdsTracker from "@/components/ads/XAdsTracker";
 import MetaPageView from "@/components/ads/MetaPageView";
+import VisitTracker from "@/components/analytics/VisitTracker";
 import { Noto_Sans_KR, Gowun_Batang } from "next/font/google";
 import "./globals.css";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/seo/paths";
@@ -31,6 +32,9 @@ const X_PIXEL_ID = "rloq6";
 // 2026-12-03 대표님 요청: Meta(페이스북·인스타그램) 픽셀(쏘웰라AI). 받은 코드 그대로 — 처음 연 화면의 PageView는 기본 코드가,
 // 그 뒤 화면을 옮길 때의 PageView는 components/ads/MetaPageView.tsx가 보낸다.
 const META_PIXEL_ID = "2453435051853464";
+// 2026-12-04 대표님 요청: 구글 애널리틱스 4(방문·유입). 광고 태그와 같은 gtag.js를 함께 쓰고 config 한 줄만 더한다.
+// 앱·www·사주가 같은 속성을 쓴다(같은 상위 도메인이라 한 사람으로 이어서 센다). 화면 이동(페이지 새로 안 불러옴)은 GA4 '향상된 측정'의 기록 변경 감지가 센다.
+const GA4_ID = "G-52X1FT58GN";
 // 2026-11-24 대표님 요청: 구글 광고 태그(gtag.js). 결제 전환(purchase)은 결제 완료 화면이 보낸다(lib/ads/googleAds.ts).
 
 // 검색 결과·링크 미리보기 제목과 설명은 lib/seo/siteCopy.ts 한 곳에서 관리한다(홈 구조화 데이터도 같은 설명을 쓴다).
@@ -89,7 +93,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <Script id="google-ads-gtag" src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`} strategy="afterInteractive" />
         <Script id="google-ads-config" strategy="afterInteractive">
-          {`window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config','${GOOGLE_ADS_ID}');gtag('config','${SIGNUP_ADS_ID}');`}
+          {`window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config','${GOOGLE_ADS_ID}');gtag('config','${SIGNUP_ADS_ID}');gtag('config','${GA4_ID}');`}
         </Script>
         {GTM_IDS.map((id) => (
           <Script key={id} id={`gtm-${id}`} strategy="afterInteractive">
@@ -100,6 +104,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${META_PIXEL_ID}');fbq('track','PageView');`}
         </Script>
         <MetaPageView />
+        <VisitTracker />
         <XAdsTracker />
         <Script id="x-pixel" strategy="afterInteractive">
           {`!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',a=t.getElementsByTagName(n)[0],a.parentNode.insertBefore(u,a))}(window,document,'script');twq('config','${X_PIXEL_ID}');`}

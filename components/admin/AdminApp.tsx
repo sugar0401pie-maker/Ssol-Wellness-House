@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getAccessToken, getBrowserClient } from "@/lib/supabase/browser";
 import AdminBoard from "./AdminBoard";
 import AdminCommunity from "./AdminCommunity";
+import AdminTraffic from "./AdminTraffic";
 import { signInWithOAuth, signOut } from "@/lib/supabase/authClient";
 import type { Dashboard } from "@/lib/admin/dashboard";
 import type { AccountHit } from "@/lib/admin/data";
@@ -221,6 +222,8 @@ function Panels({ onNeedPassword }: { onNeedPassword: () => void }) {
   return (
     <div className="space-y-8">
       <DashboardView dash={dash} err={dashErr} reload={load} />
+      {/* 2026-12-04: 방문·유입(앱 화면을 연 기기·유입 경로) */}
+      <AdminTraffic onNeedPassword={onNeedPassword} />
       <Downloads onNeedPassword={onNeedPassword} />
       {/* 2026-11-25: 고민 타파 글 쓰기 */}
       <AdminBoard onNeedPassword={onNeedPassword} />

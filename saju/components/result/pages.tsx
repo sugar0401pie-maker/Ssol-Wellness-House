@@ -98,6 +98,7 @@ export function P1({ c }: { c: Ctx }) {
 function isProse(c: Ctx, key: string): boolean {
   return arr<string>((c.ui as any)?.layout?.prose_pages?.[c.test]).includes(key);
 }
+// 줄글 문단도 목록 쪽과 같이 문단마다 첫 문장을 굵게(대표님 2026-12-04: 재물운 등 줄글 쪽에서 굵게가 빠져 있었음)
 function Paras({ list }: { list: unknown }) {
   return (
     <>
@@ -105,7 +106,7 @@ function Paras({ list }: { list: unknown }) {
         .filter((t) => str(t).trim())
         .map((t, i) => (
           <p key={i}>
-            <Md text={t} />
+            <Md text={boldFirstSentence(t)} />
           </p>
         ))}
     </>
@@ -748,7 +749,7 @@ export function P8b({ c }: { c: Ctx }) {
             </h3>
             {prose && str(prose[s.step]) ? (
               <p>
-                <Md text={str(prose[s.step])} />
+                <Md text={boldFirstSentence(str(prose[s.step]))} />
               </p>
             ) : (
             <ul>
@@ -766,7 +767,7 @@ export function P8b({ c }: { c: Ctx }) {
             </h3>
             {prose && str(prose.early) ? (
               <p>
-                <Md text={str(prose.early)} />
+                <Md text={boldFirstSentence(str(prose.early))} />
               </p>
             ) : (
             <ul>
@@ -791,7 +792,7 @@ export function P8b({ c }: { c: Ctx }) {
             <h3>{labelOf(k, label)}</h3>
             {prose && str(prose[k]) ? (
               <p>
-                <Md text={str(prose[k])} />
+                <Md text={boldFirstSentence(str(prose[k]))} />
               </p>
             ) : (
               <MonthList list={arr(p5[k]).slice(0, 3)} />

@@ -111,7 +111,7 @@ export async function isCrisisText(text: string): Promise<boolean> {
 
 // ───── 탐지 기록 + 운영진 알림(슬랙·메일) ─────
 const SLACK = () => process.env.SLACK_COMMUNITY_WEBHOOK_URL;
-const ALERT_EMAIL = () => process.env.COMMUNITY_ALERT_EMAIL || process.env.FEEDBACK_NOTIFY_EMAIL || "contact@ssolwellness.com";
+export const ALERT_EMAIL = () => process.env.COMMUNITY_ALERT_EMAIL || process.env.FEEDBACK_NOTIFY_EMAIL || "contact@ssolwellness.com";
 export const adminLink = (postN?: number | null) => `${SITE_URL}/admin/community${postN ? `?edit=${postN}` : ""}`; // 12-02: 쏠마을 관리가 별도 페이지로
 
 export async function sendSlack(text: string): Promise<boolean> {

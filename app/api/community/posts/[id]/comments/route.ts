@@ -3,7 +3,7 @@ import { withUsageScope } from "@/lib/ai/usage";
 import { fail, json, requireMember, UUID } from "@/lib/community/http";
 import { createComment, moderateCommentAfter } from "@/lib/community/publish";
 import { draftCommentReply } from "@/lib/community/ai";
-import { pingUnanswered } from "@/lib/community/inboxLoad";
+import { notifyDraftBacklog, pingUnanswered } from "@/lib/community/inboxLoad";
 import { banOf, clientIp, recentCount } from "@/lib/community/server";
 import { COMMENT_RATE, isBanned, parseCommentBody } from "@/lib/community/rules";
 
@@ -33,6 +33,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
           if (cats) await draftCommentReply(r.id, cats);
         }
         await pingUnanswered();
+        await notifyDraftBacklog().catch(() => {}); // 초안 대기 10개 넘으면 메일(대표님 12-04)
       } catch (e) {
         console.error("[community] 댓글 뒤 작업 실패:", e instanceof Error ? e.message : "unknown");
       }

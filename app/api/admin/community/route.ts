@@ -46,8 +46,30 @@ export async function GET(req: Request) {
     const { data: p } = await a.from("community_posts").select("id, n, head, topic, title, body, tags, status, is_notice, created_at").eq("n", editN).maybeSingle();
     return p ? NextResponse.json({ post: p }, no) : bad("없는 글 번호예요.", 404);
   }
-  let postsQ = a.from("community_posts").select("id, n, head, topic, title, status, safety_flag, author_id, author_kind, author_ip, report_count, like_count, like_adjust, comment_count, image_count, pinned_until, crowned_at, crown_locked, created_at").order("n", { ascending: false }).limit(500);
+  // 글 목록 필터·쪽(대표님 2026-12-04): 기간(한국 날짜)·구분(공지·오늘의쏠톡)·말머리·소주제·작성자(회원/운영진) + 10개씩 쪽
+  const POST_PAGE = 10;
+  const sp = u.searchParams;
+  const page = Math.max(1, Math.min(1000, Number(sp.get("page")) || 1));
+  const dayKey = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
+  const from = dayKey(sp.get("from"));
+  const to = dayKey(sp.get("to"));
+  let postsQ = a.from("community_posts").select("id, n, head, topic, title, status, safety_flag, author_id, author_kind, author_ip, report_count, like_count, like_adjust, comment_count, image_count, pinned_until, crowned_at, crown_locked, is_notice, created_at", { count: "exact" }).order("n", { ascending: false });
   if (status === "public" || status === "held" || status === "hidden" || status === "deleted") postsQ = postsQ.eq("status", status);
+  if (from) postsQ = postsQ.gte("created_at", `${from}T00:00:00+09:00`);
+  if (to) postsQ = postsQ.lt("created_at", new Date(Date.parse(`${to}T00:00:00+09:00`) + 86_400_000).toISOString());
+  const kind = sp.get("kind");
+  if (kind === "crowned") postsQ = postsQ.not("crowned_at", "is", null).lte("crowned_at", new Date().toISOString());
+  else if (kind === "notice") postsQ = postsQ.eq("is_notice", true);
+  else if (kind === "plain") postsQ = postsQ.eq("is_notice", false).is("crowned_at", null);
+  const topicF = sp.get("topic");
+  if (topicF && isTopicKey(topicF)) postsQ = postsQ.eq("topic", topicF);
+  else if (topicF === "none") postsQ = postsQ.is("topic", null);
+  const headF = sp.get("head");
+  if (headF && isHeadKey(headF)) postsQ = postsQ.eq("head", headF);
+  else if (headF === "none") postsQ = postsQ.is("head", null);
+  const authorF = sp.get("author");
+  if (authorF === "member" || authorF === "staff") postsQ = postsQ.eq("author_kind", authorF);
+  postsQ = postsQ.range((page - 1) * POST_PAGE, page * POST_PAGE - 1);
   const nowIso = new Date().toISOString();
   const [flags, drafts, posts, bans, examples, ai, settings, allPosts, cPosted, cScheduled, mComments] = await Promise.all([
     a.from("community_flags").select("id, target_kind, target_id, post_id, source, category, level, status, notified_at, created_at").eq("status", "open").order("created_at", { ascending: false }).limit(100),
@@ -136,6 +158,9 @@ export async function GET(req: Request) {
       }),
       drafts: (drafts.data ?? []).map((d) => ({ ...d, postN: byId.get(d.post_id as string)?.n ?? null, postTitle: byId.get(d.post_id as string)?.title ?? "", postBody: (byId.get(d.post_id as string)?.body as string | undefined)?.slice(0, 400) ?? "", replyTo: rtById.get((d as { reply_to_comment_id?: string | null }).reply_to_comment_id ?? "") ?? null })),
       posts: (posts.data ?? []).map((p) => ({ ...p, author_id: undefined, authorCode: p.author_id && secret ? pseudonymCode(p.author_id as string, secret) : null })),
+      postsTotal: posts.count ?? 0,
+      postsPage: page,
+      postsPageSize: POST_PAGE,
       bans: (bans.data ?? []).map((b) => ({ code: secret ? pseudonymCode(b.user_id as string, secret) : "", userId: b.user_id, until_at: b.until_at, reason: b.reason })),
       examples: examples.data ?? [],
       metrics: { ...counts, approvalRate: reviewed ? Math.round(((counts.approved + counts.edited) / reviewed) * 100) : null, editRate: reviewed ? Math.round((counts.edited / reviewed) * 100) : null },

@@ -1,5 +1,6 @@
 import "server-only";
-import { db, sendSlack } from "./server.ts";
+import { ALERT_EMAIL, db, sendSlack } from "./server.ts";
+import { sendEmail } from "@/lib/email/resend";
 import { SITE_URL } from "@/lib/seo/paths";
 import { findUnanswered, pingText, shouldPing, type AnswerComment, type InboxComment, type InboxPost } from "./inbox.ts";
 
@@ -37,4 +38,21 @@ export async function pingUnanswered(): Promise<void> {
   // 먼저 시각을 적어 두고 보낸다(동시에 여러 글이 와도 한 번만)
   await a.from("community_settings").upsert({ key: PING_KEY, value: new Date().toISOString(), updated_at: new Date().toISOString() });
   await sendSlack(pingText(posts.length, comments.length, `${SITE_URL}/admin/community#inbox`));
+}
+
+// AI 댓글 초안이 검토를 기다리는 게 10개를 넘으면 메일로 알린다(대표님 2026-12-04). 하루에 한 번까지 — 개수와 관리자 링크만(본문 없음).
+export const DRAFT_BACKLOG_LIMIT = 10;
+const DRAFT_MAIL_KEY = "draft_backlog_mail_at";
+const DRAFT_MAIL_GAP_MS = 24 * 3600_000;
+export async function notifyDraftBacklog(): Promise<void> {
+  const a = db();
+  const { count, error } = await a.from("community_ai_comments").select("id", { count: "exact", head: true }).eq("status", "pending");
+  if (error || (count ?? 0) <= DRAFT_BACKLOG_LIMIT) return;
+  const { data: row } = await a.from("community_settings").select("value").eq("key", DRAFT_MAIL_KEY).maybeSingle();
+  const last = typeof row?.value === "string" ? Date.parse(row.value) : NaN;
+  if (Number.isFinite(last) && Date.now() - last < DRAFT_MAIL_GAP_MS) return;
+  await a.from("community_settings").upsert({ key: DRAFT_MAIL_KEY, value: new Date().toISOString(), updated_at: new Date().toISOString() });
+  const link = `${SITE_URL}/admin/community#inbox`;
+  const r = await sendEmail({ to: ALERT_EMAIL(), subject: `[쏠마을] AI 댓글 초안 ${count}개가 검토를 기다려요`, text: `쏘웰라 AI 댓글 초안 ${count}개가 승인을 기다리고 있어요(10개 넘음).\n관리자 화면에서 확인해 주세요: ${link}` });
+  if (!r.ok) console.warn("[community] 초안 대기 알림 메일 실패");
 }

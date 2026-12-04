@@ -10,7 +10,7 @@ import type { TestSlug } from "./tests";
 //   기간이 바뀌거나 할인이 끝나면 이 문구도 함께 고칠 것.
 const SEO: Record<TestSlug, { title: string; description: string }> = {
   total: {
-    title: "2027 종합사주 | 심리 전문가가 살로 풀어주는 신년운세 - 쏠 사주 하우스",
+    title: "2027 종합사주 | 심리 전문가가 풀어주는 신년운세 - 쏠 사주 하우스",
     description:
       "올해 유독 꼬였던 이유, 사주에 다 있었다? 고민 한 줄 적으면 그 뒤의 마음부터 읽고, 살과 오행으로 2027년 정미년을 풀어 드려요. 연애·일·돈이 풀리는 달까지 한 번에. 12월 31일까지 990원.",
   },

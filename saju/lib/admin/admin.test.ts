@@ -95,6 +95,10 @@ test("엑셀 한 줄: 생년월일·시간·지역·성별, 결제 구분, utm",
   assert.equal(master[EXPORT_HEADER.indexOf("결제 금액(원)")], "");
   assert.equal(master[EXPORT_HEADER.indexOf("태어난 시간")], "오전(6~12시)");
   assert.equal(master[EXPORT_HEADER.indexOf("utm_source")], "");
+  assert.equal(at("고민 세부"), "");
+  const filled = exportRow({ ...base, sub: "WK-QUIT", sub0: "WK-REST", sub_fill: "judge" }, null);
+  assert.equal(filled[EXPORT_HEADER.indexOf("고민 세부")], "WK-REST"); // 원래 세부를 남긴다
+  assert.equal(filled[EXPORT_HEADER.indexOf("세부 채운 방법")], "judge");
   assert.equal(providerLabel(null, null), "로그인 안 함");
 });
 
@@ -127,7 +131,7 @@ test("이벤트 → 방문 단위 한 줄", async () => {
     [
       ev("landing_view", "2026-12-03T01:00:00Z", { props: { referrer: "instagram" }, utm: { source: "ig", medium: "paid", campaign: "c1", content: "v1" } }),
       ev("result_page_view", "2026-12-03T01:05:00Z", { props: { page_key: "p1" } }),
-      ev("result_page_view", "2026-12-03T01:06:00Z", { props: { page_key: "p2" } }),
+      ev("result_page_view", "2026-12-03T01:06:00Z", { props: { page_key: "p2", sub: "LOVE-GEN", sub_fill: "sub_from_test" } }),
       ev("paywall_view", "2026-12-03T01:07:00Z", { props: { page_key: "p3b" } }),
       ev("share_click", "2026-12-03T01:08:00Z", { props: { page_key: "p2", channel: "kakao" } }),
       ev("pay_success", "2026-12-03T01:09:00Z", { props: { price: 990, sec_from_result: 240 }, login_method: "kakao", user_id: "u1" }),
@@ -148,4 +152,7 @@ test("이벤트 → 방문 단위 한 줄", async () => {
   assert.equal(r["결제 금액"], "990");
   assert.equal(r["공유 횟수"], "1");
   assert.equal(r["공유 경로"], "kakao");
+  assert.equal(r["고민 세부"], "LOVE-GEN");
+  assert.equal(r["세부 채운 방법"], "sub_from_test");
+  assert.equal(rows[0].length, SESSION_HEADER.length);
 });

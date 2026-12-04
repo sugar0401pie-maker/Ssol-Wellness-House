@@ -19,11 +19,11 @@ export const SESSION_HEADER = [
   "utm_source", "utm_medium", "utm_campaign", "utm_content", "공유로 들어옴",
   "살 소개 본 장", "생년월일 입력", "태어난 시각 앎", "고민 입력(글자 수)", "고민 건너뜀", "예시 판",
   "로그인 화면 봄", "로그인 완료", "새로 가입", "로그인 화면 떠남",
-  "본 쪽 목록", "마지막으로 본 쪽", "끝까지 봄", "결제 상자를 본 쪽", "결제 버튼 누름", "결제 화면 감",
+  "고민 세부", "세부 채운 방법", "본 쪽 목록", "마지막으로 본 쪽", "끝까지 봄", "결제 상자를 본 쪽", "결제 버튼 누름", "결제 화면 감",
   "결제 여부", "결제 금액", "결과 1쪽부터 결제까지(초)", "결제 실패·취소",
   "공유 횟수", "공유 경로", "저장 누름", "챌린지 시작", "쏘웰라 AI 이동", "위기 안내 화면",
 ] as const;
-export const SESSION_WIDTHS = [12, 18, 10, 10, 38, 10, 14, 12, 18, 18, 10, 10, 8, 8, 12, 8, 8, 8, 8, 8, 10, 40, 12, 8, 24, 8, 8, 8, 10, 12, 18, 8, 16, 8, 8, 14, 8];
+export const SESSION_WIDTHS = [12, 18, 10, 10, 38, 10, 14, 12, 18, 18, 10, 10, 8, 8, 12, 8, 8, 8, 8, 8, 10, 16, 14, 40, 12, 8, 24, 8, 8, 8, 10, 12, 18, 8, 16, 8, 8, 14, 8];
 
 const TEST_LABEL: Record<string, string> = { total: "종합사주", love: "연애운", career: "직장운", money: "재물운" };
 const s = (v: unknown) => (typeof v === "string" ? v : typeof v === "number" || typeof v === "boolean" ? String(v) : "");
@@ -84,6 +84,8 @@ export function sessionRows(events: EventRecord[], day: string): string[][] {
         yn(Boolean(ls)),
         ls ? yn(p(ls, "is_new") === "true") : "",
         p(of("login_leave").at(-1), "reason"),
+        p(views.at(-1), "sub"),
+        p(views.at(-1), "sub_fill"),
         pages.join(", "),
         p(views.at(-1), "page_key"),
         yn(of("result_complete").length > 0),

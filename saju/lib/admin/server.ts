@@ -78,7 +78,7 @@ export async function adminSummary(day: string, test: TestFilter) {
   return { day, test, funnel: buildFunnel(rows, day, test), recent: recentDays(rows, day, days, test), firstVisitDay, countsReady: counts.ready };
 }
 
-const EXPORT_COLS = "id, created_at, test_type, nickname, worry_text, safety_level, paid_at, order_id, paid_amount, user_id, birth:report->birth, input:report->page->input";
+const EXPORT_COLS = "id, created_at, test_type, nickname, worry_text, safety_level, paid_at, order_id, paid_amount, user_id, birth:report->birth, input:report->page->input, sub:report->page->worryParse->>subId, sub0:report->page->worryParse->>subId0, sub_fill:report->page->>subFill";
 
 /** 결과 읽기. utm 칸이 아직 없으면 그 칸 없이 읽는다(엑셀의 utm 칸은 빈칸). */
 async function readResults(build: (cols: string) => (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>): Promise<ExportResult[]> {

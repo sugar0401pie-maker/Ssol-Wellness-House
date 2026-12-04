@@ -108,7 +108,7 @@ export default async function ResultPage({ id, n, opened }: { id: string; n: num
         {/* 이벤트 기록(개발 요청서 ②): 쪽마다 한 번 · 마지막 쪽 · 결제 상자. 고민 글·생년월일은 넣지 않고 세부 코드·답 유형만. */}
         <TrackView
           name="result_page_view"
-          props={{ page_key: key, page_no: n, sub: String(r.page?.worryParse?.subId ?? ""), answer_type: String(r.page?.route?.answer ?? "") }}
+          props={{ page_key: key, page_no: n, sub: String(r.page?.worryParse?.subId0 ?? r.page?.worryParse?.subId ?? ""), sub_fill: String(r.page?.subFill ?? ""), answer_type: String(r.page?.route?.answer ?? "") }}
           test={r.slug}
           paid={r.paid === true}
           resultId={id}

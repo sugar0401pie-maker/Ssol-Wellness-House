@@ -16,7 +16,8 @@ export const EVENTS = {
   login_view: {},
   login_success: { method: { oneOf: ["kakao", "naver", "email", "other"] }, is_new: "bool" },
   login_leave: { reason: { oneOf: ["close", "idle"] } },
-  result_page_view: { page_key: PAGE_KEY, page_no: "int", sub: "code", answer_type: "label" },
+  // sub = 원래 세부(엔진이 가까운 세부로 넘겨 읽었으면 worryParse.subId0), sub_fill = 세부를 채운 방법(엔진 v1.22.0)
+  result_page_view: { page_key: PAGE_KEY, page_no: "int", sub: "code", sub_fill: { oneOf: ["kept", "judge", "sub_from_frame", "sub_from_area", "sub_from_test"] }, answer_type: "label" },
   result_complete: {},
   paywall_view: { page_key: PAGE_KEY },
   paywall_click: { page_key: PAGE_KEY },

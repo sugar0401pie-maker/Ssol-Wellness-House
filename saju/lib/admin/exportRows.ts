@@ -21,17 +21,20 @@ export type ExportResult = {
   utm: unknown;
   birth: unknown; // report->birth(입력 그대로, 2026-11-30부터)
   input: unknown; // report->page->input(엔진 입력 — 예전 결과에서 생년월일을 되살릴 때)
+  sub?: string | null; // 엔진이 읽은 고민 세부(worryParse.subId)
+  sub0?: string | null; // 가까운 세부로 넘겨 읽기 전 원래 세부(엔진 v1.22.0 worryParse.subId0)
+  sub_fill?: string | null; // 세부를 채운 방법(엔진 v1.22.0 subFill) — 그 전 결과는 빈칸
 };
 // phone = 쏘웰라 계정 프로필(profiles.phone, 같은 로그인 계정)에 적은 휴대전화. 적지 않았으면 빈칸.
 export type ExportUser = { email: string | null; provider: string | null; providers: string[] | null; phone?: string | null };
 
 export const EXPORT_HEADER = [
-  "결과 번호", "만든 시각(한국)", "테스트", "닉네임", "이메일", "연락처", "로그인 수단", "고민 글", "안전 단계",
+  "결과 번호", "만든 시각(한국)", "테스트", "닉네임", "이메일", "연락처", "로그인 수단", "고민 글", "안전 단계", "고민 세부", "세부 채운 방법",
   "양력/음력", "생년월일", "태어난 시간", "태어난 곳", "성별",
   "결제", "결제 시각(한국)", "결제 금액(원)", "주문 번호",
   "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term",
 ];
-export const EXPORT_WIDTHS = [38, 17, 9, 12, 28, 14, 10, 60, 10, 10, 12, 14, 8, 8, 10, 17, 11, 30, 12, 10, 18, 18, 12];
+export const EXPORT_WIDTHS = [38, 17, 9, 12, 28, 14, 10, 60, 10, 16, 14, 10, 12, 14, 8, 8, 10, 17, 11, 30, 12, 10, 18, 18, 12];
 
 const PROVIDER: Record<string, string> = { email: "이메일", kakao: "카카오", "custom:naver": "네이버", naver: "네이버", google: "구글", apple: "애플" };
 export function providerLabel(u: ExportUser | null | undefined, userId: string | null): string {
@@ -59,6 +62,8 @@ export function exportRow(r: ExportResult, u: ExportUser | null | undefined): Ce
     providerLabel(u, r.user_id),
     r.worry_text,
     SAFETY[r.safety_level] ?? r.safety_level,
+    r.sub0 || r.sub || "",
+    r.sub_fill ?? "",
     b?.calendar ?? "",
     b ? `${b.year}-${pad(b.month)}-${pad(b.day)}` : "",
     b ? (b.timeKnown ? `${pad(b.hour)}:${pad(b.minute)}` : (b.timeSlot ?? "모름")) : "",

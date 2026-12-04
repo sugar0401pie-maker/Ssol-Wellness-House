@@ -249,7 +249,8 @@ export function P3b({ c }: { c: Ctx }) {
       <ul>
         {arr<{ label: string; text: string }>(v.lines).map((l, i) => (
           <li key={i}>
-            <b>{l.text}</b> ({l.label})
+            <b>{l.text}</b>
+            {str(l.label).trim() && ` (${str(l.label).trim()})` /* 다섯 기운이 고른 사람은 이름표가 비어 있다 — 빈 괄호를 보이지 않게(대표님 2026-12-04) */}
           </li>
         ))}
       </ul>

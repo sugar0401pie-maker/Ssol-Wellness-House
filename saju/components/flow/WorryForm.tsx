@@ -6,6 +6,7 @@ import { fill } from "@/lib/text";
 import { flowPath, type TestSlug } from "@/lib/tests";
 import { track } from "@/lib/events/track";
 import { lenBucket } from "@/lib/events/spec";
+import { shuffled } from "@/lib/worryExamples";
 
 type Copy = {
   title: string;
@@ -20,6 +21,7 @@ type Copy = {
   short: string;
   examples: string[]; // 테스트별 예시 6개(A안 — 짧은 한 문장 순환)
   example_variant: "A" | "B" | "site";
+  examples_fixed: number | null; // 앞에서부터 이만큼은 순서대로, 그 뒤는 무작위(없으면 목록 순서)
 };
 
 // /{type}/worry — 예시 3초 순환, 10자 미만 보충 안내, 비워 두고 제출하면 고민 없이 넘어간다.
@@ -29,6 +31,7 @@ export default function WorryForm({ slug, copy }: { slug: TestSlug; copy: Copy }
   const [nick, setNick] = useState("");
   const [text, setText] = useState("");
   const [ex, setEx] = useState(0);
+  const [list, setList] = useState<string[]>(copy.examples); // 화면에 돌릴 예시 순서
   const [warn, setWarn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -45,11 +48,21 @@ export default function WorryForm({ slug, copy }: { slug: TestSlug; copy: Copy }
     if (d.worry) setText(d.worry);
   }, [router, slug]);
 
+  // 예시 돌리기. examples_fixed가 있으면 앞의 그 개수는 순서대로 한 번, 그 뒤는 무작위 —
+  // 나머지를 여러 번 새로 섞어 이어 붙여 두고, 끝까지 가면 앞부분을 건너뛰고 나머지부터 다시(대표님 2026-12-04, 종합사주).
+  // 첫 예시는 서버 화면과 같아야 해서 섞기는 화면이 뜬 뒤에 한다.
   useEffect(() => {
-    if (!copy.examples.length) return;
-    const t = window.setInterval(() => setEx((i) => (i + 1) % copy.examples.length), copy.rotate_seconds * 1000);
+    const n = copy.examples.length;
+    if (!n) return;
+    const fixed = copy.examples_fixed && copy.examples_fixed < n ? copy.examples_fixed : 0;
+    const seq = fixed
+      ? [...copy.examples.slice(0, fixed), ...Array.from({ length: 8 }, () => shuffled(copy.examples.slice(fixed))).flat()]
+      : copy.examples;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setList(seq);
+    const t = window.setInterval(() => setEx((i) => (i + 1 < seq.length ? i + 1 : fixed)), copy.rotate_seconds * 1000);
     return () => window.clearInterval(t);
-  }, [copy.examples.length, copy.rotate_seconds]);
+  }, [copy.examples, copy.examples_fixed, copy.rotate_seconds]);
 
   async function go(worry: string) {
     // 이벤트 기록(개발 요청서 ②): 고민 글은 보내지 않고 글자 수 구간만
@@ -96,7 +109,7 @@ export default function WorryForm({ slug, copy }: { slug: TestSlug; copy: Copy }
           className="inp"
           value={text}
           maxLength={copy.max_len}
-          placeholder={copy.examples[ex] ?? ""}
+          placeholder={list[ex] ?? ""}
           onChange={(e) => {
             setText(e.target.value);
             setWarn(false);

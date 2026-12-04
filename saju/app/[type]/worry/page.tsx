@@ -3,7 +3,7 @@ import { slugFrom } from "@/lib/route";
 import WorryForm from "@/components/flow/WorryForm";
 import StepArt from "@/components/flow/StepArt";
 import { artFor } from "@/lib/pageArt";
-import { WORRY_EXAMPLES } from "@/lib/worryExamples";
+import { WORRY_EXAMPLES, WORRY_EXAMPLE_FIXED } from "@/lib/worryExamples";
 
 export default async function WorryPage({ params }: { params: Promise<{ type: string }> }) {
   const { slug, name } = await slugFrom(params);
@@ -27,6 +27,7 @@ export default async function WorryPage({ params }: { params: Promise<{ type: st
         short: c.tests[name].short,
         examples: WORRY_EXAMPLES[slug] ?? w.examples?.[name]?.A ?? [],
         example_variant: WORRY_EXAMPLES[slug] ? "site" : "A", // 이벤트 기록용: 사이트가 정한 예시인지, 엔진 A안인지
+        examples_fixed: WORRY_EXAMPLE_FIXED[slug] ?? null,
       }}
     />
     </>

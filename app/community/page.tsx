@@ -12,6 +12,7 @@ import { shareMetadata } from "@/lib/seo/share";
 import { forumJsonLd, ldString } from "@/lib/community/jsonLd";
 import ChipFold from "@/components/community/ChipFold";
 import RotatingBanners, { type BannerItem } from "@/components/community/RotatingBanners";
+import KakaoLoginBanner from "@/components/community/KakaoLoginBanner";
 import { isLanternOpen, lanternPeriod } from "@/lib/lantern/config";
 
 // 쏠마을 목록(로그인 없이 공개, 검색 노출). 서버가 글자로 그린다 — 검색엔진·AI가 읽을 수 있게.
@@ -136,6 +137,8 @@ export default async function CommunityPage({ searchParams }: { searchParams: SP
       <div className="mt-4">
         <SearchBar />
       </div>
+      {/* 대표님 12-04: 검색창 밑(맨 아래 쏠마을 소개 한 줄 위)에 카카오 로그인 배너 */}
+      <KakaoLoginBanner />
 
     </CommunityShell>
   );

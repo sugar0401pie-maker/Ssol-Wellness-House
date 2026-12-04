@@ -6,7 +6,7 @@ import PostInteractive from "@/components/community/PostInteractive";
 import PostImages from "@/components/community/PostImages";
 import LinkedText from "@/components/community/LinkedText";
 import SajuBanner from "@/components/community/SajuBanner";
-import SlimBanners from "@/components/community/SlimBanners";
+import KakaoLoginBanner from "@/components/community/KakaoLoginBanner";
 import AdminEditLink from "@/components/community/AdminEditLink";
 import PostofficeCards from "@/components/community/PostofficeCards";
 import { getPost } from "@/lib/community/read";
@@ -115,7 +115,8 @@ export default async function CommunityPostPage({ params }: { params: Params }) 
       </nav>
 
       {/* 대표님 12-03: 글 아래 "나도 고민 남기기 · 로그인/가입하면 3일 무료" 상자는 숨김(글쓰기는 목록 줄 오른쪽 버튼으로) */}
-      <SlimBanners />
+      {/* 대표님 12-04: 쏘웰라 AI·작심삼일 슬림 배너 대신 카카오 로그인 배너 */}
+      <KakaoLoginBanner />
     </CommunityShell>
   );
 }

@@ -16,7 +16,7 @@ export const PAGE_UPDATED: Record<string, { date: string; files: string[] }> = {
   "/board": { date: "2026-12-04", files: ["components/board/BoardView.tsx", "app/board/page.tsx"] },
   "/community": { date: "2026-12-04", files: ["lib/community/copy.ts", "app/community/page.tsx"] },
   // 고민우체국 1~10화 원고 파일(편지 페이지 lastmod의 바닥값)
-  postoffice: { date: "2026-12-02", files: ["lib/board/postofficeEpisodes.ts"] },
+  postoffice: { date: "2026-12-04", files: ["lib/board/postofficeEpisodes.ts", "lib/board/guideEpisodes.ts"] },
 };
 
 // 한국 날짜("2026-12-03") → 그날 자정의 ISO 시각

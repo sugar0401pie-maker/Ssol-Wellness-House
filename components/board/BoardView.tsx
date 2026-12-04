@@ -216,8 +216,9 @@ export default function BoardView({
               <li key={l}>{l}</li>
             ))}
           </ol>
+          {/* 2026-12-04: 이 주제의 고민 가이드가 고민우체국 회차로 공개됐으면 그 글로 바로 간다 */}
           <Link
-            href={`${basePath}/guide/${selected.slug}`}
+            href={selected.episode && episodes.some((e) => e.n === selected.episode) ? `${basePath}/post/${selected.episode}` : `${basePath}/guide/${selected.slug}`}
             className="mt-3 block rounded-full bg-night-amber py-2.5 text-center text-[15px] font-bold text-night-on-amber"
           >
             글 읽기

@@ -14,7 +14,8 @@ export default function TagResults({
   episodes: Episode[];
   basePath: string;
 }) {
-  const g = guides.filter((x) => x.tags?.includes(tag));
+  // 고민우체국 회차로 공개된 고민 가이드는 그 회차만 보인다(같은 글이 두 번 나오지 않게, 2026-12-04)
+  const g = guides.filter((x) => x.tags?.includes(tag) && !(x.episode && episodes.some((e) => e.n === x.episode)));
   const e = episodes.filter((x) => x.tags?.includes(tag));
   return (
     <>

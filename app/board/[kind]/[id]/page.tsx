@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { todayKeyKST } from "@/lib/safety/dailyLimit";
 import PublicBoardShell from "@/components/board/PublicBoardShell";
 import ReaderView from "@/components/board/ReaderView";
 import TagResults from "@/components/board/TagResults";
-import { episodeUrl } from "@/lib/board/data";
+import { episodeForGuide, episodeUrl } from "@/lib/board/data";
 import { articleFor, loadEpisodes, loadGuides } from "@/lib/board/fetchSite";
 
 // 고민 타파 공개 게시판의 글 읽기(/board/guide/<slug> · /board/post/<회차>) — 앱 안 읽기 화면과 같은 구성(ReaderView).
@@ -52,6 +53,9 @@ export default async function PublicRead({ params }: { params: Promise<{ kind: s
       </PublicBoardShell>
     );
   }
+  // 고민우체국 회차로 공개된 고민 가이드는 그 글로 영구 이동(2026-12-04 — 같은 글이 두 주소에 있지 않게)
+  const ep = kind === "guide" ? episodeForGuide(id, todayKeyKST()) : null;
+  if (ep) permanentRedirect(`/board/post/${ep}`);
   const f = await find(kind, id);
   if (!f) notFound();
   const a = await articleFor(f);

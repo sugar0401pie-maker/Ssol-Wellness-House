@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ABOUT_SAL_1_SEO } from "@/lib/seo";
+import { ABOUT_SAL_SEO } from "@/lib/seo";
 import { notFound, redirect } from "next/navigation";
 import { uiCopy, salMeaning } from "@/lib/engine";
 import { safeNext } from "@/lib/validate";
@@ -13,16 +13,18 @@ import TrackView from "@/components/events/TrackView";
 
 // /about-sal/1 → /2 — 살 소개(설계 패키지 v1.18.0 문구, 대표님 2026-11-30: 3장 내용을 2장 밑에 붙여 2장으로). 장마다 자기 주소.
 // ?next= 다 읽고 돌아갈 곳(생년월일 입력 또는 결과 1쪽), ?test= 마지막 장 '{테스트}에서 중점적으로 보는 것'에 쓸 테스트(없으면 next 주소로 짐작).
-// 검색 결과 문구(대표님 2026-12-04, Bing 권고 대응 문구표): 1장만 표에 문구가 있다. 2장은 사이트 기본값.
+// 검색 결과 문구(대표님 2026-12-04, Bing 권고 대응): 장마다 lib/seo.ts의 ABOUT_SAL_SEO. 없는 장은 사이트 기본값.
 export async function generateMetadata({ params }: { params: Promise<{ step: string }> }): Promise<Metadata> {
   const { step } = await params;
-  if (step !== "1") return {};
-  const { title, description } = ABOUT_SAL_1_SEO;
+  const seo = /^\d+$/.test(step) ? ABOUT_SAL_SEO[Number(step)] : undefined;
+  if (!seo) return {};
+  const { title, description } = seo;
+  const url = `/about-sal/${Number(step)}`;
   return {
     title,
     description,
-    alternates: { canonical: "/about-sal/1" },
-    openGraph: { title, description, url: "/about-sal/1", images: [{ url: KAKAO_SHARE_FILE.total, ...KAKAO_SHARE_SIZE }] },
+    alternates: { canonical: url },
+    openGraph: { title, description, url, images: [{ url: KAKAO_SHARE_FILE.total, ...KAKAO_SHARE_SIZE }] },
     twitter: { card: "summary_large_image", title, description, images: [KAKAO_SHARE_FILE.total] },
   };
 }

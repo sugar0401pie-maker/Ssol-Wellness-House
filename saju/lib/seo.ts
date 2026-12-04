@@ -33,11 +33,19 @@ const SEO: Record<TestSlug, { title: string; description: string }> = {
 export const seoTitle = (slug: TestSlug): string => SEO[slug].title;
 export const seoDescription = (slug: TestSlug): string => SEO[slug].description;
 
-// 살 소개 1장(/about-sal/1, 사주 보는 법) — 같은 표. 2장은 표에 문구가 없어 사이트 기본값을 그대로 쓴다.
-export const ABOUT_SAL_1_SEO = {
-  title: "사주 보는 법 | 사주팔자·일주·오행 쉽게 이해하기 - 쏠 사주 하우스",
-  description:
-    "사주는 왜 여덟 글자일까? 태어난 해·달·날·시로 정해지는 사주팔자, 나를 뜻하는 일주, 목·화·토·금·수 다섯 기운과 부족한 기운을 채우는 법까지 결과를 읽기 전에 쉽게 정리했어요.",
+// 살 소개(/about-sal/1·2 — 지금은 두 장, 예전 3장 주소는 2장으로 이동). 1장은 같은 표 문구.
+// 2장은 표에 문구가 없어(홈과 같은 제목·설명이 나가던 것) 대표님 요청(2026-12-04)으로 그 장 본문(좋은 기운·부담되는 기운, '나'의 힘, 살)만 바탕으로 새로 씀.
+export const ABOUT_SAL_SEO: Record<number, { title: string; description: string }> = {
+  1: {
+    title: "사주 보는 법 | 사주팔자·일주·오행 쉽게 이해하기 - 쏠 사주 하우스",
+    description:
+      "사주는 왜 여덟 글자일까? 태어난 해·달·날·시로 정해지는 사주팔자, 나를 뜻하는 일주, 목·화·토·금·수 다섯 기운과 부족한 기운을 채우는 법까지 결과를 읽기 전에 쉽게 정리했어요.",
+  },
+  2: {
+    title: "사주 좋은 기운·살 읽는 법 | 넘치는 기운과 살의 뜻 - 쏠 사주 하우스",
+    description:
+      "사주에 기운이 많으면 무조건 좋을까? 넘치는 기운은 오히려 부담이 돼요. 나의 힘을 기준으로 좋은 기운과 부담되는 기운을 나누는 법, 역마·도화·화개처럼 살이 뜻하는 힘의 방향까지 쉽게 정리했어요.",
+  },
 };
 
 // 약관 및 정책(/legal) — 같은 표.

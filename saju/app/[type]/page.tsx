@@ -8,7 +8,7 @@ import HeroRotator from "@/components/flow/HeroRotator";
 import IntroButtons from "@/components/flow/IntroButtons";
 import PageFoot from "@/components/common/PageFoot";
 import VisitPing from "@/components/flow/VisitPing";
-import { SEO_DESCRIPTION, seoTitle } from "@/lib/seo";
+import { seoDescription, seoTitle } from "@/lib/seo";
 
 type P = { params: Promise<{ type: string }> };
 
@@ -17,13 +17,14 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const img = KAKAO_SHARE_FILE[slug];
   // 검색 결과 문구(대표님 2026-12-04): lib/seo.ts
   const title = seoTitle(slug);
+  const description = seoDescription(slug);
   return {
     title,
-    description: SEO_DESCRIPTION,
+    description,
     alternates: { canonical: flowPath(slug) },
     // 링크 미리보기 그림 = 이 테스트의 공유 배너(대표님 2026-12-02)
-    openGraph: { title, description: SEO_DESCRIPTION, url: flowPath(slug), images: [{ url: img, ...KAKAO_SHARE_SIZE }] },
-    twitter: { card: "summary_large_image", images: [img] },
+    openGraph: { title, description, url: flowPath(slug), images: [{ url: img, ...KAKAO_SHARE_SIZE }] },
+    twitter: { card: "summary_large_image", title, description, images: [img] },
   };
 }
 

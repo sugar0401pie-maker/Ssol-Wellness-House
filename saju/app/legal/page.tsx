@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageFoot from "@/components/common/PageFoot";
+import { LEGAL_SEO } from "@/lib/seo";
+import { KAKAO_SHARE_FILE, KAKAO_SHARE_SIZE } from "@/lib/tests";
 
 // 약관 및 정책 — owner 2026-11-28 결정 "타로 문구 + 사주 추가 항목": 쏠 타로 하우스 /legal(app/(ko)/legal/page.tsx, 2026-11-28 기준)의
 // 본문을 그대로 옮겼다. 이 문서는 같은 사업자(쏠 웰니스 하우스)의 전체 서비스 약관·방침이라 타로·아스트로 관련 문장도 요약·삭제하지 않았다.
@@ -8,9 +10,12 @@ import PageFoot from "@/components/common/PageFoot";
 // '2-4'(사주 작심삼일 챌린지의 쏘웰라 AI 연결), 민감정보 처리방침 1·2항의 사주 줄. ★ 사주 추가 문장은 Claude 초안 — owner·법률 검토 전.
 // 타로 문서의 2-3항 보관 기간 문구는 날짜(2026-12-06 시행)에 따라 바뀌는데, 타로 코드(lib/tarot-glue/guestLimit.ts)와 같은 날짜를 여기 둔다.
 export const metadata: Metadata = {
-  title: "약관 및 정책 | 쏠 웰니스 하우스",
-  description: "쏠 웰니스 하우스 이용약관 · 개인정보처리방침 · 민감정보 처리방침",
+  // 2026-12-04 대표님(Bing 권고 대응 문구표): lib/seo.ts
+  title: LEGAL_SEO.title,
+  description: LEGAL_SEO.description,
   alternates: { canonical: "/legal" },
+  openGraph: { title: LEGAL_SEO.title, description: LEGAL_SEO.description, url: "/legal", images: [{ url: KAKAO_SHARE_FILE.total, ...KAKAO_SHARE_SIZE }] },
+  twitter: { card: "summary_large_image", title: LEGAL_SEO.title, description: LEGAL_SEO.description, images: [KAKAO_SHARE_FILE.total] },
 };
 export const revalidate = 3600;
 const GUEST_RESULT_YEAR_FROM = new Date("2026-12-06T00:00:00+09:00");
